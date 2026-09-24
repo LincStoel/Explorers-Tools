@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "portalRods"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "explorerstools:crying_portal_rod"
+    }
+  ],
+  "result": {
+    "id": "explorerstools:portal_rod",
+    "count": 1
+  }
+}

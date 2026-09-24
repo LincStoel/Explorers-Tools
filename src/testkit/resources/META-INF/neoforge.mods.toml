@@ -1,0 +1,24 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "GPL-3.0-only"
+
+[[mods]]
+modId = "explorerstools_testkit"
+version = "0.0.0"
+displayName = "Explorer's Tools Test Harness"
+description = '''
+Dev-only harness for in-game functional checks of explorerstools: /ettest
+commands that report state as JSON, and a client probe that logs chat, takes
+screenshots and presses keys for the TestBot client. Loaded only by the
+testServer/testClient runs; never shipped.
+'''
+
+[[mixins]]
+config = "explorerstools_testkit.mixins.json"
+
+[[dependencies.explorerstools_testkit]]
+modId = "explorerstools"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

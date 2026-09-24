@@ -1,0 +1,97 @@
+"""Feature toggles: switched off in the COMMON config (server and client), a feature's items
+leave the creative tab, its recipes and drops disappear, its items refuse to work, and /afk
+isn't registered. Restarts the server and the client twice (off, then back on).
+
+    python tools/testkit/check_toggles.py
+"""
+import re
+import time
+
+from areas import CAVE_Y, SURFACE_Y, X0, Z0, build_overworld
+from harness import BOT, CLIENT, SERVER, Chat, Checks, Session, client_reports, ensure_client, quit_client, \
+    restart_server
+
+OFF = ["surfaceWarper", "witherSkullFragment", "afk"]
+CONFIGS = [SERVER / "config" / "explorerstools-common.toml", CLIENT / "config" / "explorerstools-common.toml"]
+
+
+def set_features(enabled):
+    for path in CONFIGS:
+        text = path.read_text(encoding="utf-8")
+        for feature in OFF:
+            text = re.sub(rf"(\[{feature}\][^\[]*?enabled\s*=\s*)(true|false)", rf"\g<1>{str(enabled).lower()}", text, flags=re.S)
+        path.write_text(text, encoding="utf-8")
+
+
+def restart_all():
+    s = Session()
+    quit_client(s)
+    restart_server()
+    s = Session()
+    ensure_client(s)
+    return s
+
+
+def main():
+    s = Session()
+    c = Checks("toggles")
+    ensure_client(s)
+    for path in CONFIGS:
+        c.check(f"common config exists: {path.parent.parent.name}", path.exists(), path)
+
+    set_features(False)
+    s = restart_all()
+    chat = Chat()
+    s.reset_bot()
+
+    before = len(client_reports("tab"))
+    s.instruct("tab")
+    s.wait(lambda: len(client_reports("tab")) > before, timeout=5)
+    tab = client_reports("tab")[-1]["items"]
+    c.check("disabled: Surface Warper, Mossy Amethyst and the fragment leave the creative tab",
+            tab == ["explorerstools:portal_rod", "explorerstools:crying_portal_rod", "explorerstools:fortress_finder"], tab)
+    recipes = s.json("ettest recipes").get("explorerstools", [])
+    c.check("disabled: their recipes are gone, the others remain",
+            sorted(recipes) == ["explorerstools:fortress_finder", "explorerstools:portal_rod", "explorerstools:portal_rod_unbind"],
+            recipes)
+    loot = s.json("ettest loot minecraft:entities/wither_skeleton 500 3")
+    c.check("disabled: wither skeletons drop no fragments", "explorerstools:wither_skull_fragment" not in loot.get("totals", {}),
+            loot.get("totals"))
+
+    build_overworld(s)
+    s.tp(X0 + 0.5, CAVE_Y, Z0 + 0.5)
+    s.hold("explorerstools:surface_warper", 1)
+    mark = chat.mark()
+    s.instruct("hold", "use 70")
+    time.sleep(4.5)
+    st = s.state()
+    c.check("disabled: the Surface Warper says 'This item is disabled.' and does nothing",
+            chat.wait_for("This item is disabled.", mark, 2) and abs(st["y"] - CAVE_Y) < 0.01, (chat.since(mark)[-200:], st["y"]))
+    s.tp(X0 + 0.5, SURFACE_Y, Z0 + 0.5)
+    s.hold("explorerstools:mossy_amethyst", 1)
+    s.c(f"experience set {BOT} 5 levels")
+    mark = chat.mark()
+    s.instruct("hold", "sneak 20")
+    time.sleep(0.3)
+    s.instruct("press", "use")
+    time.sleep(1.5)
+    c.check("disabled: Mossy Amethyst infusion refuses",
+            chat.wait_for("This item is disabled.", mark, 2) and s.inv()["mainHand"]["id"] == "explorerstools:mossy_amethyst",
+            s.inv()["mainHand"])
+    mark = chat.mark()
+    s.instruct("cmd", "afk")
+    time.sleep(4)
+    c.check("disabled: /afk isn't registered", not s.state()["afk"] and "Unknown" in chat.since(mark), chat.since(mark)[-200:])
+
+    set_features(True)
+    s = restart_all()
+    before = len(client_reports("tab"))
+    s.instruct("tab")
+    s.wait(lambda: len(client_reports("tab")) > before, timeout=5)
+    c.check("re-enabled: all six items back in the tab", len(client_reports("tab")[-1]["items"]) == 6)
+    c.check("re-enabled: all five recipes back", len(s.json("ettest recipes").get("explorerstools", [])) == 5)
+    return c.summary()
+
+
+if __name__ == "__main__":
+    main()

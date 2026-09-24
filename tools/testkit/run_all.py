@@ -1,0 +1,91 @@
+"""Every check, in build order, with the server/client restarts they need:
+
+    python tools/testkit/run_all.py            # everything
+    python tools/testkit/run_all.py --no-ars   # skip the Ars phase
+    python tools/testkit/run_all.py --no-yung  # skip the YUNG's Better Nether Fortresses phase
+
+1-8 run without Ars or YUNG's; then the feature toggles (two restarts); then a dedicated-server
+boot check; then Ars is installed for phase 9 and removed again, checking the server boots
+clean both ways; then YUNG's Better Nether Fortresses is installed (on its own world) and the
+Fortress Finder checks run again. Finishes with collect.py's report.
+"""
+import subprocess
+import sys
+
+import check_afk
+import check_evoker_glow
+import check_fortress_finder
+import check_items
+import check_loot
+import check_portal_rods
+import check_spell_protection
+import check_surface_warper
+import check_toggles
+import check_trader
+import collect
+from harness import (ROOT, SERVER, Checks, Session, ensure_client, log, quit_client, restart_server, server_up,
+                     start_server, stop_server)
+
+SETUP = [sys.executable, str(ROOT / "tools" / "testkit" / "setup.py")]
+
+
+def boot_check(name, expect_ars):
+    """Restarts the server with no client connected and checks its log is clean."""
+    s = Session()
+    quit_client(s)
+    restart_server()
+    c = Checks(name)
+    log_text = (SERVER / "logs" / "latest.log").read_text(encoding="utf-8", errors="replace")
+    errors = [line for line in log_text.splitlines() if "/ERROR]" in line or "Exception" in line]
+    ours = [line for line in errors if "explorerstools" in line.lower()]
+    c.check("dedicated server boots (no client connected)", "Done (" in log_text)
+    c.check("no errors mentioning explorerstools", not ours, ours[:3])
+    c.check("no errors at all", not errors, errors[:3])
+    # The loaded-mods list names it "(ars_nouveau)"; a world last saved with Ars only logs it as MISSING.
+    c.check("Ars Nouveau " + ("loaded" if expect_ars else "absent"), ("(ars_nouveau)" in log_text) == expect_ars)
+    c.summary()
+
+
+def main():
+    with_ars = "--no-ars" not in sys.argv
+    with_yung = "--no-yung" not in sys.argv
+    if server_up():  # start from a known state: no Ars, no YUNG's, fresh server config
+        quit_client(Session())
+        stop_server()
+    (SERVER / "config" / "explorerstools-server.toml").unlink(missing_ok=True)
+    subprocess.run(SETUP + ["--no-ars", "--no-yung"], check=True)
+    start_server()
+    s = Session()
+    ensure_client(s)
+    for check in (check_items, check_loot, check_portal_rods, check_surface_warper, check_fortress_finder,
+                  check_trader, check_evoker_glow, check_afk):
+        log(f"=== {check.__name__}")
+        check.main(Session())
+    log("=== check_toggles")
+    check_toggles.main()
+    log("=== boot without Ars")
+    boot_check("boot-no-ars", expect_ars=False)
+    if with_ars:
+        subprocess.run(SETUP + ["--ars"], check=True)
+        boot_check("boot-with-ars", expect_ars=True)
+        s = Session()
+        ensure_client(s)
+        log("=== check_spell_protection")
+        check_spell_protection.main(Session())
+        subprocess.run(SETUP + ["--no-ars"], check=True)
+        boot_check("boot-ars-removed", expect_ars=False)
+    if with_yung:
+        subprocess.run(SETUP + ["--yung"], check=True)
+        boot_check("boot-with-yung", expect_ars=False)
+        s = Session()
+        ensure_client(s)
+        log("=== check_fortress_finder (YUNG's)")
+        check_fortress_finder.main(Session())
+        quit_client(Session())
+        stop_server()
+        subprocess.run(SETUP + ["--no-yung"], check=True)
+    collect.main()
+
+
+if __name__ == "__main__":
+    main()

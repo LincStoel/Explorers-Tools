@@ -1,0 +1,94 @@
+package com.worldtraveler.explorerstools;
+
+import com.mojang.logging.LogUtils;
+import com.worldtraveler.explorerstools.afk.AfkClientState;
+import com.worldtraveler.explorerstools.afk.AfkCommand;
+import com.worldtraveler.explorerstools.afk.AfkEvents;
+import com.worldtraveler.explorerstools.afk.AfkPayload;
+import com.worldtraveler.explorerstools.compat.ars.ArsCompat;
+import com.worldtraveler.explorerstools.compat.ars.ProtectionConfig;
+import com.worldtraveler.explorerstools.config.CommonConfig;
+import com.worldtraveler.explorerstools.config.Feature;
+import com.worldtraveler.explorerstools.config.ServerConfig;
+import com.worldtraveler.explorerstools.event.EvokerGlow;
+import com.worldtraveler.explorerstools.event.TraderConversion;
+import com.worldtraveler.explorerstools.item.SurfaceWarperItem;
+import com.worldtraveler.explorerstools.registry.ModAttachments;
+import com.worldtraveler.explorerstools.registry.ModDataComponents;
+import com.worldtraveler.explorerstools.registry.ModItems;
+import com.worldtraveler.explorerstools.registry.ModSerializers;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.TagsUpdatedEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import org.slf4j.Logger;
+
+@Mod(ExplorersTools.MOD_ID)
+public final class ExplorersTools {
+
+    public static final String MOD_ID = "explorerstools";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+    }
+
+    public ExplorersTools(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.COMMON, CommonConfig.SPEC);
+        container.registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC);
+        modBus.addListener(ModConfigEvent.Loading.class, this::onConfigChanged);
+        modBus.addListener(ModConfigEvent.Reloading.class, this::onConfigChanged);
+
+        ModItems.register(modBus);
+        ModDataComponents.register(modBus);
+        ModAttachments.register(modBus);
+        ModSerializers.register(modBus);
+        modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerPayloads);
+
+        NeoForge.EVENT_BUS.addListener(LivingDamageEvent.Post.class, SurfaceWarperItem::onLivingDamage);
+        NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.EntityInteract.class, TraderConversion::onEntityInteract);
+        NeoForge.EVENT_BUS.addListener(EntityJoinLevelEvent.class, EvokerGlow::onEntityJoin);
+        AfkEvents.register(NeoForge.EVENT_BUS);
+        NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, this::registerCommands);
+
+        // Every Ars class stays behind this check, so the mod loads cleanly without Ars. The protected
+        // structure list is only resolved (and its missing entries only warned about) when Ars is here.
+        if (ARS_LOADED) {
+            ArsCompat.init();
+            NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class,
+                    event -> ProtectionConfig.resolve(event.getServer().registryAccess()));
+            NeoForge.EVENT_BUS.addListener(TagsUpdatedEvent.class, event -> ProtectionConfig.invalidate());
+        }
+    }
+
+    private static final boolean ARS_LOADED = ModList.get().isLoaded("ars_nouveau");
+
+    private void onConfigChanged(ModConfigEvent event) {
+        if (ARS_LOADED && event.getConfig().getSpec() == ServerConfig.SPEC) {
+            ProtectionConfig.reload();
+        }
+    }
+
+    private void registerPayloads(RegisterPayloadHandlersEvent event) {
+        // AfkClientState holds no client-only classes, so registering its handler is safe on a dedicated server.
+        event.registrar(MOD_ID).versioned("1")
+                .playToClient(AfkPayload.TYPE, AfkPayload.STREAM_CODEC, AfkClientState::handle);
+    }
+
+    private void registerCommands(RegisterCommandsEvent event) {
+        if (Feature.AFK.isEnabled()) {
+            AfkCommand.register(event.getDispatcher());
+        }
+    }
+}
