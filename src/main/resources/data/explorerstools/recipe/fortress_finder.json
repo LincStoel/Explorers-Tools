@@ -2,7 +2,7 @@
   "neoforge:conditions": [
     {
       "type": "explorerstools:feature_enabled",
-      "feature": "fortressFinder"
+      "feature": "compassAttunement"
     }
   ],
   "type": "minecraft:crafting_shaped",

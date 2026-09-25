@@ -12,6 +12,7 @@ first-launch screens, and copies runtime mods from libs/ into both mods/ folders
     python tools/testkit/setup.py --no-yung  # back to the vanilla-fortress world
     python tools/testkit/setup.py --reset    # new RCON password and server.properties
 """
+import json
 import pathlib
 import secrets
 import shutil
@@ -54,6 +55,30 @@ def set_level_name(name):
     lines = [f"level-name={name}" if line.startswith("level-name=") else line
              for line in props.read_text(encoding="utf-8").splitlines()]
     props.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+TEST_ATTUNEMENTS = {
+    # An item with a vanilla use of its own (an ender eye flies toward a stronghold): the attunement
+    # must win, and only in the Nether. Not consumed, coloured name.
+    "bastion_eye": {
+        "item": "minecraft:ender_eye", "structures": ["minecraft:bastion_remnant"],
+        "name": "Bastion Compass", "name_color": "#55FFFF", "consume": False, "dimensions": ["minecraft:the_nether"],
+    },
+    # Anywhere, consumed, a tag, plain name, default messages.
+    "village_stick": {
+        "item": "minecraft:stick", "structures": "#minecraft:village", "name": {"text": "Village Compass"},
+    },
+}
+
+
+def write_test_datapack(world):
+    """Two extra attunements, loaded like any datapack's. Datapack registries only load at server
+    start, so this has to exist before the server starts."""
+    root = world / "datapacks" / "et_test_attunements"
+    (root / "data" / "ettest" / "explorerstools" / "attunement").mkdir(parents=True, exist_ok=True)
+    (root / "pack.mcmeta").write_text(json.dumps({"pack": {"pack_format": 48, "description": "test attunements"}}), encoding="utf-8")
+    for name, body in TEST_ATTUNEMENTS.items():
+        (root / "data" / "ettest" / "explorerstools" / "attunement" / f"{name}.json").write_text(json.dumps(body, indent=1), encoding="utf-8")
 
 
 def main():
@@ -121,6 +146,8 @@ def main():
         "",
     ]), encoding="utf-8")
     set_level_name("world_yung" if with_yung else "world")
+    for world in ("world", "world_yung"):
+        write_test_datapack(SERVER / world)
     print("ready:", SERVER, CLIENT, "(with Ars)" if with_ars else "(no Ars)", "(with YUNG's)" if with_yung else "(no YUNG's)")
 
 

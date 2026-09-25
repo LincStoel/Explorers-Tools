@@ -2,6 +2,7 @@ package com.worldtraveler.explorerstools.client;
 
 import com.worldtraveler.explorerstools.ExplorersTools;
 import com.worldtraveler.explorerstools.afk.AfkClientState;
+import com.worldtraveler.explorerstools.config.CommonConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.neoforged.api.distmarker.Dist;
@@ -30,9 +31,11 @@ public final class ClientAfk {
         }
     }
 
+    /** Leaving a server: forget its AFK players and its feature toggles. */
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         AfkClientState.clear();
+        CommonConfig.clearSynced();
     }
 
     @SubscribeEvent

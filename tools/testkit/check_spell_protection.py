@@ -136,10 +136,11 @@ def main(s=None):
     # Animate Block, Intangible and Pull, cast on blocks, can't move or remove the monument's blocks
     # either. Each is first cast on a plain block outside, to show it really would.
     config_text = (SERVER / "config" / "explorerstools-server.toml").read_text(encoding="utf-8")
-    guarded_glyphs = ["glyph_break", "glyph_animate_block", "glyph_intangible", "glyph_pull"]
-    c.check("default protectedEffects: Break, Animate Block, Intangible, Pull",
+    guarded_glyphs = ["glyph_break", "glyph_animate_block", "glyph_intangible", "glyph_pull", "glyph_explosion"]
+    c.check("default protectedEffects: Break, Animate Block, Intangible, Pull, Explosion",
             all(f"ars_nouveau:{g}" in config_text for g in guarded_glyphs),
             [line for line in config_text.splitlines() if "protectedEffects" in line])
+    c.check("protected structures come from the structure tag, not the config", "protectedStructures" not in config_text)
     # The monument sits in water on the seabed, where a pulled block has nowhere to go and a pulled
     # mob barely moves; so these run in a sealed glass box of air straddling the monument's edge.
     s.c(f"fill {ox - 2} {y} {z - 3} {x_in + 2} {y + 6} {z + 3} minecraft:glass hollow")
@@ -164,6 +165,24 @@ def main(s=None):
         s.c(f"kill @e[type=!minecraft:player,x={ox - 3},y={y - 3},z={z - 4},dx={x_in - ox + 6},dy=10,dz=8]")
         s.c(f"setblock {ox} {y} {z} minecraft:glass")
         s.c(f"setblock {x_in} {y} {z} minecraft:glass")
+
+    # Explosion: blocks inside the monument's pieces drop out of the blast; others go.
+    s.c(f"setblock {x_in} {y} {z} minecraft:stone")
+    s.c(f"setblock {x_in - 1} {y + 1} {z} minecraft:dirt")
+    s.c(f"setblock {x_in + 1} {y + 1} {z} minecraft:dirt")
+    mark = chat.mark()
+    boom = cast(s, x_in, y, z, "glyph_touch,glyph_explosion,glyph_amplify")
+    time.sleep(0.5)
+    outside_dirt, inside_dirt = block(s, x_in - 1, y + 1, z), block(s, x_in + 1, y + 1, z)
+    c.check("Explosion: the block outside the monument is blown away", outside_dirt != "minecraft:dirt"
+            and not protected(s, x_in - 1, y + 1, z), (boom, outside_dirt))
+    c.check("Explosion: the block inside the monument survives", inside_dirt == "minecraft:dirt"
+            and protected(s, x_in + 1, y + 1, z), inside_dirt)
+    c.check("Explosion inside: resist message", chat.wait_for("The magic of this place resists your spell.", mark, 2),
+            chat.since(mark)[-160:])
+    s.c(f"fill {ox - 2} {y} {z - 3} {x_in + 2} {y + 6} {z + 3} minecraft:glass hollow")
+    s.tp(ox + 2.5, y + 1, z + 0.5)
+    time.sleep(1)
 
     # Pull on a mob is not guarded, even inside the monument.
     s.c(f"summon minecraft:armor_stand {x_in + 0.5} {y + 1} {z + 0.5} {{Tags:[\"pullme\"]}}")
@@ -196,16 +215,16 @@ def main(s=None):
     c.check("fatigue mode on: Break refused under Mining Fatigue", block(s, X0 + 3, SURFACE_Y, Z0) == "minecraft:stone")
     c.check("fatigue mode on: the sapping-energy message",
             chat.wait_for("Something nearby is sapping your energy", mark, 2), chat.since(mark)[-200:])
+    s.c(f"setblock {X0 + 3} {SURFACE_Y + 1} {Z0} minecraft:dirt")
+    cast(s, X0 + 3, SURFACE_Y, Z0, "glyph_touch,glyph_explosion,glyph_amplify")
+    time.sleep(0.5)
+    c.check("fatigue mode on: an Explosion under Mining Fatigue leaves the blocks", block(s, X0 + 3, SURFACE_Y + 1, Z0) == "minecraft:dirt")
     s.c(f"effect clear {BOT}")
     cast(s, X0 + 3, SURFACE_Y, Z0, BREAK)
     time.sleep(1)
     c.check("fatigue mode on, no fatigue: Break works", block(s, X0 + 3, SURFACE_Y, Z0) != "minecraft:stone")
     s.c("ettest config structureSpellProtection.blockUnderMiningFatigue false")
 
-    # A protected-structure id whose mod is missing: one warning, never an error.
-    log = (SERVER / "logs" / "latest.log").read_text(encoding="utf-8", errors="replace")
-    warnings = [line for line in log.splitlines() if "betterdeserttemples:desert_temple" in line]
-    c.check("missing structure id: exactly one warning", len(warnings) == 1 and "WARN" in warnings[0], warnings)
     s.c(f"forceload remove {mx - 48} {mz - 48} {mx + 48} {mz + 48}")
     s.c(f"gamemode survival {BOT}")
     return c.summary()

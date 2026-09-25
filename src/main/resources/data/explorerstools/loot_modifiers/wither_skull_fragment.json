@@ -12,6 +12,9 @@
       "loot_table_id": "minecraft:entities/wither_skeleton"
     },
     {
+      "condition": "minecraft:killed_by_player"
+    },
+    {
       "condition": "minecraft:random_chance_with_enchanted_bonus",
       "enchantment": "minecraft:looting",
       "unenchanted_chance": 0.5,

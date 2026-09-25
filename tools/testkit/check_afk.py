@@ -96,7 +96,9 @@ def main(s=None):
     st = s.state()
     zeroed = {name: st["attributes"][name]["value"] for name in LOCKED}
     c.check("movement, jump, gravity, reach and break speed are zero", all(v == 0 for v in zeroed.values()), zeroed)
-    report = client_report(s, f"afk-{time.time()}")
+    # The AFK flag is sent at once; attribute changes reach the client at the end of the tick.
+    report = s.wait(lambda: (lambda r: r if r.get("afk") and r.get("blockReach") == 0 else None)(
+        client_report(s, f"afk-{time.time()}")), timeout=3, interval=0.3) or client_report(s, f"afk-{time.time()}")
     c.check("the client knows: AFK flag and zero reach", report.get("afk") and report.get("blockReach") == 0, report)
     c.check("[afk] prefix: display name, tab list, and the name tag other clients see",
             st["displayName"].startswith("[afk] ") and st["tabName"].startswith("[afk] ")
@@ -232,6 +234,46 @@ def main(s=None):
     time.sleep(3)
     c.check("changing dimension ends AFK, with the broadcast",
             not afk(s) and chat.wait_for("TestBot is no longer afk", mark, 2), chat.since(mark)[-200:])
+
+    # --- Automatic AFK after inactivity (off by default; 0.1 minutes = 6 s here)
+    home(s)
+    time.sleep(2)
+    c.check("automatic AFK is off by default", not afk(s))
+    s.c("ettest config afk.autoAfkMinutes 0.1")
+    mark = chat.mark()
+    entered = s.wait(lambda: afk(s), timeout=12, interval=0.5)
+    c.check("idle for 6 s: AFK automatically, announced as idle",
+            entered and chat.wait_for("TestBot is now afk (idle)", mark, 2), chat.since(mark)[-160:])
+    mark = chat.mark()
+    s.instruct("turn", "30")
+    c.check("automatic AFK ends on activity (looking around)",
+            s.wait(lambda: not afk(s), timeout=3) and chat.wait_for("TestBot is no longer afk", mark, 2), chat.since(mark)[-160:])
+    s.c(f"damage {BOT} 1 minecraft:generic")
+    time.sleep(8)
+    c.check("recently damaged: not put AFK (10 s grace), though idle past the limit", not afk(s))
+    c.check("... and AFK once the grace has passed", s.wait(lambda: afk(s), timeout=6, interval=0.5))
+    s.instruct("turn", "-30")
+    s.wait(lambda: not afk(s), timeout=3)
+    s.c("ettest config afk.autoAfkMinutes 0")
+    s.instruct("cmd", "afk")
+    s.wait(lambda: afk(s), timeout=6)
+    s.instruct("turn", "30")
+    time.sleep(1.5)
+    c.check("AFK from the command isn't ended by activity", afk(s))
+
+    # --- No natural spawning around AFK players; the sleep count leaves them out
+    far = f"{X0 + 20} {SURFACE_Y} {Z0 + 20}"
+    c.check("AFK player alone nearby: natural spawns refused", s.c(f"ettest spawncheck {far}").strip() == "FAIL")
+    c.check("AFK player: left out of the sleep count", s.c("ettest sleepcount").strip() == "0")
+    s.c("ettest config afk.suppressMobSpawning false")
+    s.c("ettest config afk.excludeFromSleep false")
+    c.check("suppressMobSpawning=false: spawns allowed again", s.c(f"ettest spawncheck {far}").strip() == "DEFAULT")
+    c.check("excludeFromSleep=false: counted again", s.c("ettest sleepcount").strip() == "1")
+    s.c("ettest config afk.suppressMobSpawning true")
+    s.c("ettest config afk.excludeFromSleep true")
+    s.c(f"afk {BOT}")
+    c.check("active player nearby: spawns as normal", s.c(f"ettest spawncheck {far}").strip() == "DEFAULT")
+    c.check("active player: counted for sleep", s.c("ettest sleepcount").strip() == "1")
 
     # --- Logging out ends AFK
     home(s)

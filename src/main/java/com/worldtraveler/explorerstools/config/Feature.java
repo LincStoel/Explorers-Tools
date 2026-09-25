@@ -10,7 +10,7 @@ import java.util.Optional;
  */
 public enum Feature {
     SURFACE_WARPER("surfaceWarper", "Surface Warper and Mossy Amethyst"),
-    FORTRESS_FINDER("fortressFinder", "Fortress Finder"),
+    COMPASS_ATTUNEMENT("compassAttunement", "Compass attunement: the Fortress Finder and any datapack-defined finders"),
     PORTAL_RODS("portalRods", "Portal Rod and Crying Portal Rod"),
     WITHER_SKULL_FRAGMENT("witherSkullFragment", "Wither Skull Fragment item, drop and skull recipe"),
     AFK("afk", "The /afk command"),

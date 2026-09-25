@@ -45,7 +45,7 @@ public final class ModItems {
             new Entry(SURFACE_WARPER, Feature.SURFACE_WARPER),
             new Entry(PORTAL_ROD, Feature.PORTAL_RODS),
             new Entry(CRYING_PORTAL_ROD, Feature.PORTAL_RODS),
-            new Entry(FORTRESS_FINDER, Feature.FORTRESS_FINDER),
+            new Entry(FORTRESS_FINDER, Feature.COMPASS_ATTUNEMENT),
             new Entry(WITHER_SKULL_FRAGMENT, Feature.WITHER_SKULL_FRAGMENT));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CREATIVE_TAB =

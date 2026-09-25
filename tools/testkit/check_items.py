@@ -101,6 +101,27 @@ def main(s=None):
     shot = CLIENT / "screenshots" / "1-items-inventory.png"
     c.check("inventory screenshot taken", s.wait(shot.exists, timeout=5), shot)
 
+    # JEI: pages for what isn't a crafting recipe.
+    before = len(client_reports("jei"))
+    s.instruct("jei", "dump")
+    s.wait(lambda: len(client_reports("jei")) > before, timeout=5)
+    jei = client_reports("jei")[-1] if len(client_reports("jei")) > before else {}
+    recipes = jei.get("recipes", {})
+    c.check("JEI: Infusion page (Mossy Amethyst to Surface Warper)", recipes.get("infusion") == 1, jei)
+    c.check("JEI: Portal Binding page", recipes.get("portal_binding") == 1, jei)
+    c.check("JEI: an Attunement page per attunement (Fortress Finder + the 2 test ones)", recipes.get("attunement") == 3, jei)
+    for item, role, shot in (("explorerstools:surface_warper", "output", "1-jei-infusion"),
+                             ("explorerstools:crying_portal_rod", "output", "1-jei-portal-binding"),
+                             ("explorerstools:fortress_finder", "input", "1-jei-attunement")):
+        s.instruct("jei", f"show {item} {role}")
+        time.sleep(2)
+        s.instruct("shot", shot)
+        time.sleep(1.5)
+        s.instruct("closescreen")
+        time.sleep(0.5)
+    c.check("JEI page screenshots taken", all((CLIENT / "screenshots" / f"{name}.png").exists()
+                                              for name in ("1-jei-infusion", "1-jei-portal-binding", "1-jei-attunement")))
+
     warper = s.json("ettest warper")
     c.check("surface warper: 3 uses, stacks to 1, glint",
             warper.get("maxDamage") == 3 and warper.get("maxStack") == 1 and warper.get("foil"), warper)

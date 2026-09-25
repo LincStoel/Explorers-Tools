@@ -15,6 +15,10 @@ public final class ModTags {
     public static final TagKey<Structure> FORTRESS_FINDER_TARGETS =
             TagKey.create(Registries.STRUCTURE, ExplorersTools.id("fortress_finder_targets"));
 
+    /** Structures whose pieces guarded Ars effects can't break or move (structure spell protection). */
+    public static final TagKey<Structure> SPELL_PROTECTED =
+            TagKey.create(Registries.STRUCTURE, ExplorersTools.id("spell_protected"));
+
     private ModTags() {
     }
 }

@@ -1,5 +1,6 @@
 package com.worldtraveler.explorerstools.config;
 
+import com.worldtraveler.explorerstools.compat.ars.ProtectionConfig;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -16,9 +17,12 @@ public final class ServerConfig {
 
     public static final ModConfigSpec.IntValue SURFACE_WARPER_LANDING_RING;
 
-    public static final ModConfigSpec.IntValue FORTRESS_SEARCH_RADIUS;
+    public static final ModConfigSpec.IntValue ATTUNEMENT_SEARCH_RADIUS;
 
     public static final ModConfigSpec.IntValue AFK_COUNTDOWN_TICKS;
+    public static final ModConfigSpec.DoubleValue AFK_AUTO_MINUTES;
+    public static final ModConfigSpec.BooleanValue AFK_SUPPRESS_SPAWNS;
+    public static final ModConfigSpec.BooleanValue AFK_EXCLUDE_FROM_SLEEP;
 
     public static final ModConfigSpec.DoubleValue TRADER_SETTLE_CHANCE;
     public static final ModConfigSpec.DoubleValue TRADER_REFUSED_BONUS;
@@ -27,7 +31,6 @@ public final class ServerConfig {
     public static final ModConfigSpec.IntValue EVOKER_GLOW_RADIUS;
 
     public static final ModConfigSpec.ConfigValue<List<? extends String>> PROTECTED_EFFECTS;
-    public static final ModConfigSpec.ConfigValue<List<? extends String>> PROTECTED_STRUCTURES;
     public static final ModConfigSpec.BooleanValue BLOCK_UNDER_MINING_FATIGUE;
 
     static {
@@ -40,9 +43,10 @@ public final class ServerConfig {
                 .defineInRange("landingRing", 2, 0, 4);
         builder.pop();
 
-        builder.push(Feature.FORTRESS_FINDER.id());
-        FORTRESS_SEARCH_RADIUS = builder
-                .comment("Structure search radius, in structure-placement grid cells (not blocks). 100 matches /locate.")
+        builder.push(Feature.COMPASS_ATTUNEMENT.id());
+        ATTUNEMENT_SEARCH_RADIUS = builder
+                .comment("How far an attunement (the Fortress Finder, or a datapack finder) searches, in",
+                        "structure-placement grid cells (not blocks). 100 matches /locate.")
                 .defineInRange("searchRadius", 100, 1, 100);
         builder.pop();
 
@@ -50,6 +54,17 @@ public final class ServerConfig {
         AFK_COUNTDOWN_TICKS = builder
                 .comment("Countdown before /afk takes effect, in ticks. Damage, moving or attacking during it cancels.")
                 .defineInRange("countdownTicks", 60, 0, 600);
+        AFK_AUTO_MINUTES = builder
+                .comment("Put players AFK after this many minutes without moving, looking around or acting. 0 = off.",
+                        "An idle player is never put AFK within 10 seconds of taking damage. Automatic AFK ends on any",
+                        "activity (looking around, a click, chat); AFK from the command still needs /afk to end.")
+                .defineInRange("autoAfkMinutes", 0.0, 0.0, 1440.0);
+        AFK_SUPPRESS_SPAWNS = builder
+                .comment("No natural mob spawning around a player who is AFK (unless someone active is also nearby).")
+                .define("suppressMobSpawning", true);
+        AFK_EXCLUDE_FROM_SLEEP = builder
+                .comment("AFK players don't count toward the players needed to sleep through the night.")
+                .define("excludeFromSleep", true);
         builder.pop();
 
         builder.push(Feature.TRADER_CONVERSION.id());
@@ -72,18 +87,13 @@ public final class ServerConfig {
 
         builder.push(Feature.STRUCTURE_SPELL_PROTECTION.id());
         PROTECTED_EFFECTS = builder
-                .comment("Ars Nouveau effect glyphs that cannot remove or move blocks inside the protected structures.",
-                        "Only casts that hit a block are guarded: Pull on a mob, say, still works everywhere.")
-                .defineListAllowEmpty("protectedEffects", List.of("ars_nouveau:glyph_break", "ars_nouveau:glyph_animate_block",
-                                "ars_nouveau:glyph_intangible", "ars_nouveau:glyph_pull"),
+                .comment("Ars Nouveau effect glyphs that cannot remove or move blocks inside protected structures:",
+                        "the pieces of the structures in the explorerstools:spell_protected structure tag (add more by datapack).",
+                        "Only blocks are guarded: Pull on a mob, or an explosion's damage, still works everywhere.")
+                .defineListAllowEmpty("protectedEffects", ProtectionConfig.DEFAULT_EFFECTS,
                         () -> "ars_nouveau:glyph_break", ServerConfig::isResourceLocation);
-        PROTECTED_STRUCTURES = builder
-                .comment("Structures (ids, or #tags) whose pieces those effects cannot touch.",
-                        "Entries that do not resolve (the mod that adds them is missing) are skipped with one log warning.")
-                .defineListAllowEmpty("protectedStructures", List.of("minecraft:monument", "betterdeserttemples:desert_temple"),
-                        () -> "minecraft:monument", ServerConfig::isIdOrTag);
         BLOCK_UNDER_MINING_FATIGUE = builder
-                .comment("Also block those effects (on blocks) anywhere while the caster has Mining Fatigue.")
+                .comment("Also stop those effects touching blocks anywhere while the caster has Mining Fatigue.")
                 .define("blockUnderMiningFatigue", false);
         builder.pop();
 
@@ -97,7 +107,4 @@ public final class ServerConfig {
         return value instanceof String s && ResourceLocation.tryParse(s) != null;
     }
 
-    private static boolean isIdOrTag(Object value) {
-        return value instanceof String s && ResourceLocation.tryParse(s.startsWith("#") ? s.substring(1) : s) != null;
-    }
 }

@@ -1,6 +1,7 @@
-"""Feature toggles: switched off in the COMMON config (server and client), a feature's items
-leave the creative tab, its recipes and drops disappear, its items refuse to work, and /afk
-isn't registered. Restarts the server and the client twice (off, then back on).
+"""Feature toggles: switched off in the server's COMMON config, a feature's items leave the
+creative tab and JEI, its recipes and drops disappear, its items refuse to work, and /afk isn't
+registered. Only the server's file changes: the client's still says "on", so the client
+following the server proves the toggles are synced. Restarts the server and the client twice.
 
     python tools/testkit/check_toggles.py
 """
@@ -12,7 +13,8 @@ from harness import BOT, CLIENT, SERVER, Chat, Checks, Session, client_reports, 
     restart_server
 
 OFF = ["surfaceWarper", "witherSkullFragment", "afk"]
-CONFIGS = [SERVER / "config" / "explorerstools-common.toml", CLIENT / "config" / "explorerstools-common.toml"]
+CONFIGS = [SERVER / "config" / "explorerstools-common.toml"]
+CLIENT_CONFIG = CLIENT / "config" / "explorerstools-common.toml"
 
 
 def set_features(enabled):
@@ -41,6 +43,8 @@ def main():
 
     set_features(False)
     s = restart_all()
+    client_text = CLIENT_CONFIG.read_text(encoding="utf-8") if CLIENT_CONFIG.exists() else ""
+    c.check("the client's own config still has every feature on", "enabled = false" not in client_text)
     chat = Chat()
     s.reset_bot()
 
@@ -50,6 +54,11 @@ def main():
     tab = client_reports("tab")[-1]["items"]
     c.check("disabled: Surface Warper, Mossy Amethyst and the fragment leave the creative tab",
             tab == ["explorerstools:portal_rod", "explorerstools:crying_portal_rod", "explorerstools:fortress_finder"], tab)
+    before = len(client_reports("jei"))
+    s.instruct("jei", "dump")
+    s.wait(lambda: len(client_reports("jei")) > before, timeout=5)
+    jei = client_reports("jei")[-1].get("recipes", {}) if len(client_reports("jei")) > before else {}
+    c.check("disabled: no Infusion page in JEI (the client follows the server)", jei.get("infusion") == 0, jei)
     recipes = s.json("ettest recipes").get("explorerstools", [])
     c.check("disabled: their recipes are gone, the others remain",
             sorted(recipes) == ["explorerstools:fortress_finder", "explorerstools:portal_rod", "explorerstools:portal_rod_unbind"],

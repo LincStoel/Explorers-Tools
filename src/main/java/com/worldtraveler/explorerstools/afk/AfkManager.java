@@ -2,6 +2,7 @@ package com.worldtraveler.explorerstools.afk;
 
 import com.worldtraveler.explorerstools.ExplorersTools;
 import com.worldtraveler.explorerstools.ModLang;
+import com.worldtraveler.explorerstools.config.Feature;
 import com.worldtraveler.explorerstools.config.ServerConfig;
 import com.worldtraveler.explorerstools.registry.ModAttachments;
 import com.worldtraveler.explorerstools.util.Feedback;
@@ -53,6 +54,8 @@ public final class AfkManager {
     private static final double ANCHOR_SLACK_SQR = 0.05 * 0.05;
     private static final double COUNTDOWN_MOVE_LIMIT_SQR = 0.5 * 0.5;
     private static final int BLOCKED_MESSAGE_INTERVAL = 20;
+    /** Automatic AFK never starts within this many ticks of taking damage. */
+    private static final int AUTO_AFK_DAMAGE_GRACE = 200;
 
     private AfkManager() {
     }
@@ -75,7 +78,7 @@ public final class AfkManager {
         } else {
             int ticks = ServerConfig.AFK_COUNTDOWN_TICKS.get();
             if (ticks <= 0) {
-                enter(player);
+                enter(player, false);
                 return;
             }
             state.countdown = ticks;
@@ -91,7 +94,7 @@ public final class AfkManager {
             return false;
         }
         state.countdown = -1;
-        enter(player);
+        enter(player, false);
         return true;
     }
 
@@ -103,14 +106,18 @@ public final class AfkManager {
         }
     }
 
-    static void enter(ServerPlayer player) {
+    static void enter(ServerPlayer player, boolean auto) {
         AfkState state = state(player);
+        if (player.isSleeping()) {
+            player.stopSleepInBed(true, true);
+        }
         player.stopRiding();
         player.stopUsingItem();
         if (player.containerMenu != player.inventoryMenu) {
             player.closeContainer();
         }
         state.afk = true;
+        state.autoEntered = auto;
         state.countdown = -1;
         state.anchor = player.position();
         state.anchorDimension = player.level().dimension();
@@ -126,7 +133,7 @@ public final class AfkManager {
         });
         player.setDeltaMovement(Vec3.ZERO);
         sync(player, true);
-        broadcast(player, ModLang.AFK_NOW);
+        broadcast(player, auto ? ModLang.AFK_AUTO : ModLang.AFK_NOW);
     }
 
     /**
@@ -144,6 +151,8 @@ public final class AfkManager {
             return;
         }
         state.afk = false;
+        state.autoEntered = false;
+        state.lastActiveTick = player.level().getGameTime();
         for (Holder<Attribute> attribute : LOCK.keySet()) {
             AttributeInstance instance = player.getAttribute(attribute);
             if (instance != null) {
@@ -156,17 +165,63 @@ public final class AfkManager {
         }
     }
 
-    /** Server tick for one player: runs the countdown, or holds the lock. */
+    /** Server tick for one player: tracks activity, runs the countdown, holds the lock, or starts automatic AFK. */
     public static void tick(ServerPlayer player) {
-        if (!player.hasData(ModAttachments.AFK)) {
-            return;
-        }
         AfkState state = state(player);
+        long now = player.level().getGameTime();
+        boolean active = trackActivity(player, state, now);
         if (state.isCountingDown()) {
             tickCountdown(player, state);
         } else if (state.afk) {
-            hold(player, state);
+            if (state.autoEntered && active) {
+                exit(player, true);
+            } else {
+                hold(player, state);
+            }
+        } else {
+            maybeAutoAfk(player, state, now);
         }
+    }
+
+    /**
+     * Did the player do anything this tick: move, look around, or any action vanilla counts as
+     * one (a click, a swing, chat, a command)? While AFK the anchor moves them, so position is
+     * ignored then.
+     */
+    private static boolean trackActivity(ServerPlayer player, AfkState state, long now) {
+        boolean moved = !state.afk && player.position().distanceToSqr(state.lastPos) > 0.0025;
+        boolean turned = Math.abs(player.getYRot() - state.lastYaw) > 0.5F || Math.abs(player.getXRot() - state.lastPitch) > 0.5F;
+        boolean acted = player.getLastActionTime() != state.lastActionTime;
+        state.lastPos = player.position();
+        state.lastYaw = player.getYRot();
+        state.lastPitch = player.getXRot();
+        state.lastActionTime = player.getLastActionTime();
+        if (moved || turned || acted) {
+            state.lastActiveTick = now;
+            return true;
+        }
+        return false;
+    }
+
+    private static void maybeAutoAfk(ServerPlayer player, AfkState state, long now) {
+        double minutes = ServerConfig.AFK_AUTO_MINUTES.get();
+        if (minutes <= 0 || !Feature.AFK.isEnabled() || player.isSpectator() || !player.isAlive()
+                || now - state.lastActiveTick < minutes * 1200 || now - state.lastDamageTick < AUTO_AFK_DAMAGE_GRACE) {
+            return;
+        }
+        enter(player, true);
+    }
+
+    /** Taking damage: cancels a countdown, and holds off automatic AFK for a while. */
+    static void onDamaged(ServerPlayer player) {
+        AfkState state = state(player);
+        state.lastDamageTick = player.level().getGameTime();
+        cancelCountdown(player);
+    }
+
+    /** Whether this player is left out of the sleep count (see SleepStatusMixin). */
+    public static boolean absentFromSleep(ServerPlayer player) {
+        return ServerConfig.SPEC.isLoaded() && ServerConfig.AFK_EXCLUDE_FROM_SLEEP.get() && isAfk(player);
     }
 
     private static void tickCountdown(ServerPlayer player, AfkState state) {
@@ -175,7 +230,7 @@ public final class AfkManager {
             return;
         }
         if (state.countdown == 0) {
-            enter(player);
+            enter(player, false);
             return;
         }
         if (state.countdown % 20 == 0) {
@@ -221,11 +276,15 @@ public final class AfkManager {
         }
     }
 
-    /** Tells every client (the player's own included) and refreshes the name everywhere it shows. */
+    /**
+     * Tells every client (the player's own included), refreshes the name everywhere it shows, and
+     * recounts who needs to sleep.
+     */
     private static void sync(ServerPlayer player, boolean afk) {
         PacketDistributor.sendToAllPlayers(new AfkPayload(player.getId(), afk));
         player.refreshDisplayName();
         player.refreshTabListName();
+        player.serverLevel().updateSleepingPlayerList();
     }
 
     /** Sent to a player who just joined, for everyone already AFK. */

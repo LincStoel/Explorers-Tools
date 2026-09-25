@@ -6,44 +6,53 @@ import com.worldtraveler.explorerstools.ModLang;
 import com.worldtraveler.explorerstools.config.Feature;
 import com.worldtraveler.explorerstools.config.ServerConfig;
 import com.worldtraveler.explorerstools.util.Feedback;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
 
 /**
- * Keeps guarded Ars effects (by default Break, Animate Block, Intangible and Pull, when cast on
- * blocks) from removing or moving blocks inside protected structures. Every other spell, and
- * these ones outside those structures, works as normal.
+ * Keeps guarded Ars effects (by default Break, Animate Block, Intangible, Pull and Explosion) from
+ * removing or moving blocks inside protected structures. Everything else those spells do (Pull on
+ * a mob, an explosion's damage) still happens, and every other spell works as normal.
  *
  * <p>How Ars 5.13.1 touches blocks: Break and Intangible loop their area of effect, and Animate
- * Block and Pull go through {@code EnchantedFallingBlock.canFall}; for each block, all of them
- * post a {@link BlockEvent.BreakEvent} (Ars' claim check) from inside their own
- * resolution, between {@link EffectResolveEvent.Pre} and {@link EffectResolveEvent.Post},
- * on the server thread. Cancelling that event skips just that block. The event's player is
- * the real caster when a player casts, so the gate is "a guarded effect is resolving right
- * now", never "the breaker is a fake player".
+ * Block and Pull go through {@code EnchantedFallingBlock.canFall}; for each block, all of them post
+ * a {@link BlockEvent.BreakEvent} (Ars' claim check). Explosion builds an {@code ANExplosion} whose
+ * {@code explode()} posts {@link ExplosionEvent.Detonate} with the blocks it will destroy. All of
+ * this happens inside the effect's own resolution, between {@link EffectResolveEvent.Pre} and
+ * {@link EffectResolveEvent.Post}, on the server thread. The block events' player is the real
+ * caster when a player casts, so the gate is "a guarded effect is resolving right now", never "the
+ * breaker is a fake player".
  *
- * <p>Resolving effects are tracked on a stack, because one effect can resolve another
- * inside itself (Shaper's Focus). {@code Post} is skipped when an effect throws, so the
- * stack is also cleared at the end of every server tick.
+ * <p>Resolving effects are tracked on a stack, because one effect can resolve another inside itself
+ * (Shaper's Focus). {@code Post} is skipped when an effect throws, so the stack is also cleared at
+ * the end of every server tick.
  */
 final class SpellProtection {
 
     private static final class Resolving {
         final LivingEntity caster;
         final AbstractEffect effect;
+        /** Mining Fatigue mode: this cast may not touch blocks anywhere. */
+        final boolean everywhere;
         int protectedBlocks;
 
-        Resolving(LivingEntity caster, AbstractEffect effect) {
+        Resolving(LivingEntity caster, AbstractEffect effect, boolean everywhere) {
             this.caster = caster;
             this.effect = effect;
+            this.everywhere = everywhere;
+        }
+
+        boolean guards(ServerLevel level, BlockPos pos) {
+            return everywhere || ProtectionConfig.isProtected(level, pos);
         }
     }
 
@@ -54,21 +63,13 @@ final class SpellProtection {
 
     /** Runs last among listeners, and skips cancelled events, so nothing can cancel after it pushes. */
     static void onPre(EffectResolveEvent.Pre event) {
-        // Only casts on blocks are guarded: an entity hit (Pull on a mob, say) never touches blocks.
-        if (event.world.isClientSide || event.resolveEffect == null || !(event.rayTraceResult instanceof BlockHitResult)
-                || !Feature.STRUCTURE_SPELL_PROTECTION.isEnabled()
+        if (event.world.isClientSide || event.resolveEffect == null || !Feature.STRUCTURE_SPELL_PROTECTION.isEnabled()
                 || !ProtectionConfig.isProtectedEffect(event.resolveEffect.getRegistryName())) {
             return;
         }
         LivingEntity caster = event.shooter;
-        if (ServerConfig.BLOCK_UNDER_MINING_FATIGUE.get() && caster != null && caster.hasEffect(MobEffects.DIG_SLOWDOWN)) {
-            event.setCanceled(true);
-            if (caster instanceof ServerPlayer player) {
-                Feedback.actionBar(player, ModLang.SPELL_FATIGUE);
-            }
-            return;
-        }
-        RESOLVING.get().push(new Resolving(caster, event.resolveEffect));
+        boolean fatigued = ServerConfig.BLOCK_UNDER_MINING_FATIGUE.get() && caster != null && caster.hasEffect(MobEffects.DIG_SLOWDOWN);
+        RESOLVING.get().push(new Resolving(caster, event.resolveEffect, fatigued));
     }
 
     static void onPost(EffectResolveEvent.Post event) {
@@ -82,15 +83,25 @@ final class SpellProtection {
         }
         stack.pop();
         if (top.protectedBlocks > 0 && top.caster instanceof ServerPlayer player) {
-            Feedback.actionBar(player, ModLang.SPELL_RESISTED);
+            Feedback.actionBar(player, top.everywhere ? ModLang.SPELL_FATIGUE : ModLang.SPELL_RESISTED);
         }
     }
 
     static void onBreak(BlockEvent.BreakEvent event) {
         Resolving top = RESOLVING.get().peek();
-        if (top != null && event.getLevel() instanceof ServerLevel level && ProtectionConfig.isProtected(level, event.getPos())) {
+        if (top != null && event.getLevel() instanceof ServerLevel level && top.guards(level, event.getPos())) {
             event.setCanceled(true);
             top.protectedBlocks++;
+        }
+    }
+
+    /** An Explosion glyph: the protected blocks drop out of the blast; its damage and knockback stay. */
+    static void onDetonate(ExplosionEvent.Detonate event) {
+        Resolving top = RESOLVING.get().peek();
+        if (top != null && event.getLevel() instanceof ServerLevel level) {
+            int before = event.getAffectedBlocks().size();
+            event.getAffectedBlocks().removeIf(pos -> top.guards(level, pos));
+            top.protectedBlocks += before - event.getAffectedBlocks().size();
         }
     }
 

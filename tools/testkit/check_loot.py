@@ -2,8 +2,8 @@
 
     python tools/testkit/check_loot.py
 
-Server only. Expected: one fragment in about 50% of kills, 60% with Looting I, 80% with
-Looting III, always exactly one, and the skeleton's own drops untouched.
+Server only. Expected: one fragment in about 50% of player kills, 60% with Looting I, 80% with
+Looting III, always exactly one, none without a player kill, and the skeleton's own drops untouched.
 """
 from harness import Checks, Session
 
@@ -31,6 +31,11 @@ def main(s=None):
             vanilla = result.get("totals", {})
             c.check("wither skeleton's own drops still roll (coal, bones)",
                     vanilla.get("minecraft:bone", 0) > 0 and vanilla.get("minecraft:coal", 0) > 0, vanilla)
+    # Only a player's kill drops a fragment, like the vanilla skull: an unattended farm gets none.
+    farm = s.json(f"ettest loot minecraft:entities/wither_skeleton {ROLLS} 0 nokiller")
+    c.check("no player kill (a mob farm): no fragments", FRAGMENT not in farm.get("totals", {}), farm.get("totals"))
+    c.check("no player kill: the skeleton's own drops still roll", farm.get("totals", {}).get("minecraft:bone", 0) > 0,
+            farm.get("totals"))
     return c.summary()
 
 

@@ -7,7 +7,10 @@ import com.worldtraveler.explorerstools.afk.AfkEvents;
 import com.worldtraveler.explorerstools.afk.AfkPayload;
 import com.worldtraveler.explorerstools.compat.ars.ArsCompat;
 import com.worldtraveler.explorerstools.compat.ars.ProtectionConfig;
+import com.worldtraveler.explorerstools.attunement.Attunement;
+import com.worldtraveler.explorerstools.attunement.Attunements;
 import com.worldtraveler.explorerstools.config.CommonConfig;
+import com.worldtraveler.explorerstools.config.FeatureSync;
 import com.worldtraveler.explorerstools.config.Feature;
 import com.worldtraveler.explorerstools.config.ServerConfig;
 import com.worldtraveler.explorerstools.event.EvokerGlow;
@@ -26,12 +29,12 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.registries.DataPackRegistryEvent;
 import org.slf4j.Logger;
 
 @Mod(ExplorersTools.MOD_ID)
@@ -55,20 +58,24 @@ public final class ExplorersTools {
         ModAttachments.register(modBus);
         ModSerializers.register(modBus);
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerPayloads);
+        modBus.addListener(RegisterConfigurationTasksEvent.class, event -> {
+            if (event.getListener().hasChannel(FeatureSync.Payload.TYPE)) {
+                event.register(new FeatureSync.Task(event.getListener()));
+            }
+        });
+        modBus.addListener(DataPackRegistryEvent.NewRegistry.class,
+                event -> event.dataPackRegistry(Attunement.REGISTRY, Attunement.CODEC, Attunement.CODEC));
 
         NeoForge.EVENT_BUS.addListener(LivingDamageEvent.Post.class, SurfaceWarperItem::onLivingDamage);
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.EntityInteract.class, TraderConversion::onEntityInteract);
+        NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickItem.class, Attunements::onRightClickItem);
         NeoForge.EVENT_BUS.addListener(EntityJoinLevelEvent.class, EvokerGlow::onEntityJoin);
         AfkEvents.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, this::registerCommands);
 
-        // Every Ars class stays behind this check, so the mod loads cleanly without Ars. The protected
-        // structure list is only resolved (and its missing entries only warned about) when Ars is here.
+        // Every Ars class stays behind this check, so the mod loads cleanly without Ars.
         if (ARS_LOADED) {
             ArsCompat.init();
-            NeoForge.EVENT_BUS.addListener(ServerStartedEvent.class,
-                    event -> ProtectionConfig.resolve(event.getServer().registryAccess()));
-            NeoForge.EVENT_BUS.addListener(TagsUpdatedEvent.class, event -> ProtectionConfig.invalidate());
         }
     }
 
@@ -82,8 +89,9 @@ public final class ExplorersTools {
 
     private void registerPayloads(RegisterPayloadHandlersEvent event) {
         // AfkClientState holds no client-only classes, so registering its handler is safe on a dedicated server.
-        event.registrar(MOD_ID).versioned("1")
-                .playToClient(AfkPayload.TYPE, AfkPayload.STREAM_CODEC, AfkClientState::handle);
+        var registrar = event.registrar(MOD_ID).versioned("2");
+        registrar.playToClient(AfkPayload.TYPE, AfkPayload.STREAM_CODEC, AfkClientState::handle);
+        registrar.configurationToClient(FeatureSync.Payload.TYPE, FeatureSync.Payload.STREAM_CODEC, FeatureSync::handle);
     }
 
     private void registerCommands(RegisterCommandsEvent event) {

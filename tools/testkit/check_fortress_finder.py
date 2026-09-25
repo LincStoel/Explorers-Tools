@@ -14,7 +14,9 @@ import re
 import time
 
 from areas import NETHER, NX, NZ, SURFACE_Y, X0, Z0, build_nether, build_overworld
-from harness import BOT, SERVER, Chat, Checks, Session, ensure_client
+from harness import BOT, CLIENT, SERVER, Chat, Checks, Session, ensure_client
+
+TOOLTIPS = CLIENT / "test-tooltips.txt"
 
 YUNG_CONFIG = SERVER / "config" / "betterfortresses-neoforge-1_21.toml"
 
@@ -53,7 +55,7 @@ def yung_installed(s):
 
 
 def targets(s):
-    return sorted(json.loads(s.c(f"execute in {NETHER} run ettest targets").strip() or "[]"))
+    return sorted(json.loads(s.c(f"execute in {NETHER} run ettest targets explorerstools:fortress_finder").strip() or "[]"))
 
 
 def set_yung_disable_vanilla(value):
@@ -69,7 +71,7 @@ def attuned(inv):
 def main(s=None):
     s = s or Session()
     yung = yung_installed(s)
-    c = Checks("5-fortress-finder-yung" if yung else "5-fortress-finder")
+    c = Checks("5-attunement-yung" if yung else "5-attunement")
     expected_structure = "betterfortresses:fortress" if yung else "minecraft:fortress"
     chat = Chat()
     if not ensure_client(s):
@@ -141,6 +143,10 @@ def main(s=None):
         vanilla = s.json(f"execute in {NETHER} run ettest nearest minecraft:fortress {NX + 3} 70 {NZ + 2} 8")
         c.check("a vanilla-fortress search under YUNG's finds nothing", vanilla.get("found") is False,
                 f"{vanilla} in {time.time() - started:.1f} s")
+    c.check("attuned compass name: gold, not italic",
+            compasses and compasses[0].get("nameColor") == "gold" and compasses[0].get("nameItalic") is False, compasses)
+    c.check("attuned compass remembers its attunement", compasses and compasses[0].get("attuned") == "explorerstools:fortress_finder",
+            compasses)
     c.check("attuned compass is named 'Nether Fortress Compass'",
             compasses and compasses[0].get("name") == "Nether Fortress Compass", compasses)
     c.check("finder consumed", inv["mainHand"]["id"] == "minecraft:air", inv["mainHand"])
@@ -166,6 +172,63 @@ def main(s=None):
             "lodestone" in inv["offHand"] and inv["mainHand"]["id"] == FINDER, inv)
     s.c(f"gamemode survival {BOT}")
 
+    # The distance tooltip on the attuned compass (held in the main hand for the capture).
+    s.c(f"clear {BOT}")
+    s.hold(COMPASS, 1, hand="off")
+    s.hold(FINDER, 1)
+    use(s)
+    s.c(f"item replace entity {BOT} weapon.mainhand from entity {BOT} weapon.offhand")
+    s.c(f"item replace entity {BOT} weapon.offhand with minecraft:air")
+    time.sleep(0.5)
+    if TOOLTIPS.exists():
+        TOOLTIPS.unlink()
+    s.instruct("tooltip", "hand")
+    time.sleep(1.5)
+    tips = TOOLTIPS.read_text(encoding="utf-8") if TOOLTIPS.exists() else ""
+    st = s.state()
+    expected = round(((fx + 0.5 - st["x"]) ** 2 + (fz + 0.5 - st["z"]) ** 2) ** 0.5 / 10) * 10 if match else None
+    shown = re.search(r"About (\d+) blocks away", tips)
+    c.check("attuned compass tooltip: about how far its target is",
+            shown is not None and abs(int(shown.group(1)) - expected) <= 10, (shown.group(0) if shown else tips[:200], expected))
+
+    # Datapack attunements (tools/testkit/setup.py installs them): an ender eye that finds bastions,
+    # Nether only, not consumed, cyan name; and a stick that finds villages anywhere.
+    s.c(f"clear {BOT}")
+    s.hold(COMPASS, 1, hand="off")
+    s.hold("minecraft:ender_eye", 1)
+    mark = chat.mark()
+    use(s)
+    inv = s.inv()
+    bastion = s.json(f"execute in {NETHER} run ettest nearest minecraft:bastion_remnant {NX + 3} 70 {NZ + 2} 100")
+    off = inv["offHand"]
+    c.check("datapack attunement: ender eye points a compass at the nearest bastion",
+            off.get("lodestone", {}).get("x") == bastion.get("x") and off.get("lodestone", {}).get("z") == bastion.get("z"), (off, bastion))
+    c.check("datapack attunement: name and colour from the file", off.get("name") == "Bastion Compass" and off.get("nameColor") == "#55FFFF",
+            off)
+    c.check("datapack attunement: consume false keeps the ender eye, and it isn't thrown",
+            inv["mainHand"]["id"] == "minecraft:ender_eye"
+            and "passed" not in s.c(f"execute in {NETHER} if entity @e[type=minecraft:eye_of_ender]").lower(), inv["mainHand"])
+    c.check("datapack attunement: default found message", chat.wait_for("Your compass hums and turns toward its target...", mark, 2),
+            chat.since(mark)[-160:])
+    s.tp(X0 + 0.5, SURFACE_Y, Z0 + 0.5)
+    time.sleep(2.5)
+    s.hold(COMPASS, 1, hand="off")
+    s.hold("minecraft:ender_eye", 1)
+    mark = chat.mark()
+    use(s)
+    c.check("dimension whitelist: the ender eye does nothing in the overworld (no throw either)",
+            chat.wait_for("You cannot use that here...", mark, 2)
+            and "passed" not in s.c("execute if entity @e[type=minecraft:eye_of_ender]").lower()
+            and "lodestone" not in s.inv()["offHand"], chat.since(mark)[-160:])
+    s.hold("minecraft:stick", 2)
+    use(s)
+    inv = s.inv()
+    c.check("empty dimension whitelist: the stick works in the overworld, finds a village, is consumed",
+            "lodestone" in inv["offHand"] and inv["offHand"].get("name") == "Village Compass" and inv["mainHand"]["count"] == 1
+            and inv["offHand"].get("nameColor") == "none", inv)
+    spot(s)
+    time.sleep(2.5)
+
     # No fortress in reach (the target tag emptied by the test datapack): nothing consumed.
     s.c(f'datapack enable "{PACK}"')
     time.sleep(4)
@@ -174,7 +237,7 @@ def main(s=None):
     mark = chat.mark()
     use(s)
     inv = s.inv()
-    c.check("no fortress: 'You sense no fortress within reach...'",
+    c.check("no fortress: the finder's own 'no fortress' message",
             chat.wait_for("You sense no fortress within reach...", mark, 3), chat.since(mark)[-200:])
     c.check("no fortress: finder and compass untouched",
             inv["mainHand"]["id"] == FINDER and "lodestone" not in inv["offHand"], inv)

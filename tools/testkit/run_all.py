@@ -23,7 +23,7 @@ import check_surface_warper
 import check_toggles
 import check_trader
 import collect
-from harness import (ROOT, SERVER, Checks, Session, ensure_client, log, quit_client, restart_server, server_up,
+from harness import (CLIENT, ROOT, SERVER, Checks, Session, ensure_client, log, quit_client, restart_server, server_up,
                      start_server, stop_server)
 
 SETUP = [sys.executable, str(ROOT / "tools" / "testkit" / "setup.py")]
@@ -52,7 +52,9 @@ def main():
     if server_up():  # start from a known state: no Ars, no YUNG's, fresh server config
         quit_client(Session())
         stop_server()
-    (SERVER / "config" / "explorerstools-server.toml").unlink(missing_ok=True)
+    for config in (SERVER / "config" / "explorerstools-server.toml", SERVER / "config" / "explorerstools-common.toml",
+                   CLIENT / "config" / "explorerstools-common.toml"):
+        config.unlink(missing_ok=True)
     subprocess.run(SETUP + ["--no-ars", "--no-yung"], check=True)
     start_server()
     s = Session()

@@ -27,6 +27,17 @@ public final class AfkState {
     /** Game time of the last "You are AFK" line, for the once-a-second throttle. */
     long lastBlockedMessage = -1000;
 
+    /** Put AFK by inactivity rather than /afk: ends on any activity. */
+    boolean autoEntered;
+
+    // Activity tracking, for automatic AFK.
+    Vec3 lastPos = Vec3.ZERO;
+    float lastYaw;
+    float lastPitch;
+    long lastActionTime;
+    long lastActiveTick;
+    long lastDamageTick = -100_000;
+
     public boolean isAfk() {
         return afk;
     }
@@ -41,5 +52,9 @@ public final class AfkState {
 
     public Vec3 anchor() {
         return anchor;
+    }
+
+    public boolean isAutoEntered() {
+        return autoEntered;
     }
 }

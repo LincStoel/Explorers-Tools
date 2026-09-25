@@ -30,16 +30,14 @@ public final class ModLang {
     public static final String TIP_SURFACE_WARPER = TIP + "surface_warper";
     public static final String TIP_SURFACE_WARPER_CRAFTING = TIP + "surface_warper.crafting";
 
-    // Fortress Finder
+    // Compass attunement (the Fortress Finder's own texts live in its datapack file)
     public static final String CANNOT_USE_HERE = MSG + "cannot_use_here";
     public static final String FINDER_NEED_COMPASS = MSG + "fortress_finder.need_compass";
-    public static final String FINDER_NONE_FOUND = MSG + "fortress_finder.none_found";
-    public static final String FINDER_ATTUNED = MSG + "fortress_finder.attuned";
-    public static final String FORTRESS_COMPASS_NAME = "item." + ExplorersTools.MOD_ID + ".nether_fortress_compass";
-    public static final String TIP_FORTRESS_FINDER_1 = TIP + "fortress_finder.use_in";
-    public static final String TIP_FORTRESS_FINDER_NETHER = TIP + "fortress_finder.nether";
-    public static final String TIP_FORTRESS_FINDER_COMPASS = TIP + "fortress_finder.compass";
-    public static final String TIP_FORTRESS_FINDER_CONSUMED = TIP + "fortress_finder.consumed";
+    public static final String ATTUNE_NONE_FOUND = MSG + "attune.none_found";
+    public static final String ATTUNE_FOUND = MSG + "attune.found";
+    public static final String TIP_CONSUMED = TIP + "attune.consumed";
+    public static final String TIP_ATTUNED_DISTANCE = TIP + "attuned_compass.distance";
+    public static final String TIP_ATTUNED_ELSEWHERE = TIP + "attuned_compass.elsewhere";
 
     // Portal rods
     public static final String ROD_DISCONNECTED = MSG + "portal_rod.disconnected";
@@ -55,6 +53,7 @@ public final class ModLang {
     public static final String AFK_COUNTDOWN = MSG + "afk.countdown";
     public static final String AFK_CANCELLED = MSG + "afk.cancelled";
     public static final String AFK_NOW = MSG + "afk.now";
+    public static final String AFK_AUTO = MSG + "afk.auto";
     public static final String AFK_NO_LONGER = MSG + "afk.no_longer";
     public static final String AFK_BLOCKED = MSG + "afk.blocked";
     public static final String AFK_PREFIX = MSG + "afk.prefix";
@@ -64,6 +63,21 @@ public final class ModLang {
     // Structure spell protection
     public static final String SPELL_FATIGUE = MSG + "spell_protection.fatigue";
     public static final String SPELL_RESISTED = MSG + "spell_protection.resisted";
+
+    // JEI pages
+    private static final String JEI = "jei." + ExplorersTools.MOD_ID + ".";
+    public static final String JEI_INFUSION = JEI + "infusion";
+    public static final String JEI_INFUSION_HOW = JEI + "infusion.how";
+    public static final String JEI_INFUSION_COST = JEI + "infusion.cost";
+    public static final String JEI_PORTAL_BINDING = JEI + "portal_binding";
+    public static final String JEI_PORTAL_BINDING_HOW = JEI + "portal_binding.how";
+    public static final String JEI_PORTAL_BINDING_WHERE = JEI + "portal_binding.where";
+    public static final String JEI_ATTUNEMENT = JEI + "attunement";
+    public static final String JEI_ATTUNEMENT_ANYWHERE = JEI + "attunement.anywhere";
+    public static final String JEI_ATTUNEMENT_ONLY_IN = JEI + "attunement.only_in";
+    public static final String JEI_ATTUNEMENT_CONSUMED = JEI + "attunement.consumed";
+    public static final String JEI_ATTUNEMENT_KEPT = JEI + "attunement.kept";
+    public static final String JEI_ATTUNEMENT_TARGETS = JEI + "attunement.targets";
 
     private ModLang() {
     }

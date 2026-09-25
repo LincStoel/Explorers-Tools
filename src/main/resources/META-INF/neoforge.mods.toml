@@ -18,6 +18,9 @@ and, with Ars Nouveau, protected structures whose blocks spells can't break.
 Every feature can be switched off in config/explorerstools-common.toml.
 '''
 
+[[mixins]]
+config = "explorerstools.mixins.json"
+
 [[dependencies.explorerstools]]
 modId = "neoforge"
 type = "required"

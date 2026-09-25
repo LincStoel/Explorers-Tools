@@ -2,13 +2,16 @@ package com.worldtraveler.explorerstools.afk;
 
 import com.worldtraveler.explorerstools.ModLang;
 import com.worldtraveler.explorerstools.config.Feature;
+import com.worldtraveler.explorerstools.config.ServerConfig;
 import com.worldtraveler.explorerstools.registry.ModAttachments;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -22,6 +25,7 @@ import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingSwapItemsEvent;
+import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -35,6 +39,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * the server as the authority. They run at HIGHEST so no other handler acts first.
  */
 public final class AfkEvents {
+
+    /** Vanilla only spawns mobs within 128 blocks of a player. */
+    private static final double SPAWN_RANGE_SQR = 128.0 * 128.0;
 
     private AfkEvents() {
     }
@@ -57,6 +64,7 @@ public final class AfkEvents {
         bus.addListener(EventPriority.HIGHEST, LivingIncomingDamageEvent.class, AfkEvents::onIncomingDamage);
         bus.addListener(LivingDamageEvent.Post.class, AfkEvents::onDamaged);
         bus.addListener(EventPriority.HIGHEST, LivingChangeTargetEvent.class, AfkEvents::onChangeTarget);
+        bus.addListener(MobSpawnEvent.PositionCheck.class, AfkEvents::onSpawnPositionCheck);
 
         bus.addListener(PlayerEvent.NameFormat.class, AfkEvents::onNameFormat);
         bus.addListener(PlayerEvent.TabListNameFormat.class, AfkEvents::onTabListNameFormat);
@@ -166,10 +174,33 @@ public final class AfkEvents {
         }
     }
 
-    /** Damage during the countdown cancels it, so /afk is no instant shield. */
+    /** Damage during the countdown cancels it, so /afk is no instant shield; it also delays automatic AFK. */
     private static void onDamaged(LivingDamageEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && player.hasData(ModAttachments.AFK)) {
-            AfkManager.cancelCountdown(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            AfkManager.onDamaged(player);
+        }
+    }
+
+    /**
+     * No natural spawning where the only players within spawning range are AFK: they'd otherwise be
+     * idle mob farms. A spot an active player also covers spawns as normal.
+     */
+    private static void onSpawnPositionCheck(MobSpawnEvent.PositionCheck event) {
+        if (event.getSpawnType() != MobSpawnType.NATURAL || !ServerConfig.SPEC.isLoaded() || !ServerConfig.AFK_SUPPRESS_SPAWNS.get()
+                || !(event.getLevel().getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        boolean afkNearby = false;
+        for (ServerPlayer player : level.players()) {
+            if (player.distanceToSqr(event.getX(), event.getY(), event.getZ()) <= SPAWN_RANGE_SQR && !player.isSpectator()) {
+                if (!AfkManager.isAfk(player)) {
+                    return;
+                }
+                afkNearby = true;
+            }
+        }
+        if (afkNearby) {
+            event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
         }
     }
 

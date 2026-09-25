@@ -101,7 +101,10 @@ public final class TestCommands {
                 .then(Commands.argument("rolls", IntegerArgumentType.integer(1, 100000))
                         .then(Commands.argument("looting", IntegerArgumentType.integer(0, 10))
                                 .executes(ctx -> reply(ctx, loot(ctx.getSource(), ResourceLocationArgument.getId(ctx, "table"),
-                                        IntegerArgumentType.getInteger(ctx, "rolls"), IntegerArgumentType.getInteger(ctx, "looting"))))))));
+                                        IntegerArgumentType.getInteger(ctx, "rolls"), IntegerArgumentType.getInteger(ctx, "looting"), true)))
+                                .then(Commands.literal("nokiller").executes(ctx -> reply(ctx, loot(ctx.getSource(),
+                                        ResourceLocationArgument.getId(ctx, "table"), IntegerArgumentType.getInteger(ctx, "rolls"),
+                                        IntegerArgumentType.getInteger(ctx, "looting"), false))))))));
         root.then(Commands.literal("hold").then(Commands.argument("player", StringArgumentType.word())
                 .then(Commands.argument("hand", StringArgumentType.word())
                         .then(Commands.argument("item", ResourceLocationArgument.id())
@@ -133,13 +136,37 @@ public final class TestCommands {
                         BlockPosArgument.getBlockPos(ctx, "pos")))))));
         root.then(Commands.literal("warper").executes(ctx -> reply(ctx, warperChecks(ctx.getSource().getLevel()))));
         // Structures the Fortress Finder searches, after the YUNG's pivot.
-        root.then(Commands.literal("targets").executes(ctx -> {
+        root.then(Commands.literal("targets").then(Commands.argument("attunement", ResourceLocationArgument.id()).executes(ctx -> {
             JsonArray ids = new JsonArray();
-            var targets = com.worldtraveler.explorerstools.item.FortressFinderItem.targets(ctx.getSource().getLevel());
-            if (targets != null) {
-                targets.forEach(holder -> holder.unwrapKey().ifPresent(key -> ids.add(key.location().toString())));
-            }
+            var access = ctx.getSource().getLevel().registryAccess();
+            access.registryOrThrow(com.worldtraveler.explorerstools.attunement.Attunement.REGISTRY)
+                    .getOptional(ResourceLocationArgument.getId(ctx, "attunement"))
+                    .ifPresent(attunement -> com.worldtraveler.explorerstools.attunement.Attunements.targets(access, attunement)
+                            .forEach(holder -> holder.unwrapKey().ifPresent(key -> ids.add(key.location().toString()))));
             return reply(ctx, ids);
+        })));
+        // Would a natural zombie spawn at x y z be allowed? Posts the spawn position check a real spawn does.
+        root.then(Commands.literal("spawncheck").then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(ctx -> {
+            ServerLevel level = ctx.getSource().getLevel();
+            BlockPos pos = BlockPosArgument.getBlockPos(ctx, "pos");
+            var zombie = EntityType.ZOMBIE.create(level);
+            zombie.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+            var event = new net.neoforged.neoforge.event.entity.living.MobSpawnEvent.PositionCheck(zombie, level, MobSpawnType.NATURAL, null);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
+            return reply(ctx, event.getResult().name());
+        })));
+        // How many players count toward sleeping in this level (vanilla's own count, AFK rule included).
+        root.then(Commands.literal("sleepcount").executes(ctx -> {
+            ServerLevel level = ctx.getSource().getLevel();
+            var status = new net.minecraft.server.players.SleepStatus();
+            status.update(level.players());
+            try {
+                var field = net.minecraft.server.players.SleepStatus.class.getDeclaredField("activePlayers");
+                field.setAccessible(true);
+                return reply(ctx, String.valueOf(field.getInt(status)));
+            } catch (ReflectiveOperationException e) {
+                return reply(ctx, "error " + e);
+            }
         }));
         // Where the nearest start of ONE structure is predicted to be, as /locate would say (even if never built).
         root.then(Commands.literal("nearest").then(Commands.argument("structure", ResourceLocationArgument.id())
@@ -226,6 +253,12 @@ public final class TestCommands {
         }
         if (stack.has(DataComponents.CUSTOM_NAME)) {
             json.addProperty("name", stack.getHoverName().getString());
+            var color = stack.get(DataComponents.CUSTOM_NAME).getStyle().getColor();
+            json.addProperty("nameColor", color == null ? "none" : color.serialize());
+            json.addProperty("nameItalic", stack.get(DataComponents.CUSTOM_NAME).getStyle().isItalic());
+        }
+        if (stack.has(com.worldtraveler.explorerstools.registry.ModDataComponents.ATTUNED.get())) {
+            json.addProperty("attuned", stack.get(com.worldtraveler.explorerstools.registry.ModDataComponents.ATTUNED.get()).toString());
         }
         return json;
     }
@@ -363,7 +396,7 @@ public final class TestCommands {
     }
 
     /** Rolls an entity loot table as if a player killed the mob with a Looting sword; counts every item. */
-    private static JsonObject loot(CommandSourceStack source, ResourceLocation tableId, int rolls, int looting) {
+    private static JsonObject loot(CommandSourceStack source, ResourceLocation tableId, int rolls, int looting, boolean playerKill) {
         ServerLevel level = source.getLevel();
         LootTable table = source.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, tableId));
         EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.fromNamespaceAndPath(tableId.getNamespace(),
@@ -379,14 +412,19 @@ public final class TestCommands {
         Map<String, Integer> totals = new TreeMap<>();
         Map<String, Integer> rollsWith = new TreeMap<>();
         for (int i = 0; i < rolls; i++) {
-            LootParams params = new LootParams.Builder(level)
+            LootParams.Builder builder = new LootParams.Builder(level)
                     .withParameter(LootContextParams.THIS_ENTITY, victim)
-                    .withParameter(LootContextParams.ORIGIN, origin)
-                    .withParameter(LootContextParams.DAMAGE_SOURCE, level.damageSources().playerAttack(killer))
-                    .withOptionalParameter(LootContextParams.ATTACKING_ENTITY, killer)
-                    .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, killer)
-                    .withParameter(LootContextParams.LAST_DAMAGE_PLAYER, killer)
-                    .create(LootContextParamSets.ENTITY);
+                    .withParameter(LootContextParams.ORIGIN, origin);
+            if (playerKill) {
+                builder.withParameter(LootContextParams.DAMAGE_SOURCE, level.damageSources().playerAttack(killer))
+                        .withOptionalParameter(LootContextParams.ATTACKING_ENTITY, killer)
+                        .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, killer)
+                        .withParameter(LootContextParams.LAST_DAMAGE_PLAYER, killer);
+            } else {
+                // Killed by something else (a farm's lava blade, say): no player anywhere in the context.
+                builder.withParameter(LootContextParams.DAMAGE_SOURCE, level.damageSources().lava());
+            }
+            LootParams params = builder.create(LootContextParamSets.ENTITY);
             ObjectArrayList<ItemStack> drops = table.getRandomItems(params);
             java.util.Set<String> seen = new java.util.HashSet<>();
             for (ItemStack drop : drops) {

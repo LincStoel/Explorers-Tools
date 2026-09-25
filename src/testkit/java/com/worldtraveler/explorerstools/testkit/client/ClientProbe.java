@@ -141,6 +141,13 @@ public final class ClientProbe {
             }
             case "closescreen" -> mc.setScreen(null);
             case "quit" -> mc.stop();
+            // Look around by some degrees: activity, as far as the server can tell.
+            case "turn" -> {
+                if (mc.player != null) {
+                    mc.player.setYRot(mc.player.getYRot() + Float.parseFloat(arg));
+                }
+            }
+            case "jei" -> JeiProbe.handle(mc, arg);
             default -> append("test-chat.txt", "[probe] unknown action " + payload.action() + System.lineSeparator());
         }
     }

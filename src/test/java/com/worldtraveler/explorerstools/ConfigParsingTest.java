@@ -1,7 +1,9 @@
 package com.worldtraveler.explorerstools;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import com.mojang.serialization.JsonOps;
+import com.worldtraveler.explorerstools.attunement.Attunement;
 import com.worldtraveler.explorerstools.compat.ars.ProtectionConfig;
 import com.worldtraveler.explorerstools.condition.FeatureEnabledCondition;
 import com.worldtraveler.explorerstools.config.Feature;
@@ -12,29 +14,45 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ConfigParsingTest {
 
     @Test
-    void protectedStructuresSplitIntoIdsAndTags() {
-        ProtectionConfig.StructureList list = ProtectionConfig.StructureList.parse(List.of(
-                "minecraft:monument", " betterdeserttemples:desert_temple ", "#c:guarded", "Not An Id!"));
-        assertEquals(Set.of(ResourceLocation.parse("minecraft:monument"), ResourceLocation.parse("betterdeserttemples:desert_temple")),
-                list.ids());
-        assertEquals(Set.of(ResourceLocation.parse("c:guarded")), list.tags());
-        assertEquals(List.of("Not An Id!"), list.invalid());
+    void protectedEffectsParseAndSkipJunk() {
+        assertEquals(Set.of(ResourceLocation.parse("ars_nouveau:glyph_break"), ResourceLocation.parse("ars_nouveau:glyph_pull")),
+                ProtectionConfig.parse(List.of("ars_nouveau:glyph_break", " ars_nouveau:glyph_pull ", "Not An Id!")));
+    }
+
+    @Test
+    void defaultProtectedEffectsIncludeTheBlockMovers() {
+        Set<ResourceLocation> defaults = ProtectionConfig.parse(ProtectionConfig.DEFAULT_EFFECTS);
+        for (String glyph : List.of("glyph_break", "glyph_animate_block", "glyph_intangible", "glyph_pull", "glyph_explosion")) {
+            assertTrue(defaults.contains(ResourceLocation.fromNamespaceAndPath("ars_nouveau", glyph)), glyph);
+        }
+    }
+
+    @Test
+    void attunementTargetsAreIdsOrTags() {
+        Attunement.Target tag = Attunement.Target.CODEC.parse(JsonOps.INSTANCE, new JsonPrimitive("#minecraft:village")).getOrThrow();
+        assertTrue(tag.tag());
+        assertEquals("minecraft:village", tag.id().toString());
+        assertEquals("#minecraft:village", tag.toString());
+        Attunement.Target id = Attunement.Target.CODEC.parse(JsonOps.INSTANCE, new JsonPrimitive("minecraft:bastion_remnant")).getOrThrow();
+        assertFalse(id.tag());
+        assertTrue(Attunement.Target.CODEC.parse(JsonOps.INSTANCE, new JsonPrimitive("Not A Structure!")).isError());
     }
 
     @Test
     void featureConditionReadsKnownFeaturesAndRejectsUnknownOnes() {
         JsonObject known = new JsonObject();
-        known.addProperty("feature", "surfaceWarper");
-        assertEquals(Feature.SURFACE_WARPER,
+        known.addProperty("feature", "compassAttunement");
+        assertEquals(Feature.COMPASS_ATTUNEMENT,
                 FeatureEnabledCondition.CODEC.codec().parse(JsonOps.INSTANCE, known).getOrThrow().feature());
 
         JsonObject unknown = new JsonObject();
-        unknown.addProperty("feature", "noSuchFeature");
+        unknown.addProperty("feature", "fortressFinder");
         assertTrue(FeatureEnabledCondition.CODEC.codec().parse(JsonOps.INSTANCE, unknown).isError());
     }
 

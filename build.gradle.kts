@@ -22,6 +22,11 @@ repositories {
 val arsJar = providers.gradleProperty("arsJar")
     .orElse("libs/ars_nouveau-1.21.1-5.13.1.jar")
 
+// JEI is optional too: only JEI's own plugin discovery ever loads compat.jei, so its API is
+// compileOnly. Override with -PjeiJar=<path>.
+val jeiJar = providers.gradleProperty("jeiJar")
+    .orElse("libs/jei-1.21.1-neoforge-19.51.0.418.jar")
+
 // Dev-only test harness (see tools/testkit/README.md): a second mod that the
 // test runs load alongside explorerstools. It is never part of the jar.
 val testkit: SourceSet = sourceSets.create("testkit")
@@ -74,9 +79,11 @@ neoForge {
 
 dependencies {
     compileOnly(files(arsJar.get()))
+    compileOnly(files(jeiJar.get()))
 
     "testkitImplementation"(sourceSets.main.get().output)
     "testkitCompileOnly"(files(arsJar.get()))
+    "testkitCompileOnly"(files(jeiJar.get()))
 
     testImplementation(platform("org.junit:junit-bom:6.0.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
