@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:monument",
+    {
+      "id": "betteroceanmonuments:ocean_monument",
+      "required": false
+    },
+    {
+      "id": "betterdeserttemples:desert_temple",
+      "required": false
+    }
+  ]
+}

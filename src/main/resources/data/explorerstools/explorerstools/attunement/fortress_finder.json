@@ -1,0 +1,37 @@
+{
+  "item": "explorerstools:fortress_finder",
+  "structures": "#explorerstools:fortress_finder_targets",
+  "target_name": {
+    "translate": "jei.explorerstools.attunement.fortress_targets"
+  },
+  "dimensions": [
+    "minecraft:the_nether"
+  ],
+  "consume": true,
+  "name": {
+    "translate": "item.explorerstools.nether_fortress_compass"
+  },
+  "name_color": "gold",
+  "description": {
+    "translate": "tooltip.explorerstools.fortress_finder.use_in",
+    "color": "gray",
+    "with": [
+      {
+        "translate": "tooltip.explorerstools.fortress_finder.nether",
+        "color": "red"
+      },
+      {
+        "translate": "tooltip.explorerstools.fortress_finder.compass",
+        "color": "aqua"
+      }
+    ]
+  },
+  "found_message": {
+    "translate": "message.explorerstools.fortress_finder.attuned",
+    "color": "gold"
+  },
+  "not_found_message": {
+    "translate": "message.explorerstools.fortress_finder.none_found",
+    "color": "gray"
+  }
+}
