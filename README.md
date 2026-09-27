@@ -1,6 +1,6 @@
 # Explorer's Tools
 
-**Small tools and tweaks for explorers, from the World Traveler 2 modpack.**
+**Small tools and tweaks for explorers.**
 
 Minecraft 1.21.1 · NeoForge 21.1.248+ · no required dependencies (Ars Nouveau and JEI optional)
 
@@ -10,15 +10,15 @@ Every feature can be switched off on its own; see [Configuration](#configuration
 
 ## Items
 
-| Item | ID | How to get it | What it does |
-|---|---|---|---|
-| **Mossy Amethyst** | `explorerstools:mossy_amethyst` | Shapeless: moss carpet + amethyst shard (`#c:gems/amethyst`) | Hold right click for 2 seconds to infuse 3 experience levels and turn it into a Surface Warper. Fails at once, without using anything up, if you don't have the levels. |
-| **Surface Warper** | `explorerstools:surface_warper` | Infuse a Mossy Amethyst | Three uses. Underground in the Overworld, hold right click for 3 seconds to warp to the surface directly above. Releasing early or taking damage cancels. It only works where no daylight reaches, so it can't lift you onto floating islands or out of a cave mouth. If the column above you has no safe landing spot, nearby columns are tried. |
-| **Fortress Finder** | `explorerstools:fortress_finder` | Shaped: four nether bricks (`#c:ingots/nether_brick`) around a lava bucket | In the Nether, with a compass in your off hand: attunes the compass, lodestone-style, to the nearest Nether fortress. Used up. |
-| **Nether Fortress Compass** | (a named vanilla compass) | Made by the Fortress Finder | Keeps pointing at that fortress; its tooltip shows roughly how far away it is. |
-| **Portal Rod** | `explorerstools:portal_rod` | Shaped: gold nugget, crying obsidian, gold nugget on a diagonal | Right click a nether portal in the Nether to bind it, turning the rod into a Crying Portal Rod. |
-| **Crying Portal Rod** | `explorerstools:crying_portal_rod` | Binding a Portal Rod | Crouch + right click anywhere in the Nether to drop back into the bound portal. If the portal is gone, it turns back into a plain Portal Rod. Crafting it on its own unbinds it. |
-| **Wither Skull Fragment** | `explorerstools:wither_skull_fragment` | Wither skeletons killed by a player: 50% chance, more with Looting. Mob farms with no player get none. | Nine in a crafting grid make a wither skeleton skull. |
+| Item | ID | How to get it | What it does                                                                                                                                                                                                                                                                                                                                                                  |
+|---|---|---|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Mossy Amethyst** | `explorerstools:mossy_amethyst` | Shapeless: moss carpet + amethyst shard (`#c:gems/amethyst`) | Hold right click for 2 seconds to infuse 3 experience levels and turn it into a Surface Warper. Fails if you don't have the levels.                                                                                                                                                                                                                                           |
+| **Surface Warper** | `explorerstools:surface_warper` | Infuse a Mossy Amethyst | Three uses ([configurable via datapack](#surface-warper-uses)). Underground in the Overworld, hold right click for 3 seconds to warp to the surface directly above. Releasing early or taking damage cancels. It only works where no daylight reaches, so it can't lift you onto floating islands or out of a cave mouth. If the column above you has no safe landing spot, nearby columns are tried. |
+| **Fortress Finder** | `explorerstools:fortress_finder` | Shaped: four nether bricks (`#c:ingots/nether_brick`) around a lava bucket | In the Nether, with a compass in your off hand: attunes the compass, lodestone-style, to the nearest Nether fortress.                                                                                                                                                                                                                                                         |
+| **Nether Fortress Compass** | (a named vanilla compass) | Made by the Fortress Finder | Keeps pointing at that fortress; its tooltip shows roughly how far away it is.                                                                                                                                                                                                                                                                                                |
+| **Portal Rod** | `explorerstools:portal_rod` | Shaped: gold nugget, crying obsidian, gold nugget on a diagonal | Right click a nether portal in the Nether to bind it, turning the rod into a Crying Portal Rod.                                                                                                                                                                                                                                                                               |
+| **Crying Portal Rod** | `explorerstools:crying_portal_rod` | Binding a Portal Rod | Crouch + right click anywhere in the Nether to drop back into the bound portal. If the portal is gone, it turns back into a plain Portal Rod. Crafting it on its own unbinds it.                                                                                                                                                                                              |
+| **Wither Skull Fragment** | `explorerstools:wither_skull_fragment` | Wither skeletons killed by a player: 50% chance, more with Looting. Mob farms with no player get none. | Nine in a crafting grid make a wither skeleton skull.                                                                                                                                                                                                                                                                                                                         |
 
 ## Features
 
@@ -69,7 +69,7 @@ A copy in a world's `serverconfig/` folder overrides it for that world.
 
 ## Datapacks
 
-Explorer's Tools reads four kinds of data. Replace `mypack` with your own namespace.
+Explorer's Tools reads five kinds of data. Replace `mypack` with your own namespace.
 
 ### Compass attunements
 
@@ -105,6 +105,20 @@ Example, `data/mypack/explorerstools/attunement/bastion_finder.json`:
 | `found_message`, `not_found_message` | Optional action-bar texts. |
 
 To remove the Fortress Finder's attunement, or change it, override that file in your own pack. Attunements load when the world loads, so a new or edited one needs a restart (not just `/reload`).
+
+### Surface Warper uses
+
+How many warps a Surface Warper holds (its durability) is a NeoForge data map. The mod's built-in data sets it to 3 in `data/explorerstools/data_maps/item/surface_warper_uses.json`. To change it, put a file at that same path in your datapack. Keep the `explorerstools` namespace: a data map's files live under the data map's own namespace, not your pack's.
+
+```json
+{
+  "values": {
+    "explorerstools:surface_warper": { "uses": 5 }
+  }
+}
+```
+
+`uses` must be at least 1. The new value applies on `/reload`, including to warpers already in the world, and the server sends it to clients so their durability bars match. If you lower it, a warper that has already used up the new total breaks on its next use.
 
 ### Tags
 
@@ -214,15 +228,6 @@ Handled out of the box, with nothing to configure. None of these are required.
 | **Integrated Villages** | Vanilla villages are skipped by attunements when Integrated Villages disables them (off by default in that mod). |
 
 The "skipped when disabled" checks read each mod's own config, so they follow whatever that mod is set to. These mods replace a vanilla structure but leave its placement registered; without the check, a search for the vanilla structure would generate chunk after chunk looking for one that never appears.
-
-## Building and testing
-
-```
-./gradlew build                         # jar + unit tests
-python tools/testkit/run_all.py         # in-game checks, see tools/testkit/README.md
-```
-
-To compile the optional integrations, put `ars_nouveau-1.21.1-5.13.1.jar` and `jei-1.21.1-neoforge-19.51.0.418.jar` in `libs/` (or override the paths; see `gradle.properties`).
 
 ## License
 

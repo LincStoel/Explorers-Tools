@@ -29,8 +29,9 @@ public final class ModItems {
     public static final DeferredItem<MossyAmethystItem> MOSSY_AMETHYST = ITEMS.registerItem(
             "mossy_amethyst", MossyAmethystItem::new, new Item.Properties());
     // durability() also caps the stack at 1; setNoRepair() stops two warpers combining in a crafting grid or anvil.
-    public static final DeferredItem<SurfaceWarperItem> SURFACE_WARPER = ITEMS.registerItem(
-            "surface_warper", SurfaceWarperItem::new, new Item.Properties().durability(SurfaceWarperItem.USES).setNoRepair());
+    // The real use count comes from a data map (see SurfaceWarperItem.getMaxDamage).
+    public static final DeferredItem<SurfaceWarperItem> SURFACE_WARPER = ITEMS.registerItem("surface_warper",
+            SurfaceWarperItem::new, new Item.Properties().durability(SurfaceWarperItem.DEFAULT_USES).setNoRepair());
     public static final DeferredItem<FortressFinderItem> FORTRESS_FINDER = ITEMS.registerItem(
             "fortress_finder", FortressFinderItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
     public static final DeferredItem<PortalRodItem> PORTAL_ROD = ITEMS.registerItem(

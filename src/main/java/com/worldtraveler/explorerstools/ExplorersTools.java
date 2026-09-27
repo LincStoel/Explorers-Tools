@@ -18,6 +18,7 @@ import com.worldtraveler.explorerstools.event.TraderConversion;
 import com.worldtraveler.explorerstools.item.SurfaceWarperItem;
 import com.worldtraveler.explorerstools.registry.ModAttachments;
 import com.worldtraveler.explorerstools.registry.ModDataComponents;
+import com.worldtraveler.explorerstools.registry.ModDataMaps;
 import com.worldtraveler.explorerstools.registry.ModItems;
 import com.worldtraveler.explorerstools.registry.ModSerializers;
 import net.minecraft.resources.ResourceLocation;
@@ -35,6 +36,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
+import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 import org.slf4j.Logger;
 
 @Mod(ExplorersTools.MOD_ID)
@@ -57,6 +59,7 @@ public final class ExplorersTools {
         ModDataComponents.register(modBus);
         ModAttachments.register(modBus);
         ModSerializers.register(modBus);
+        modBus.addListener(RegisterDataMapTypesEvent.class, ModDataMaps::register);
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerPayloads);
         modBus.addListener(RegisterConfigurationTasksEvent.class, event -> {
             if (event.getListener().hasChannel(FeatureSync.Payload.TYPE)) {

@@ -3,6 +3,7 @@ package com.worldtraveler.explorerstools.item;
 import com.worldtraveler.explorerstools.ModLang;
 import com.worldtraveler.explorerstools.config.Feature;
 import com.worldtraveler.explorerstools.config.ServerConfig;
+import com.worldtraveler.explorerstools.registry.ModDataMaps;
 import com.worldtraveler.explorerstools.registry.ModItems;
 import com.worldtraveler.explorerstools.util.Feedback;
 import net.minecraft.core.BlockPos;
@@ -36,7 +37,8 @@ import java.util.Optional;
  */
 public class SurfaceWarperItem extends Item {
 
-    public static final int USES = 3;
+    /** Used when no datapack sets {@link ModDataMaps#SURFACE_WARPER_USES}. */
+    public static final int DEFAULT_USES = 3;
     public static final int CHARGE_TICKS = 60;
     private static final int FAIL_COOLDOWN = 15;
     private static final int CANCEL_COOLDOWN = 20;
@@ -176,6 +178,13 @@ public class SurfaceWarperItem extends Item {
             cancel(player, ModLang.WARP_INTERRUPTED);
             player.stopUsingItem();
         }
+    }
+
+    /** The uses come from a data map, so a datapack can change them; every durability check reads this. */
+    @Override
+    public int getMaxDamage(ItemStack stack) {
+        ModDataMaps.WarperUses uses = stack.getItemHolder().getData(ModDataMaps.SURFACE_WARPER_USES);
+        return uses != null ? uses.uses() : super.getMaxDamage(stack);
     }
 
     @Override
