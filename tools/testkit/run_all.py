@@ -14,6 +14,7 @@ import sys
 
 import check_afk
 import check_evoker_glow
+import check_horse_chest
 import check_fortress_finder
 import check_items
 import check_loot
@@ -60,7 +61,7 @@ def main():
     s = Session()
     ensure_client(s)
     for check in (check_items, check_loot, check_portal_rods, check_surface_warper, check_fortress_finder,
-                  check_trader, check_evoker_glow, check_afk):
+                  check_trader, check_evoker_glow, check_horse_chest, check_afk):
         log(f"=== {check.__name__}")
         check.main(Session())
     log("=== check_toggles")

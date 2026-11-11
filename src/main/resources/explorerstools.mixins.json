@@ -4,6 +4,9 @@
   "package": "com.worldtraveler.explorerstools.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AbstractHorseAccessor",
+    "LivingEntityDeathChestMixin",
+    "MobAccessor",
     "SleepStatusMixin"
   ],
   "injectors": {

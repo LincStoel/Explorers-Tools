@@ -26,6 +26,7 @@ Every feature can be switched off on its own; see [Configuration](#configuration
 - **`/afk`.** After a 3-second countdown you're parked: frozen in place and protected from all harm. Hunger, drowning, fire and mobs can't touch you, and you can't use items, break or place blocks, attack, drop items or open inventories. Chat still works. Other players see an `[afk]` tag. Run `/afk` again to return. Operators (permission level 2) can toggle anyone instantly with `/afk <player>`. By default AFK players don't count toward sleeping through the night, and no mobs spawn naturally around them. Optionally, idle players go AFK automatically (off by default) and come back on any activity.
 - **Wandering trader → villager.** Offer a wandering trader an emerald block and it may settle down as a villager of the local biome's type (5% chance, 40% once it has refused you before). Every offer costs one block.
 - **Evoker glow.** An evoker glows for 10 seconds whenever it summons vexes, so you can find the caster.
+- **Saddlebag chests.** A donkey, mule,llama or any other horse-family animal that dies carrying saddlebags with something in them, or wearing horse armor or a carpet, leaves a chest where it fell instead of scattering its things. The chest holds everything: saddlebag contents, saddle, and armor or carpet. The saddlebag's own chest becomes that chest, so no extra chest drops. An animal with no saddlebags, or with only a saddle and empty saddlebags, drops its things the vanilla way, and so does one that dies with no free block within 2 blocks.
 - **Structure spell protection** (needs Ars Nouveau). Break, Animate Block, Intangible, Pull and Explosion can't remove or move blocks inside protected structures (by default, ocean monuments and YUNG's desert temples). Only blocks inside the structure's actual pieces are guarded: blocks outside them are affected normally, even in the same cast. Pull still works on mobs, explosions still deal damage, and every other spell works everywhere.
 - **JEI pages** (needs JEI) for what isn't a crafting recipe: Mossy Amethyst infusion, Portal Rod binding, and every compass attunement, including datapack ones.
 
@@ -46,6 +47,7 @@ One `enabled` switch per feature, all `true` by default. Changes need a restart.
 | `[afk]` | The `/afk` command |
 | `[traderConversion]` | Wandering trader to villager conversion |
 | `[evokerGlow]` | Evoker glow |
+| `[horseDeathChest]` | Saddlebag chests |
 | `[structureSpellProtection]` | Structure spell protection |
 
 ### `config/explorerstools-server.toml`: tunables
@@ -161,7 +163,7 @@ Tags add to the defaults. Put `"replace": true` at the top to start from an empt
 
 ### Recipes and the `feature_enabled` condition
 
-Every bundled recipe is an ordinary JSON recipe that can be overridden at the same path (`data/explorerstools/recipe/<name>.json`): `mossy_amethyst`, `fortress_finder`, `portal_rod`, `portal_rod_unbind` and `wither_skeleton_skull`. Each carries the `explorerstools:feature_enabled` condition, which is also available to your own recipes and loot modifiers. Its `feature` is a section name from the common config (`surfaceWarper`, `compassAttunement`, `portalRods`, `witherSkullFragment`, `afk`, `traderConversion`, `evokerGlow` or `structureSpellProtection`).
+Every bundled recipe is an ordinary JSON recipe that can be overridden at the same path (`data/explorerstools/recipe/<name>.json`): `mossy_amethyst`, `fortress_finder`, `portal_rod`, `portal_rod_unbind` and `wither_skeleton_skull`. Each carries the `explorerstools:feature_enabled` condition, which is also available to your own recipes and loot modifiers. Its `feature` is a section name from the common config (`surfaceWarper`, `compassAttunement`, `portalRods`, `witherSkullFragment`, `afk`, `traderConversion`, `evokerGlow`, `horseDeathChest` or `structureSpellProtection`).
 
 Example: a cheaper Fortress Finder that goes away along with the feature, in `data/explorerstools/recipe/fortress_finder.json`:
 

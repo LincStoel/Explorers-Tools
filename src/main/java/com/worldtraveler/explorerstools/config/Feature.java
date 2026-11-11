@@ -16,6 +16,7 @@ public enum Feature {
     AFK("afk", "The /afk command"),
     TRADER_CONVERSION("traderConversion", "Wandering trader to villager conversion"),
     EVOKER_GLOW("evokerGlow", "Evokers glow when they summon vexes"),
+    HORSE_DEATH_CHEST("horseDeathChest", "Horses, donkeys, llamas and other saddlebag animals leave a chest of their belongings when they die"),
     STRUCTURE_SPELL_PROTECTION("structureSpellProtection", "Structure spell protection (also needs Ars Nouveau)");
 
     private final String id;

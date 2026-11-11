@@ -9,10 +9,11 @@ import re
 import time
 
 from areas import CAVE_Y, SURFACE_Y, X0, Z0, build_overworld
+from check_horse_chest import full_donkey_case
 from harness import BOT, CLIENT, SERVER, Chat, Checks, Session, client_reports, ensure_client, quit_client, \
     restart_server
 
-OFF = ["surfaceWarper", "witherSkullFragment", "afk"]
+OFF = ["surfaceWarper", "witherSkullFragment", "afk", "horseDeathChest"]
 CONFIGS = [SERVER / "config" / "explorerstools-common.toml"]
 CLIENT_CONFIG = CLIENT / "config" / "explorerstools-common.toml"
 
@@ -91,6 +92,7 @@ def main():
     s.instruct("cmd", "afk")
     time.sleep(4)
     c.check("disabled: /afk isn't registered", not s.state()["afk"] and "Unknown" in chat.since(mark), chat.since(mark)[-200:])
+    full_donkey_case(s, c, (X0 + 6, SURFACE_Y, Z0 + 6), "disabled: donkey with full saddlebag", expect_chest=False)
 
     set_features(True)
     s = restart_all()

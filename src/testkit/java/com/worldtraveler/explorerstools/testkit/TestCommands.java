@@ -31,9 +31,11 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -48,6 +50,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -96,6 +100,10 @@ public final class TestCommands {
         root.then(Commands.literal("block").then(Commands.argument("pos", BlockPosArgument.blockPos())
                 .executes(ctx -> reply(ctx, BuiltInRegistries.BLOCK.getKey(ctx.getSource().getLevel()
                         .getBlockState(BlockPosArgument.getBlockPos(ctx, "pos")).getBlock()).toString()))));
+        root.then(Commands.literal("drops").then(Commands.argument("pos", BlockPosArgument.blockPos())
+                .then(Commands.argument("radius", IntegerArgumentType.integer(1, 32))
+                        .executes(ctx -> reply(ctx, drops(ctx.getSource().getLevel(),
+                                BlockPosArgument.getBlockPos(ctx, "pos"), IntegerArgumentType.getInteger(ctx, "radius")))))));
         root.then(Commands.literal("recipes").executes(ctx -> reply(ctx, recipes(ctx.getSource()))));
         root.then(Commands.literal("loot").then(Commands.argument("table", ResourceLocationArgument.id())
                 .then(Commands.argument("rolls", IntegerArgumentType.integer(1, 100000))
@@ -380,6 +388,39 @@ public final class TestCommands {
             list.add(json);
         }
         return list;
+    }
+
+    /** Loose item entities and every container block (with its contents and waterlogging) around pos. */
+    private static JsonObject drops(ServerLevel level, BlockPos pos, int radius) {
+        JsonObject json = new JsonObject();
+        JsonArray items = new JsonArray();
+        for (ItemEntity entity : level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(radius))) {
+            items.add(stackJson(entity.getItem()));
+        }
+        json.add("items", items);
+        JsonArray containers = new JsonArray();
+        for (BlockPos at : BlockPos.betweenClosed(pos.offset(-radius, -radius, -radius), pos.offset(radius, radius, radius))) {
+            if (level.getBlockEntity(at) instanceof Container container) {
+                JsonObject chest = new JsonObject();
+                BlockState state = level.getBlockState(at);
+                chest.addProperty("block", BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
+                chest.addProperty("x", at.getX());
+                chest.addProperty("y", at.getY());
+                chest.addProperty("z", at.getZ());
+                chest.addProperty("waterlogged", state.hasProperty(BlockStateProperties.WATERLOGGED)
+                        && state.getValue(BlockStateProperties.WATERLOGGED));
+                JsonArray contents = new JsonArray();
+                for (int i = 0; i < container.getContainerSize(); i++) {
+                    if (!container.getItem(i).isEmpty()) {
+                        contents.add(stackJson(container.getItem(i)));
+                    }
+                }
+                chest.add("items", contents);
+                containers.add(chest);
+            }
+        }
+        json.add("containers", containers);
+        return json;
     }
 
     private static JsonObject recipes(CommandSourceStack source) {
