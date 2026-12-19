@@ -64,5 +64,8 @@
   "jei.explorerstools.attunement.kept": "Not consumed",
   "jei.explorerstools.attunement.targets": "Finds: %s",
   "message.explorerstools.afk.auto": "%s is now afk (idle)",
-  "jei.explorerstools.attunement.fortress_targets": "Nether Fortresses"
+  "jei.explorerstools.attunement.fortress_targets": "Nether Fortresses",
+  "message.explorerstools.campfire_respawn.lost": "Your campfire was put out, broken or boxed in, so its spawn point is gone.",
+  "advancement.explorerstools.campfire_respawn.title": "Home Is Where the Hearth Is",
+  "advancement.explorerstools.campfire_respawn.description": "Use a lit campfire with an empty hand to set your respawn point beside it. Keep it burning!"
 }

@@ -10,7 +10,7 @@ source set and is loaded only by the `testServer` / `testClient` runs.
 |---|---|
 | `src/testkit/` | `explorerstools_testkit` mod: `/ettest` commands that report state as JSON (inventory with components and cooldowns, player state and attributes, nearby entities, recipes, loot rolls, structure pieces, protection), a few actions (`hold`, `spawnvex`, `config`, `cast` with Ars), and the client probe |
 | `src/testkit/.../client/ClientProbe` | TestBot's client: holds and taps keys (use, attack, drop, sneak, swap, inventory…), runs commands as the bot, logs system chat and every action-bar line to `test-chat.txt`, captures tooltips (with Shift forced), dumps the creative tab, reports client state to `test-client.jsonl`, takes screenshots |
-| `tools/testkit/setup.py` | Prepares `run-test/server` and `run-test/client`: normal world, fixed seed, structures on, RCON on 127.0.0.1 with a random password, EULA accepted; `--ars` / `--no-ars` installs or removes Ars Nouveau + Curios + GeckoLib from `libs/` |
+| `tools/testkit/setup.py` | Prepares `run-test/server` and `run-test/client`: normal world, fixed seed, structures on, RCON on 127.0.0.1 with a random password, EULA accepted; `--ars` / `--no-ars` installs or removes Ars Nouveau + Curios + GeckoLib from `libs/`; `--sable` / `--no-sable` the same for Sable |
 | `tools/testkit/rcon.py` | Stdlib RCON client (copied from crop_climates) |
 | `tools/testkit/harness.py` | Server/client processes, RCON session, chat log, PASS/FAIL recording |
 | `tools/testkit/areas.py` | The test sites: a flattened overworld column with a sealed cave, a Nether room with a portal |

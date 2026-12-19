@@ -63,6 +63,11 @@ public final class ModLang {
     // Structure spell protection
     public static final String SPELL_FATIGUE = MSG + "spell_protection.fatigue";
     public static final String SPELL_RESISTED = MSG + "spell_protection.resisted";
+    public static final String CAMPFIRE_SPAWN_LOST = MSG + "campfire_respawn.lost";
+
+    // Advancements (named in data/explorerstools/advancement, listed here so LangKeysTest checks them)
+    public static final String ADVANCEMENT_CAMPFIRE_TITLE = "advancement." + ExplorersTools.MOD_ID + ".campfire_respawn.title";
+    public static final String ADVANCEMENT_CAMPFIRE_DESCRIPTION = "advancement." + ExplorersTools.MOD_ID + ".campfire_respawn.description";
 
     // JEI pages
     private static final String JEI = "jei." + ExplorersTools.MOD_ID + ".";

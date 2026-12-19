@@ -8,14 +8,15 @@ version = "${file.jarVersion}"
 displayName = "Explorer's Tools"
 authors = "Linc Stoel"
 description = '''
-Tools for explorers, from World Traveler 2. The Surface Warper escapes deep caves
-to the surface overhead; the Fortress Finder attunes a compass to the nearest
-Nether fortress; Portal Rods carry you back to your portal from anywhere in the
-Nether; wither skeletons drop Wither Skull Fragments that craft into skulls.
-Also: /afk, which parks a player safely; wandering traders that settle down as
-villagers when offered an emerald block; evokers that glow when they summon vexes;
-and, with Ars Nouveau, protected structures whose blocks spells can't break.
-Every feature can be switched off in config/explorerstools-common.toml.
+Small tools and tweaks for explorers, from World Traveler 2. The Surface Warper
+lifts you out of deep caves to the surface overhead. The Fortress Finder points a
+compass at the nearest Nether fortress, and Portal Rods take you back to your
+portal from anywhere in the Nether. A lit campfire sets your respawn point, even
+on a Sable airship. Pack animals leave a chest of their things when they die,
+wandering traders can settle down as villagers, evokers glow when they summon
+vexes, and wither skeletons drop fragments that craft into skulls. Also /afk,
+and with Ars Nouveau, structures whose blocks spells can't break. Every feature
+can be switched off in config/explorerstools-common.toml.
 '''
 
 [[mixins]]
@@ -39,5 +40,12 @@ side = "BOTH"
 modId = "ars_nouveau"
 type = "optional"
 versionRange = "[5.13,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.explorerstools]]
+modId = "sable"
+type = "optional"
+versionRange = "[2.0.6,)"
 ordering = "NONE"
 side = "BOTH"

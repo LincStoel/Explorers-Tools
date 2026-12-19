@@ -9,11 +9,12 @@ import re
 import time
 
 from areas import CAVE_Y, SURFACE_Y, X0, Z0, build_overworld
+from check_campfire_respawn import CAMPFIRE, is_marker, place, respawn, set_marker, use_fire
 from check_horse_chest import full_donkey_case
 from harness import BOT, CLIENT, SERVER, Chat, Checks, Session, client_reports, ensure_client, quit_client, \
     restart_server
 
-OFF = ["surfaceWarper", "witherSkullFragment", "afk", "horseDeathChest"]
+OFF = ["surfaceWarper", "witherSkullFragment", "afk", "horseDeathChest", "campfireRespawn"]
 CONFIGS = [SERVER / "config" / "explorerstools-common.toml"]
 CLIENT_CONFIG = CLIENT / "config" / "explorerstools-common.toml"
 
@@ -93,6 +94,13 @@ def main():
     time.sleep(4)
     c.check("disabled: /afk isn't registered", not s.state()["afk"] and "Unknown" in chat.since(mark), chat.since(mark)[-200:])
     full_donkey_case(s, c, (X0 + 6, SURFACE_Y, Z0 + 6), "disabled: donkey with full saddlebag", expect_chest=False)
+    s.c(f"clear {BOT}")
+    place(s, CAMPFIRE)
+    set_marker(s)
+    use_fire(s, CAMPFIRE)
+    c.check("disabled: a lit campfire leaves the spawn point alone", is_marker(respawn(s)), respawn(s))
+    out = s.c(f"advancement grant {BOT} only explorerstools:campfire_respawn")
+    c.check("disabled: the campfire advancement isn't loaded", "granted" not in out.lower(), out)
 
     set_features(True)
     s = restart_all()

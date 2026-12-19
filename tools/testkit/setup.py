@@ -10,6 +10,8 @@ first-launch screens, and copies runtime mods from libs/ into both mods/ folders
     python tools/testkit/setup.py --no-ars   # remove them again
     python tools/testkit/setup.py --yung     # YUNG's API + Better Nether Fortresses, on a separate world
     python tools/testkit/setup.py --no-yung  # back to the vanilla-fortress world
+    python tools/testkit/setup.py --sable    # Sable (physics ships), for check_campfire_ship
+    python tools/testkit/setup.py --no-sable # remove it again
     python tools/testkit/setup.py --reset    # new RCON password and server.properties
 """
 import json
@@ -25,13 +27,14 @@ CLIENT = ROOT / "run-test" / "client"
 ALWAYS = ("jei-",)
 ARS = ("ars_nouveau-", "curios-", "geckolib-")
 YUNG = ("YungsApi-", "YungsBetterNetherFortresses-")
+SABLE = ("sable-",)
 # JEI is client-side in practice, but harmless on the server; keep both folders alike.
 
 
-def sync_mods(dest, with_ars, with_yung):
+def sync_mods(dest, with_ars, with_yung, with_sable=False):
     mods = dest / "mods"
     mods.mkdir(parents=True, exist_ok=True)
-    wanted = ALWAYS + (ARS if with_ars else ()) + (YUNG if with_yung else ())
+    wanted = ALWAYS + (ARS if with_ars else ()) + (YUNG if with_yung else ()) + (SABLE if with_sable else ())
     for jar in LIBS.glob("*.jar"):
         target = mods / jar.name
         if jar.name.startswith(wanted):
@@ -43,6 +46,10 @@ def sync_mods(dest, with_ars, with_yung):
 
 def ars_installed():
     return any((SERVER / "mods").glob("ars_nouveau-*.jar"))
+
+
+def sable_installed():
+    return any((SERVER / "mods").glob("sable-*.jar"))
 
 
 def yung_installed():
@@ -96,8 +103,14 @@ def main():
         with_yung = False
     else:
         with_yung = yung_installed()
-    sync_mods(SERVER, with_ars, with_yung)
-    sync_mods(CLIENT, with_ars, with_yung)
+    if "--sable" in sys.argv:
+        with_sable = True
+    elif "--no-sable" in sys.argv:
+        with_sable = False
+    else:
+        with_sable = sable_installed()
+    sync_mods(SERVER, with_ars, with_yung, with_sable)
+    sync_mods(CLIENT, with_ars, with_yung, with_sable)
     (SERVER / "eula.txt").write_text("eula=true\n", encoding="utf-8")
     props = SERVER / "server.properties"
     if not props.exists() or "--reset" in sys.argv:
@@ -148,7 +161,8 @@ def main():
     set_level_name("world_yung" if with_yung else "world")
     for world in ("world", "world_yung"):
         write_test_datapack(SERVER / world)
-    print("ready:", SERVER, CLIENT, "(with Ars)" if with_ars else "(no Ars)", "(with YUNG's)" if with_yung else "(no YUNG's)")
+    print("ready:", SERVER, CLIENT, "(with Ars)" if with_ars else "(no Ars)", "(with YUNG's)" if with_yung else "(no YUNG's)",
+          "(with Sable)" if with_sable else "(no Sable)")
 
 
 if __name__ == "__main__":

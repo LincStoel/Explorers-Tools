@@ -327,6 +327,16 @@ public final class TestCommands {
         AfkState afk = AfkManager.state(player);
         json.addProperty("afk", afk.isAfk());
         json.addProperty("afkCountdown", afk.countdown());
+        BlockPos respawnPos = player.getRespawnPosition();
+        if (respawnPos != null) {
+            JsonObject respawn = new JsonObject();
+            respawn.addProperty("dimension", player.getRespawnDimension().location().toString());
+            respawn.addProperty("x", respawnPos.getX());
+            respawn.addProperty("y", respawnPos.getY());
+            respawn.addProperty("z", respawnPos.getZ());
+            respawn.addProperty("forced", player.isRespawnForced());
+            json.add("respawn", respawn);
+        }
         JsonObject attributes = new JsonObject();
         for (Map.Entry<String, Holder<Attribute>> entry : Map.of("movement_speed", Attributes.MOVEMENT_SPEED,
                 "jump_strength", Attributes.JUMP_STRENGTH, "gravity", Attributes.GRAVITY,

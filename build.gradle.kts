@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "com.worldtraveler.explorerstools"
-version = "1.1.0"
+version = "1.2.0"
 
 base {
     archivesName = "explorerstools"
@@ -26,6 +26,14 @@ val arsJar = providers.gradleProperty("arsJar")
 // compileOnly. Override with -PjeiJar=<path>.
 val jeiJar = providers.gradleProperty("jeiJar")
     .orElse("libs/jei-1.21.1-neoforge-19.51.0.418.jar")
+
+// Sable (physics ships, used by Create Aeronautics) is optional: only compat.sable touches it, and
+// only when it is loaded. Its API spans the Sable jar and the Sable Companion jar nested inside it
+// (META-INF/jarjar). Override with -PsableJar=<path> / -PsableCompanionJar=<path>.
+val sableJar = providers.gradleProperty("sableJar")
+    .orElse("libs/sable-neoforge-1.21.1-2.0.6.jar")
+val sableCompanionJar = providers.gradleProperty("sableCompanionJar")
+    .orElse("libs/sable-companion-common-1.21.1-1.6.0.jar")
 
 // Dev-only test harness (see tools/testkit/README.md): a second mod that the
 // test runs load alongside explorerstools. It is never part of the jar.
@@ -80,6 +88,7 @@ neoForge {
 dependencies {
     compileOnly(files(arsJar.get()))
     compileOnly(files(jeiJar.get()))
+    compileOnly(files(sableJar.get(), sableCompanionJar.get()))
 
     "testkitImplementation"(sourceSets.main.get().output)
     "testkitCompileOnly"(files(arsJar.get()))
@@ -100,4 +109,13 @@ sourceSets.test {
 
 tasks.test {
     useJUnitPlatform()
+}
+
+// neoforge.mods.toml takes the mod's version from ${file.jarVersion}, which
+// reads Implementation-Version from the jar manifest. Without it the mods
+// list shows "0.0NONE".
+tasks.jar {
+    manifest {
+        attributes("Implementation-Version" to project.version)
+    }
 }

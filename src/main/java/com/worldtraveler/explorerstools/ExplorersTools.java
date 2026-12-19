@@ -7,12 +7,14 @@ import com.worldtraveler.explorerstools.afk.AfkEvents;
 import com.worldtraveler.explorerstools.afk.AfkPayload;
 import com.worldtraveler.explorerstools.compat.ars.ArsCompat;
 import com.worldtraveler.explorerstools.compat.ars.ProtectionConfig;
+import com.worldtraveler.explorerstools.compat.sable.ShipCampfireRecords;
 import com.worldtraveler.explorerstools.attunement.Attunement;
 import com.worldtraveler.explorerstools.attunement.Attunements;
 import com.worldtraveler.explorerstools.config.CommonConfig;
 import com.worldtraveler.explorerstools.config.FeatureSync;
 import com.worldtraveler.explorerstools.config.Feature;
 import com.worldtraveler.explorerstools.config.ServerConfig;
+import com.worldtraveler.explorerstools.event.CampfireRespawn;
 import com.worldtraveler.explorerstools.event.EvokerGlow;
 import com.worldtraveler.explorerstools.event.TraderConversion;
 import com.worldtraveler.explorerstools.item.SurfaceWarperItem;
@@ -32,7 +34,9 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
@@ -73,6 +77,11 @@ public final class ExplorersTools {
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.EntityInteract.class, TraderConversion::onEntityInteract);
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickItem.class, Attunements::onRightClickItem);
         NeoForge.EVENT_BUS.addListener(EntityJoinLevelEvent.class, EvokerGlow::onEntityJoin);
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerRespawnEvent.class, CampfireRespawn::onRespawn);
+        // Sable's classes stay behind this check, so the mod loads cleanly without Sable.
+        if (CampfireRespawn.SABLE_LOADED) {
+            NeoForge.EVENT_BUS.addListener(LevelEvent.Load.class, ShipCampfireRecords::onLevelLoad);
+        }
         AfkEvents.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, this::registerCommands);
 

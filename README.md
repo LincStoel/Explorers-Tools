@@ -1,83 +1,170 @@
 # Explorer's Tools
 
-**Small tools and tweaks for explorers.**
+Explorer's Tools is a NeoForge mod full of small tools and tweaks for people who like to wander. Warp out of a deep cave, point a compass at the nearest Nether fortress, hop back to your portal from anywhere in the Nether, and make camp wherever you end up. Every feature can be switched off on its own, so it drops neatly into a modpack.
 
-Minecraft 1.21.1 · NeoForge 21.1.248+ · no required dependencies (Ars Nouveau and JEI optional)
+The tools started out in the World Traveler 2 modpack.
 
-Every feature can be switched off on its own; see [Configuration](#configuration).
+## Contents
 
----
+- [Installation](#installation)
+- [Getting around](#getting-around): [Surface Warper](#surface-warper), [Portal Rods](#portal-rods)
+- [Finding your way](#finding-your-way): [Fortress Finder](#fortress-finder)
+- [Making camp](#making-camp): [campfire respawn](#campfire-respawn)
+- [Animals and villagers](#animals-and-villagers): [saddlebag chests](#saddlebag-chests), [wandering traders](#wandering-traders-that-settle-down)
+- [Fights](#fights): [evoker glow](#evoker-glow), [Wither Skull Fragments](#wither-skull-fragments)
+- [Going AFK](#going-afk)
+- [Optional mods](#optional-mods)
+- [For pack makers](#for-pack-makers): [configuration](#configuration), [datapacks](#datapacks)
 
-## Items
+## Installation
 
-| Item | ID | How to get it | What it does                                                                                                                                                                                                                                                                                                                                                                  |
-|---|---|---|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Mossy Amethyst** | `explorerstools:mossy_amethyst` | Shapeless: moss carpet + amethyst shard (`#c:gems/amethyst`) | Hold right click for 2 seconds to infuse 3 experience levels and turn it into a Surface Warper. Fails if you don't have the levels.                                                                                                                                                                                                                                           |
-| **Surface Warper** | `explorerstools:surface_warper` | Infuse a Mossy Amethyst | Three uses ([configurable via datapack](#surface-warper-uses)). Underground in the Overworld, hold right click for 3 seconds to warp to the surface directly above. Releasing early or taking damage cancels. It only works where no daylight reaches, so it can't lift you onto floating islands or out of a cave mouth. If the column above you has no safe landing spot, nearby columns are tried. |
-| **Fortress Finder** | `explorerstools:fortress_finder` | Shaped: four nether bricks (`#c:ingots/nether_brick`) around a lava bucket | In the Nether, with a compass in your off hand: attunes the compass, lodestone-style, to the nearest Nether fortress.                                                                                                                                                                                                                                                         |
-| **Nether Fortress Compass** | (a named vanilla compass) | Made by the Fortress Finder | Keeps pointing at that fortress; its tooltip shows roughly how far away it is.                                                                                                                                                                                                                                                                                                |
-| **Portal Rod** | `explorerstools:portal_rod` | Shaped: gold nugget, crying obsidian, gold nugget on a diagonal | Right click a nether portal in the Nether to bind it, turning the rod into a Crying Portal Rod.                                                                                                                                                                                                                                                                               |
-| **Crying Portal Rod** | `explorerstools:crying_portal_rod` | Binding a Portal Rod | Crouch + right click anywhere in the Nether to drop back into the bound portal. If the portal is gone, it turns back into a plain Portal Rod. Crafting it on its own unbinds it.                                                                                                                                                                                              |
-| **Wither Skull Fragment** | `explorerstools:wither_skull_fragment` | Wither skeletons killed by a player: 50% chance, more with Looting. Mob farms with no player get none. | Nine in a crafting grid make a wither skeleton skull.                                                                                                                                                                                                                                                                                                                         |
+Install Explorer's Tools on both the client and the server, along with:
 
-## Features
+- Minecraft 1.21.1
+- NeoForge 21.1.248 or later
 
-- **Compass attunement.** The Fortress Finder is one datapack "attunement"; packs can add more finders that point a compass at any structure or structure tag (see [Datapacks](#datapacks)). Vanilla structures that another mod has switched off are skipped automatically (see [Mod compatibility](#mod-compatibility)), so a finder never stalls the server searching for something that will never generate.
-- **`/afk`.** After a 3-second countdown you're parked: frozen in place and protected from all harm. Hunger, drowning, fire and mobs can't touch you, and you can't use items, break or place blocks, attack, drop items or open inventories. Chat still works. Other players see an `[afk]` tag. Run `/afk` again to return. Operators (permission level 2) can toggle anyone instantly with `/afk <player>`. By default AFK players don't count toward sleeping through the night, and no mobs spawn naturally around them. Optionally, idle players go AFK automatically (off by default) and come back on any activity.
-- **Wandering trader → villager.** Offer a wandering trader an emerald block and it may settle down as a villager of the local biome's type (5% chance, 40% once it has refused you before). Every offer costs one block.
-- **Evoker glow.** An evoker glows for 10 seconds whenever it summons vexes, so you can find the caster.
-- **Saddlebag chests.** A donkey, mule,llama or any other horse-family animal that dies carrying saddlebags with something in them, or wearing horse armor or a carpet, leaves a chest where it fell instead of scattering its things. The chest holds everything: saddlebag contents, saddle, and armor or carpet. The saddlebag's own chest becomes that chest, so no extra chest drops. An animal with no saddlebags, or with only a saddle and empty saddlebags, drops its things the vanilla way, and so does one that dies with no free block within 2 blocks.
-- **Structure spell protection** (needs Ars Nouveau). Break, Animate Block, Intangible, Pull and Explosion can't remove or move blocks inside protected structures (by default, ocean monuments and YUNG's desert temples). Only blocks inside the structure's actual pieces are guarded: blocks outside them are affected normally, even in the same cast. Pull still works on mobs, explosions still deal damage, and every other spell works everywhere.
-- **JEI pages** (needs JEI) for what isn't a crafting recipe: Mossy Amethyst infusion, Portal Rod binding, and every compass attunement, including datapack ones.
+Nothing else is required. Ars Nouveau, JEI, Sable and a few of YUNG's mods each add a little extra (see [Optional mods](#optional-mods)).
 
-## Configuration
+## Getting around
+
+### Surface Warper
+
+Lost deep underground? Craft a **Mossy Amethyst** from a moss carpet and an amethyst shard. Hold right click with it for 2 seconds to pour 3 levels of experience into it, and you'll get a **Surface Warper**. You need the levels, or the infusion fails.
+
+Deep in an Overworld cave, hold right click with the warper for 3 seconds to warp to the surface straight above you. Letting go early or taking damage cancels the warp. The warper only works where no daylight reaches, so it won't lift you out of a cave mouth or up onto a floating island. If there's nowhere safe to land directly overhead, the warper checks the columns around you instead.
+
+Each warper has three uses.
+
+### Portal Rods
+
+Craft a **Portal Rod** from two gold nuggets and a crying obsidian, laid out on a diagonal. In the Nether, right click a nether portal with the rod to bind it to that portal, turning it into a **Crying Portal Rod**.
+
+Anywhere in the Nether, crouch and right click with the Crying Portal Rod to drop straight back into its portal. If the portal has been broken, the rod turns back into a plain Portal Rod. Crafting a Crying Portal Rod on its own unbinds it too.
+
+## Finding your way
+
+### Fortress Finder
+
+Surround a lava bucket with four nether bricks to craft a **Fortress Finder**. In the Nether, hold the finder in your main hand and a compass in your off hand, then use it. The finder gets used up, and your compass becomes a **Nether Fortress Compass** that points at the nearest fortress, the way a lodestone compass does. The compass tooltip shows roughly how far away the fortress is.
+
+Modpacks can add more finders that point at other structures (see [Compass attunements](#compass-attunements)).
+
+## Making camp
+
+### Campfire respawn
+
+Use a lit campfire with an empty hand to set your respawn point there, just like a bed. When you die, you'll wake up beside the fire (never in it!). With an item in your hand, the campfire works as usual. A shovel still puts it out, food still goes on to cook, and blocks still get placed.
+
+Keep it burning! If the campfire has been put out or broken by the time you respawn, the spawn point is gone, like a broken bed, and a message lets you know. Placing your first campfire unlocks an advancement as a reminder of how all this works.
+
+Campfire spawns work in the Overworld and the Aether by default. Modded campfires count too, as long as they're in the `#minecraft:campfires` tag.
+
+**On an airship?** With Sable installed (and so with Create Aeronautics), a campfire on a ship works the same way. You'll wake beside the fire wherever the ship has flown off to, even when it's parked far out of view.
+
+## Animals and villagers
+
+### Saddlebag chests
+
+When a donkey, mule, llama or any other horse-family animal dies with something in its saddlebags, or while wearing horse armor or a carpet, it leaves a chest where it fell instead of scattering its things everywhere. The chest holds everything, saddle and armor included. The saddlebag chest itself becomes that chest, so no extra chest drops.
+
+An animal carrying only a saddle, with empty saddlebags or none at all, drops its things the vanilla way. The same goes for one that dies with no free block within 2 blocks.
+
+### Wandering traders that settle down
+
+Offer a wandering trader an emerald block and it might decide to settle down, turning into a villager of the local biome's type. The odds are 5% on the first try, and 40% once it has turned you down before. Every offer costs one emerald block, whether the trader stays or not.
+
+## Fights
+
+### Evoker glow
+
+Evokers glow for 10 seconds whenever they summon vexes, so you can find the caster in all the chaos.
+
+### Wither Skull Fragments
+
+Wither skeletons killed by a player drop a **Wither Skull Fragment** half the time, and more often with Looting (60% at Looting I, plus 10% for each level after that). Nine fragments craft into a wither skeleton skull. Mob farms with no player involved don't get any.
+
+## Going AFK
+
+Run `/afk` and, after a 3-second countdown, you're parked. Moving, attacking or taking damage during the countdown cancels it. Once you're AFK, you're frozen in place and safe from everything, including hunger, drowning, fire and mobs. You can still chat, but you can't use items, break or place blocks, attack, drop items or open inventories. Other players see an `[afk]` tag on your name. Run `/afk` again to come back.
+
+By default, AFK players don't count toward sleeping through the night, and mobs don't spawn naturally around them. Servers can also put idle players AFK automatically (off by default), and those players come back on any activity. Operators can toggle anyone with `/afk <player>`.
+
+## Optional mods
+
+None of these are required. Each one switches on a little extra with nothing to set up.
+
+| Mod | What you get |
+|---|---|
+| **Ars Nouveau** (5.13+) | [Structure spell protection](#structure-spell-protection). |
+| **JEI** | Pages for Mossy Amethyst infusion, Portal Rod binding and every compass attunement, including datapack ones. Items from switched-off features are hidden. |
+| **Sable** (2.0.6+), and so **Create Aeronautics** | [Campfire spawn points on ships](#campfire-respawn). |
+| **YUNG's Better Nether Fortresses** | The Fortress Finder points at YUNG's fortresses. When vanilla fortresses are switched off (YUNG's default), finders skip them. |
+| **YUNG's Better Ocean Monuments** | YUNG's monuments are spell-protected. Finders skip vanilla monuments when they're switched off. |
+| **YUNG's Better Desert Temples** | YUNG's desert temples are spell-protected. Finders skip vanilla desert pyramids when they're switched off. |
+| **YUNG's Better Jungle Temples** | Finders skip vanilla jungle pyramids when they're switched off. |
+| **YUNG's Better Mineshafts** | Finders skip vanilla mineshafts (both kinds) when they're switched off. |
+| **YUNG's Better Witch Huts** | Finders skip vanilla swamp huts when they're switched off. |
+| **Integrated Dungeons and Structures (IDAS)** | Finders skip vanilla desert pyramids when IDAS switches them off. |
+| **Integrated Villages** | Finders skip vanilla villages when Integrated Villages switches them off (off by default in that mod). |
+
+Each "skip" reads the other mod's own config, so it follows whatever that mod is set to. Mods like these replace a vanilla structure but leave its placement registered. Without the skip, a search for the vanilla structure would generate chunk after chunk looking for one that never appears.
+
+### Structure spell protection
+
+With Ars Nouveau installed, the Break, Animate Block, Intangible, Pull and Explosion glyphs can't remove or move blocks inside protected structures. Ocean monuments and YUNG's desert temples are protected by default. Only blocks within the structure's own pieces are guarded, so blocks just outside are fair game, even in the same cast. Pull still works on mobs, explosions still hurt, and every other spell works everywhere.
+
+## For pack makers
+
+### Configuration
 
 Explorer's Tools has two config files.
 
-### `config/explorerstools-common.toml`: feature switches
+#### Feature switches
 
-One `enabled` switch per feature, all `true` by default. Changes need a restart. A disabled feature's items stay registered (so worlds don't lose them) but leave the creative tab and JEI and do nothing; its recipes, drops and `/afk` command disappear. On a server, the server's switches win: clients receive them when they join.
+`config/explorerstools-common.toml` has one `enabled` switch per feature, all `true` by default. Changes need a restart. A switched-off feature's items stay registered, so worlds don't lose them, but they leave the creative tab and JEI and do nothing. The feature's recipes, drops and `/afk` command disappear. On a server, the server's switches win, and clients receive them when they join.
 
-| Section | Turns off |
+| Section | Switches off |
 |---|---|
 | `[surfaceWarper]` | Surface Warper and Mossy Amethyst |
 | `[compassAttunement]` | The Fortress Finder and every datapack attunement |
 | `[portalRods]` | Portal Rod and Crying Portal Rod |
 | `[witherSkullFragment]` | The fragment, its drop and the skull recipe |
 | `[afk]` | The `/afk` command |
-| `[traderConversion]` | Wandering trader to villager conversion |
+| `[traderConversion]` | Wandering traders settling down as villagers |
 | `[evokerGlow]` | Evoker glow |
 | `[horseDeathChest]` | Saddlebag chests |
+| `[campfireRespawn]` | Campfire respawn and its advancement |
 | `[structureSpellProtection]` | Structure spell protection |
 
-### `config/explorerstools-server.toml`: tunables
+#### Tunables
 
-A copy in a world's `serverconfig/` folder overrides it for that world.
+`config/explorerstools-server.toml` holds the numbers. A copy in a world's `serverconfig/` folder overrides it for that world.
 
 | Section | Key | Default | Meaning |
 |---|---|---|---|
-| `surfaceWarper` | `landingRing` | `2` (0–4) | When the column overhead has no safe landing spot, also try columns up to this many blocks out. |
-| `compassAttunement` | `searchRadius` | `100` (1–100) | How far attunements search, in structure-placement grid cells (not blocks). 100 matches `/locate`. |
-| `afk` | `countdownTicks` | `60` (0–600) | Countdown before `/afk` takes effect. Damage, moving or attacking cancels it. |
-| `afk` | `autoAfkMinutes` | `0.0` | Put idle players AFK after this many minutes. 0 = off. |
-| `afk` | `suppressMobSpawning` | `true` | No natural mob spawns around an AFK player (unless an active player is also nearby). |
+| `surfaceWarper` | `landingRing` | `2` (0 to 4) | When the column overhead has no safe landing spot, also try columns up to this many blocks out. |
+| `compassAttunement` | `searchRadius` | `100` (1 to 100) | How far finders search, in structure-placement grid cells (not blocks). 100 matches `/locate`. |
+| `afk` | `countdownTicks` | `60` (0 to 600) | Countdown before `/afk` takes effect. Damage, moving or attacking cancels it. |
+| `afk` | `autoAfkMinutes` | `0.0` | Put idle players AFK after this many minutes. 0 means off. |
+| `afk` | `suppressMobSpawning` | `true` | No natural mob spawns around an AFK player, unless an active player is also nearby. |
 | `afk` | `excludeFromSleep` | `true` | AFK players don't count toward the players needed to sleep. |
 | `traderConversion` | `traderSettleChance` | `0.05` | Chance a trader settles down when offered an emerald block. |
 | `traderConversion` | `traderRefusedBonus` | `0.35` | Added to the chance once the trader has refused an offer. |
 | `evokerGlow` | `evokerGlowTicks` | `200` | How long an evoker glows after summoning vexes. |
 | `evokerGlow` | `evokerGlowRadius` | `15` | When a vex has no owner, evokers within this many blocks glow. |
+| `campfireRespawn` | `dimensions` | `["minecraft:overworld", "aether:the_aether"]` | Dimensions where a lit campfire sets your respawn point. A spawn point set at a campfire stops working if its dimension is taken off the list. |
 | `structureSpellProtection` | `protectedEffects` | Break, Animate Block, Intangible, Pull, Explosion | Ars Nouveau glyph ids that can't touch blocks in protected structures. |
 | `structureSpellProtection` | `blockUnderMiningFatigue` | `false` | Also stop those glyphs touching blocks anywhere while the caster has Mining Fatigue. |
 
-## Datapacks
+### Datapacks
 
-Explorer's Tools reads five kinds of data. Replace `mypack` with your own namespace.
+Explorer's Tools reads five kinds of data. Swap `mypack` for your own namespace in the examples.
 
-### Compass attunements
+#### Compass attunements
 
-Each finder is a JSON file at `data/<namespace>/explorerstools/attunement/<name>.json`. Using its item in the main hand, with a compass in the off hand, points one compass at the nearest matching structure in the current dimension. The bundled Fortress Finder is `data/explorerstools/explorerstools/attunement/fortress_finder.json`.
+Each finder is a JSON file at `data/<namespace>/explorerstools/attunement/<name>.json`. Using its item in the main hand, with a compass in the off hand, points one compass at the nearest matching structure in the current dimension. The bundled Fortress Finder lives at `data/explorerstools/explorerstools/attunement/fortress_finder.json`.
 
-Example, `data/mypack/explorerstools/attunement/bastion_finder.json`:
+Here's an example, `data/mypack/explorerstools/attunement/bastion_finder.json`:
 
 ```json
 {
@@ -96,21 +183,21 @@ Example, `data/mypack/explorerstools/attunement/bastion_finder.json`:
 
 | Field | Meaning |
 |---|---|
-| `item` | Required. The item that attunes (any item; its own right-click use is replaced). |
+| `item` | Required. The item that attunes. Any item works, and its own right-click use is replaced. |
 | `structures` | Required. A structure id, a `#tag`, or a list of either. |
-| `name` | Required. The attuned compass's name: plain text or a text component (e.g. `{"translate": "..."}`). A compass that already has a name keeps it. |
-| `target_name` | Optional: what JEI says it finds. Defaults to the structure names. |
-| `name_color` | Optional: a colour name (`gold`) or `#RRGGBB`. |
-| `consume` | Optional, default `true`: whether the item is used up. |
-| `dimensions` | Optional: where it works. Empty or absent means anywhere. |
-| `description` | Optional tooltip line for the item. |
-| `found_message`, `not_found_message` | Optional action-bar texts. |
+| `name` | Required. The attuned compass's name, as plain text or a text component (such as `{"translate": "..."}`). A compass that already has a name keeps it. |
+| `target_name` | Optional. What JEI says it finds. Defaults to the structure names. |
+| `name_color` | Optional. A colour name (`gold`) or `#RRGGBB`. |
+| `consume` | Optional, default `true`. Whether the item is used up. |
+| `dimensions` | Optional. Where it works. Empty or absent means anywhere. |
+| `description` | Optional. A tooltip line for the item. |
+| `found_message`, `not_found_message` | Optional. Action-bar texts. |
 
-To remove the Fortress Finder's attunement, or change it, override that file in your own pack. Attunements load when the world loads, so a new or edited one needs a restart (not just `/reload`).
+To remove or change the Fortress Finder's attunement, override that file in your own pack. Attunements load when the world loads, so a new or edited one needs a restart (`/reload` isn't enough).
 
-### Surface Warper uses
+#### Surface Warper uses
 
-How many warps a Surface Warper holds (its durability) is a NeoForge data map. The mod's built-in data sets it to 3 in `data/explorerstools/data_maps/item/surface_warper_uses.json`. To change it, put a file at that same path in your datapack. Keep the `explorerstools` namespace: a data map's files live under the data map's own namespace, not your pack's.
+How many warps a Surface Warper holds (its durability) is a NeoForge data map. The mod's built-in data sets it to 3 in `data/explorerstools/data_maps/item/surface_warper_uses.json`. To change it, put a file at that same path in your datapack. Keep the `explorerstools` namespace, since a data map's files live under the data map's own namespace rather than your pack's.
 
 ```json
 {
@@ -122,7 +209,7 @@ How many warps a Surface Warper holds (its durability) is a NeoForge data map. T
 
 `uses` must be at least 1. The new value applies on `/reload`, including to warpers already in the world, and the server sends it to clients so their durability bars match. If you lower it, a warper that has already used up the new total breaks on its next use.
 
-### Tags
+#### Tags
 
 | Tag | Type | Default contents | Used by |
 |---|---|---|---|
@@ -130,7 +217,7 @@ How many warps a Surface Warper holds (its durability) is a NeoForge data map. T
 | `explorerstools:spell_protected` | Structure | `minecraft:monument`, `betteroceanmonuments:ocean_monument`, `betterdeserttemples:desert_temple` (if present) | Structures Ars spells can't damage |
 | `explorerstools:unsafe_landing` | Block | Magma block, cactus, campfire, soul campfire | Blocks the Surface Warper won't land you on |
 
-Example: protect woodland mansions from spells, in `data/explorerstools/tags/worldgen/structure/spell_protected.json`:
+To protect woodland mansions from spells, add `data/explorerstools/tags/worldgen/structure/spell_protected.json`:
 
 ```json
 {
@@ -141,7 +228,7 @@ Example: protect woodland mansions from spells, in `data/explorerstools/tags/wor
 }
 ```
 
-Example: point the Fortress Finder at a modded fortress too, in `data/explorerstools/tags/worldgen/structure/fortress_finder_targets.json`:
+To point the Fortress Finder at a modded fortress too, add `data/explorerstools/tags/worldgen/structure/fortress_finder_targets.json`:
 
 ```json
 {
@@ -151,7 +238,7 @@ Example: point the Fortress Finder at a modded fortress too, in `data/explorerst
 }
 ```
 
-Example: never land on pointed dripstone or sweet berry bushes, in `data/explorerstools/tags/block/unsafe_landing.json`:
+To never land on pointed dripstone or sweet berry bushes, add `data/explorerstools/tags/block/unsafe_landing.json`:
 
 ```json
 {
@@ -161,11 +248,11 @@ Example: never land on pointed dripstone or sweet berry bushes, in `data/explore
 
 Tags add to the defaults. Put `"replace": true` at the top to start from an empty list instead.
 
-### Recipes and the `feature_enabled` condition
+#### Recipes and the `feature_enabled` condition
 
-Every bundled recipe is an ordinary JSON recipe that can be overridden at the same path (`data/explorerstools/recipe/<name>.json`): `mossy_amethyst`, `fortress_finder`, `portal_rod`, `portal_rod_unbind` and `wither_skeleton_skull`. Each carries the `explorerstools:feature_enabled` condition, which is also available to your own recipes and loot modifiers. Its `feature` is a section name from the common config (`surfaceWarper`, `compassAttunement`, `portalRods`, `witherSkullFragment`, `afk`, `traderConversion`, `evokerGlow`, `horseDeathChest` or `structureSpellProtection`).
+Every bundled recipe is an ordinary JSON recipe that can be overridden at the same path (`data/explorerstools/recipe/<name>.json`). The recipes are `mossy_amethyst`, `fortress_finder`, `portal_rod`, `portal_rod_unbind` and `wither_skeleton_skull`. Each one carries the `explorerstools:feature_enabled` condition, which your own recipes, loot modifiers and advancements can use as well. The condition's `feature` is a section name from the common config (`surfaceWarper`, `compassAttunement`, `portalRods`, `witherSkullFragment`, `afk`, `traderConversion`, `evokerGlow`, `horseDeathChest`, `campfireRespawn` or `structureSpellProtection`).
 
-Example: a cheaper Fortress Finder that goes away along with the feature, in `data/explorerstools/recipe/fortress_finder.json`:
+For a cheaper Fortress Finder that goes away along with the feature, override `data/explorerstools/recipe/fortress_finder.json`:
 
 ```json
 {
@@ -182,11 +269,11 @@ Example: a cheaper Fortress Finder that goes away along with the feature, in `da
 }
 ```
 
-### Loot modifiers (`explorerstools:add_item`)
+#### Loot modifiers (`explorerstools:add_item`)
 
-The Wither Skull Fragment drop is a NeoForge global loot modifier of type `explorerstools:add_item`, which adds `count` (default 1) of `item` to a loot roll when every condition passes. Override `data/explorerstools/loot_modifiers/wither_skull_fragment.json` to change the drop, or add your own; new modifiers must also be listed in `data/neoforge/loot_modifiers/global_loot_modifiers.json`.
+The Wither Skull Fragment drop is a NeoForge global loot modifier of type `explorerstools:add_item`. When every condition passes, it adds `count` (default 1) of `item` to the loot roll. Override `data/explorerstools/loot_modifiers/wither_skull_fragment.json` to change the drop, or add your own. New modifiers also need to be listed in `data/neoforge/loot_modifiers/global_loot_modifiers.json`.
 
-Example: fragments from wither skeletons in Nether fortress chests too, in `data/mypack/loot_modifiers/fortress_fragments.json`:
+To add fragments to Nether fortress chests, add `data/mypack/loot_modifiers/fortress_fragments.json`:
 
 ```json
 {
@@ -203,7 +290,7 @@ Example: fragments from wither skeletons in Nether fortress chests too, in `data
 }
 ```
 
-and in `data/neoforge/loot_modifiers/global_loot_modifiers.json`:
+Then list it in `data/neoforge/loot_modifiers/global_loot_modifiers.json`:
 
 ```json
 {
@@ -211,25 +298,6 @@ and in `data/neoforge/loot_modifiers/global_loot_modifiers.json`:
   "entries": ["mypack:fortress_fragments"]
 }
 ```
-
-## Mod compatibility
-
-Handled out of the box, with nothing to configure. None of these are required.
-
-| Mod | What Explorer's Tools does |
-|---|---|
-| **Ars Nouveau** (5.13+) | Enables structure spell protection. |
-| **JEI** | Adds pages for Mossy Amethyst infusion, Portal Rod binding and every compass attunement. Disabled features' items are hidden. |
-| **YUNG's Better Nether Fortresses** | The Fortress Finder points at YUNG's fortresses. If vanilla fortresses are disabled (YUNG's default), attunements skip them. |
-| **YUNG's Better Ocean Monuments** | YUNG's monuments are spell-protected. Vanilla monuments are skipped by attunements when disabled. |
-| **YUNG's Better Desert Temples** | YUNG's desert temples are spell-protected. Vanilla desert pyramids are skipped by attunements when disabled. |
-| **YUNG's Better Jungle Temples** | Vanilla jungle pyramids are skipped by attunements when disabled. |
-| **YUNG's Better Mineshafts** | Vanilla mineshafts (both kinds) are skipped by attunements when disabled. |
-| **YUNG's Better Witch Huts** | Vanilla swamp huts are skipped by attunements when disabled. |
-| **Integrated Dungeons and Structures (IDAS)** | Vanilla desert pyramids are skipped by attunements when IDAS disables them. |
-| **Integrated Villages** | Vanilla villages are skipped by attunements when Integrated Villages disables them (off by default in that mod). |
-
-The "skipped when disabled" checks read each mod's own config, so they follow whatever that mod is set to. These mods replace a vanilla structure but leave its placement registered; without the check, a search for the vanilla structure would generate chunk after chunk looking for one that never appears.
 
 ## License
 

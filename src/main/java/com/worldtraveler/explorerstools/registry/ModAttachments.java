@@ -3,6 +3,9 @@ package com.worldtraveler.explorerstools.registry;
 import com.mojang.serialization.Codec;
 import com.worldtraveler.explorerstools.ExplorersTools;
 import com.worldtraveler.explorerstools.afk.AfkState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -21,6 +24,15 @@ public final class ModAttachments {
     /** Set once a wandering trader has refused an emerald block; saved with the trader. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> TRADER_REFUSED =
             ATTACHMENTS.register("trader_refused", () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).build());
+
+    /**
+     * Where the player last set their spawn point at a campfire, kept through death and saved. Once the campfire is
+     * broken, nothing else tells that the spawn point there was a campfire's: this is how the player is told it went,
+     * and how a broken or unloaded campfire on a Sable ship is told from Sable's own spawn points.
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<GlobalPos>> CAMPFIRE_SPAWN =
+            ATTACHMENTS.register("campfire_spawn", () -> AttachmentType.builder(() -> GlobalPos.of(Level.OVERWORLD, BlockPos.ZERO))
+                    .serialize(GlobalPos.CODEC).copyOnDeath().build());
 
     private ModAttachments() {
     }

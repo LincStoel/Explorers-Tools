@@ -3,6 +3,7 @@
     python tools/testkit/run_all.py            # everything
     python tools/testkit/run_all.py --no-ars   # skip the Ars phase
     python tools/testkit/run_all.py --no-yung  # skip the YUNG's Better Nether Fortresses phase
+    python tools/testkit/run_all.py --no-sable # skip the Sable (campfire spawns on ships) phase
 
 1-8 run without Ars or YUNG's; then the feature toggles (two restarts); then a dedicated-server
 boot check; then Ars is installed for phase 9 and removed again, checking the server boots
@@ -13,6 +14,8 @@ import subprocess
 import sys
 
 import check_afk
+import check_campfire_respawn
+import check_campfire_ship
 import check_evoker_glow
 import check_horse_chest
 import check_fortress_finder
@@ -50,18 +53,19 @@ def boot_check(name, expect_ars):
 def main():
     with_ars = "--no-ars" not in sys.argv
     with_yung = "--no-yung" not in sys.argv
+    with_sable = "--no-sable" not in sys.argv
     if server_up():  # start from a known state: no Ars, no YUNG's, fresh server config
         quit_client(Session())
         stop_server()
     for config in (SERVER / "config" / "explorerstools-server.toml", SERVER / "config" / "explorerstools-common.toml",
                    CLIENT / "config" / "explorerstools-common.toml"):
         config.unlink(missing_ok=True)
-    subprocess.run(SETUP + ["--no-ars", "--no-yung"], check=True)
+    subprocess.run(SETUP + ["--no-ars", "--no-yung", "--no-sable"], check=True)
     start_server()
     s = Session()
     ensure_client(s)
     for check in (check_items, check_loot, check_portal_rods, check_surface_warper, check_fortress_finder,
-                  check_trader, check_evoker_glow, check_horse_chest, check_afk):
+                  check_trader, check_evoker_glow, check_horse_chest, check_campfire_respawn, check_afk):
         log(f"=== {check.__name__}")
         check.main(Session())
     log("=== check_toggles")
@@ -77,6 +81,17 @@ def main():
         check_spell_protection.main(Session())
         subprocess.run(SETUP + ["--no-ars"], check=True)
         boot_check("boot-ars-removed", expect_ars=False)
+    if with_sable:
+        subprocess.run(SETUP + ["--sable"], check=True)
+        boot_check("boot-with-sable", expect_ars=False)
+        s = Session()
+        ensure_client(s)
+        log("=== check_campfire_ship (Sable)")
+        check_campfire_ship.main(Session())
+        log("=== check_campfire_respawn (Sable)")
+        check_campfire_respawn.main(Session(), phase="campfire-respawn-sable")
+        subprocess.run(SETUP + ["--no-sable"], check=True)
+        boot_check("boot-sable-removed", expect_ars=False)
     if with_yung:
         subprocess.run(SETUP + ["--yung"], check=True)
         boot_check("boot-with-yung", expect_ars=False)

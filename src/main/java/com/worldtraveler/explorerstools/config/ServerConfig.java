@@ -30,6 +30,8 @@ public final class ServerConfig {
     public static final ModConfigSpec.IntValue EVOKER_GLOW_TICKS;
     public static final ModConfigSpec.IntValue EVOKER_GLOW_RADIUS;
 
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> CAMPFIRE_RESPAWN_DIMENSIONS;
+
     public static final ModConfigSpec.ConfigValue<List<? extends String>> PROTECTED_EFFECTS;
     public static final ModConfigSpec.BooleanValue BLOCK_UNDER_MINING_FATIGUE;
 
@@ -83,6 +85,15 @@ public final class ServerConfig {
         EVOKER_GLOW_RADIUS = builder
                 .comment("When a vex has no owner, evokers within this many blocks of it glow.")
                 .defineInRange("evokerGlowRadius", 15, 0, 64);
+        builder.pop();
+
+        builder.push(Feature.CAMPFIRE_RESPAWN.id());
+        CAMPFIRE_RESPAWN_DIMENSIONS = builder
+                .comment("Dimensions where using a lit campfire (any block in #minecraft:campfires) with an empty hand sets your respawn point.",
+                        "A spawn point set at a campfire stops working if its dimension is later taken off this list.",
+                        "A dimension that doesn't exist (the Aether without the Aether mod) is simply never matched.")
+                .defineListAllowEmpty("dimensions", List.of("minecraft:overworld", "aether:the_aether"),
+                        () -> "minecraft:overworld", ServerConfig::isResourceLocation);
         builder.pop();
 
         builder.push(Feature.STRUCTURE_SPELL_PROTECTION.id());

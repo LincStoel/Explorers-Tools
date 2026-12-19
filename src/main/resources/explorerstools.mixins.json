@@ -5,6 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AbstractHorseAccessor",
+    "CampfireRespawnMixins$Respawn",
+    "CampfireRespawnMixins$Use",
     "LivingEntityDeathChestMixin",
     "MobAccessor",
     "SleepStatusMixin"
