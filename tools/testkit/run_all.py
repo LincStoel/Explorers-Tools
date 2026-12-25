@@ -26,6 +26,7 @@ import check_spell_protection
 import check_surface_warper
 import check_toggles
 import check_trader
+import check_void_rescue
 import collect
 from harness import (CLIENT, ROOT, SERVER, Checks, Session, ensure_client, log, quit_client, restart_server, server_up,
                      start_server, stop_server)
@@ -65,7 +66,8 @@ def main():
     s = Session()
     ensure_client(s)
     for check in (check_items, check_loot, check_portal_rods, check_surface_warper, check_fortress_finder,
-                  check_trader, check_evoker_glow, check_horse_chest, check_campfire_respawn, check_afk):
+                  check_trader, check_evoker_glow, check_horse_chest, check_campfire_respawn, check_void_rescue,
+                  check_afk):
         log(f"=== {check.__name__}")
         check.main(Session())
     log("=== check_toggles")
@@ -90,6 +92,8 @@ def main():
         check_campfire_ship.main(Session())
         log("=== check_campfire_respawn (Sable)")
         check_campfire_respawn.main(Session(), phase="campfire-respawn-sable")
+        log("=== check_void_rescue (Sable)")
+        check_void_rescue.main(Session(), phase="void-rescue-sable")
         subprocess.run(SETUP + ["--no-sable"], check=True)
         boot_check("boot-sable-removed", expect_ars=False)
     if with_yung:

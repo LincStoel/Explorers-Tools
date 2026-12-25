@@ -32,6 +32,10 @@ public final class ServerConfig {
 
     public static final ModConfigSpec.ConfigValue<List<? extends String>> CAMPFIRE_RESPAWN_DIMENSIONS;
 
+    public static final ModConfigSpec.IntValue VOID_RESCUE_BLOCKS_BELOW;
+    public static final ModConfigSpec.EnumValue<DimensionListMode> VOID_RESCUE_LIST_MODE;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> VOID_RESCUE_DIMENSIONS;
+
     public static final ModConfigSpec.ConfigValue<List<? extends String>> PROTECTED_EFFECTS;
     public static final ModConfigSpec.BooleanValue BLOCK_UNDER_MINING_FATIGUE;
 
@@ -93,6 +97,20 @@ public final class ServerConfig {
                         "A spawn point set at a campfire stops working if its dimension is later taken off this list.",
                         "A dimension that doesn't exist (the Aether without the Aether mod) is simply never matched.")
                 .defineListAllowEmpty("dimensions", List.of("minecraft:overworld", "aether:the_aether"),
+                        () -> "minecraft:overworld", ServerConfig::isResourceLocation);
+        builder.pop();
+
+        builder.push(Feature.VOID_RESCUE.id());
+        VOID_RESCUE_BLOCKS_BELOW = builder
+                .comment("Bring a player back to their spawn point once they are this many blocks below the bottom of the world.",
+                        "The void itself starts to hurt at 64.")
+                .defineInRange("blocksBelowWorld", 6, 1, 64);
+        VOID_RESCUE_LIST_MODE = builder
+                .comment("WHITELIST: rescue only in the dimensions listed below. BLACKLIST: rescue everywhere except in them.")
+                .defineEnum("dimensionListMode", DimensionListMode.WHITELIST);
+        VOID_RESCUE_DIMENSIONS = builder
+                .comment("The dimensions the mode above applies to.")
+                .defineListAllowEmpty("dimensions", List.of("minecraft:overworld"),
                         () -> "minecraft:overworld", ServerConfig::isResourceLocation);
         builder.pop();
 

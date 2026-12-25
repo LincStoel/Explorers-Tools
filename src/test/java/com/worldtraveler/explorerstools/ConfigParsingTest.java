@@ -6,6 +6,7 @@ import com.mojang.serialization.JsonOps;
 import com.worldtraveler.explorerstools.attunement.Attunement;
 import com.worldtraveler.explorerstools.compat.ars.ProtectionConfig;
 import com.worldtraveler.explorerstools.condition.FeatureEnabledCondition;
+import com.worldtraveler.explorerstools.config.DimensionListMode;
 import com.worldtraveler.explorerstools.config.Feature;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
@@ -54,6 +55,19 @@ class ConfigParsingTest {
         JsonObject unknown = new JsonObject();
         unknown.addProperty("feature", "fortressFinder");
         assertTrue(FeatureEnabledCondition.CODEC.codec().parse(JsonOps.INSTANCE, unknown).isError());
+    }
+
+    @Test
+    void dimensionListModes() {
+        ResourceLocation overworld = ResourceLocation.parse("minecraft:overworld");
+        ResourceLocation end = ResourceLocation.parse("minecraft:the_end");
+        List<String> list = List.of(" minecraft:overworld ", "Not An Id!");
+        assertTrue(DimensionListMode.WHITELIST.allows(list, overworld));
+        assertFalse(DimensionListMode.WHITELIST.allows(list, end));
+        assertFalse(DimensionListMode.BLACKLIST.allows(list, overworld));
+        assertTrue(DimensionListMode.BLACKLIST.allows(list, end));
+        assertFalse(DimensionListMode.WHITELIST.allows(List.of(), overworld));
+        assertTrue(DimensionListMode.BLACKLIST.allows(List.of(), overworld));
     }
 
     @Test

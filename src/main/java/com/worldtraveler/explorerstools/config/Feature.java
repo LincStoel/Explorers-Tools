@@ -18,6 +18,7 @@ public enum Feature {
     EVOKER_GLOW("evokerGlow", "Evokers glow when they summon vexes"),
     HORSE_DEATH_CHEST("horseDeathChest", "Horses, donkeys, llamas and other saddlebag animals leave a chest of their belongings when they die"),
     CAMPFIRE_RESPAWN("campfireRespawn", "Lit campfires set your respawn point, in the dimensions the server config lists"),
+    VOID_RESCUE("voidRescue", "Players who end up below the world are brought back to their spawn point, with the animal they are riding"),
     STRUCTURE_SPELL_PROTECTION("structureSpellProtection", "Structure spell protection (also needs Ars Nouveau)");
 
     private final String id;

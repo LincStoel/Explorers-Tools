@@ -124,6 +124,21 @@ public final class TestCommands {
                                     player.setItemInHand(hand, new ItemStack(item, IntegerArgumentType.getInteger(ctx, "count")));
                                     return reply(ctx, "ok");
                                 }))))));
+        // As if picked up from a slot, and as if put in the inventory's own 2x2 crafting grid.
+        root.then(Commands.literal("cursor").then(Commands.argument("player", StringArgumentType.word())
+                .then(Commands.argument("item", ResourceLocationArgument.id())
+                        .then(Commands.argument("count", IntegerArgumentType.integer(0, 64)).executes(ctx -> {
+                            player(ctx).containerMenu.setCarried(new ItemStack(BuiltInRegistries.ITEM.get(
+                                    ResourceLocationArgument.getId(ctx, "item")), IntegerArgumentType.getInteger(ctx, "count")));
+                            return reply(ctx, "ok");
+                        })))));
+        root.then(Commands.literal("grid").then(Commands.argument("player", StringArgumentType.word())
+                .then(Commands.argument("item", ResourceLocationArgument.id())
+                        .then(Commands.argument("count", IntegerArgumentType.integer(0, 64)).executes(ctx -> {
+                            player(ctx).inventoryMenu.getSlot(1).set(new ItemStack(BuiltInRegistries.ITEM.get(
+                                    ResourceLocationArgument.getId(ctx, "item")), IntegerArgumentType.getInteger(ctx, "count")));
+                            return reply(ctx, "ok");
+                        })))));
         root.then(Commands.literal("resetcd").then(Commands.argument("player", StringArgumentType.word()).executes(ctx -> {
             ServerPlayer player = player(ctx);
             OUR_ITEMS.forEach(item -> player.getCooldowns().removeCooldown(item));
@@ -514,6 +529,9 @@ public final class TestCommands {
             parsed = Integer.parseInt(value);
         } else if (current instanceof Double) {
             parsed = Double.parseDouble(value);
+        } else if (current instanceof Enum<?> constant) {
+            parsed = Arrays.stream(constant.getDeclaringClass().getEnumConstants())
+                    .filter(option -> option.toString().equalsIgnoreCase(value)).findFirst().orElseThrow();
         } else if (current instanceof List<?>) {
             parsed = value.equals("-") ? List.of() : Arrays.stream(value.split(",")).map(String::trim).toList();
         } else {

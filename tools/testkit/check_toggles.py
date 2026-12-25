@@ -14,7 +14,7 @@ from check_horse_chest import full_donkey_case
 from harness import BOT, CLIENT, SERVER, Chat, Checks, Session, client_reports, ensure_client, quit_client, \
     restart_server
 
-OFF = ["surfaceWarper", "witherSkullFragment", "afk", "horseDeathChest", "campfireRespawn"]
+OFF = ["surfaceWarper", "witherSkullFragment", "afk", "horseDeathChest", "campfireRespawn", "voidRescue"]
 CONFIGS = [SERVER / "config" / "explorerstools-common.toml"]
 CLIENT_CONFIG = CLIENT / "config" / "explorerstools-common.toml"
 
@@ -101,6 +101,13 @@ def main():
     c.check("disabled: a lit campfire leaves the spawn point alone", is_marker(respawn(s)), respawn(s))
     out = s.c(f"advancement grant {BOT} only explorerstools:campfire_respawn")
     c.check("disabled: the campfire advancement isn't loaded", "granted" not in out.lower(), out)
+
+    s.tp(X0 + 0.5, -80, Z0 + 0.5)
+    time.sleep(1)
+    st = s.state()
+    c.check("disabled: nobody is rescued from below the world", st["y"] < -80, st["y"])
+    s.reset_bot()
+    s.tp(X0 + 0.5, SURFACE_Y, Z0 + 0.5)
 
     set_features(True)
     s = restart_all()

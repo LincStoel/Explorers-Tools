@@ -65,6 +65,9 @@ public final class ModLang {
     public static final String SPELL_RESISTED = MSG + "spell_protection.resisted";
     public static final String CAMPFIRE_SPAWN_LOST = MSG + "campfire_respawn.lost";
 
+    // Void rescue
+    public static final String VOID_RESCUED = MSG + "void_rescue.rescued";
+
     // Advancements (named in data/explorerstools/advancement, listed here so LangKeysTest checks them)
     public static final String ADVANCEMENT_CAMPFIRE_TITLE = "advancement." + ExplorersTools.MOD_ID + ".campfire_respawn.title";
     public static final String ADVANCEMENT_CAMPFIRE_DESCRIPTION = "advancement." + ExplorersTools.MOD_ID + ".campfire_respawn.description";

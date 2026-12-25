@@ -16,6 +16,7 @@ import time
 
 from areas import SURFACE_Y, X0, Z0, build_overworld
 from check_campfire_respawn import die_and_respawn
+from check_void_rescue import TAG, animal_near, drop_animal, dropped, fill_inventory
 from harness import BOT, Chat, Checks, Session, client_report, ensure_client
 
 DIMS = "campfireRespawn.dimensions"
@@ -68,7 +69,32 @@ def leave_ship(s):
     s.c("forceload remove all")
     s.c(f"effect give {BOT} minecraft:slow_falling 120 0 true")
     s.c(f"tp {BOT} {X0 + 400.5} {SURFACE_Y + 60} {Z0 + 0.5}")
-    return s.wait(lambda: ship_position(s) is None, timeout=90, interval=2)
+    # Creative for the wait: slow falling for more than 4 seconds gets a survival player kicked for flying.
+    s.c(f"gamemode creative {BOT}")
+    gone = s.wait(lambda: ship_position(s) is None, timeout=90, interval=2)
+    s.c(f"gamemode survival {BOT}")
+    return gone
+
+
+# Standing still, so it is found where it was put.
+HORSE = 'Tame:1b,CustomName:\'"Rescued"\',attributes:[{id:"minecraft:generic.movement_speed",base:0.0d}]'
+
+
+def mount_horse(s, x, y, z):
+    s.c(f"kill @e[tag={TAG}]")
+    s.c(f"summon minecraft:horse {x} {y} {z} {{Tags:[\"{TAG}\"],{HORSE}}}")
+    s.c(f"ride {BOT} mount @e[tag={TAG},limit=1]")
+
+
+def horse_on_deck(s):
+    """Whether the horse is on the raft: over it, and as high as its deck. Also returns what was found."""
+    ship = ship_position(s)
+    if ship is None:
+        return False, "ship not loaded"
+    found = animal_near(s, tuple(int(v // 1) for v in ship))
+    # The raft's centre is within a block of the top of its deck.
+    return (len(found) == 1 and max(abs(found[0]["x"] - ship[0]), abs(found[0]["z"] - ship[2])) <= 3
+            and -0.2 < found[0]["y"] - ship[1] < 1.2), (found, ship)
 
 
 def where(st):
@@ -101,6 +127,30 @@ def main(s=None):
     time.sleep(3)
     st = s.state()
     c.check("and isn't burning 3 seconds later", st["health"] == 20.0 and st["fireTicks"] <= 0, where(st))
+
+    # --- Fallen out of the world (void rescue): the same place, alive.
+    s.tp(X0 + 0.5, -80, Z0 + 0.5)
+    time.sleep(4)
+    st = s.state()
+    c.check("rescued from the void: beside the campfire on the ship", woke_beside_fire(s, st) and st["health"] == 20.0,
+            (where(st), ship_position(s)))
+
+    # --- The same on a horse, with a full inventory and something on the cursor.
+    time.sleep(2)  # the pause between two rescues
+    s.tp(X0 + 0.5, SURFACE_Y, Z0 - 6.5)
+    time.sleep(1)
+    fill_inventory(s)
+    mount_horse(s, X0 + 0.5, SURFACE_Y, Z0 - 6.5)
+    st = drop_animal(s)
+    ok, detail = horse_on_deck(s)
+    c.check("rescued on a horse: TestBot beside the campfire on the ship", woke_beside_fire(s, st) and st["health"] == 20.0, where(st))
+    c.check("rescued on a horse: the horse is on the deck", ok, detail)
+    found = dropped(s, (st["x"], st["y"], st["z"]))
+    c.check("rescued with a full inventory: the leftovers are on the deck",
+            found == {"minecraft:diamond": 5, "minecraft:emerald": 3}, found)
+    s.c("kill @e[type=item]")
+    s.c(f"kill @e[tag={TAG}]")
+    s.reset_bot()
 
     # --- The ship moved and turned: still beside the fire.
     sx, sy, sz = ship_position(s)
@@ -158,6 +208,30 @@ def main(s=None):
     c.check("ship unloaded: respawns beside the fire, on the ship", woke_beside_fire(s, st), (where(st), ship_position(s)))
     c.check("ship unloaded: not burning 3 seconds later", st["health"] == 20.0 and st["fireTicks"] <= 0, where(st))
     c.check("ship unloaded: the spawn point is kept", s.state().get("respawn") is not None, s.state().get("respawn"))
+
+    # --- The same by void rescue: Sable has to hold TestBot until the ship is back.
+    s.reset_bot()
+    c.check("the ship unloads again, with its fire lit", leave_ship(s), s.c("sable info @n"))
+    s.c(f"effect clear {BOT}")
+    s.tp(X0 + 400.5, -80, Z0 + 0.5)
+    time.sleep(6)
+    st = s.state()
+    c.check("ship unloaded, rescued from the void: beside the fire, on the ship",
+            woke_beside_fire(s, st) and st["health"] == 20.0, (where(st), ship_position(s)))
+
+    # --- And on a horse: it has to wait for the ship too, not fall past it.
+    s.reset_bot()
+    c.check("the ship unloads again, before the ride", leave_ship(s), s.c("sable info @n"))
+    s.c(f"effect clear {BOT}")
+    mount_horse(s, X0 + 400.5, SURFACE_Y + 60, Z0 + 0.5)
+    drop_animal(s, x=X0 + 400.5)
+    time.sleep(4)
+    st = s.state()
+    ok, detail = horse_on_deck(s)
+    c.check("ship unloaded, rescued on a horse: TestBot beside the fire, on the ship",
+            woke_beside_fire(s, st) and st["health"] == 20.0, where(st))
+    c.check("ship unloaded, rescued on a horse: the horse is on the deck", ok, detail)
+    s.c(f"kill @e[tag={TAG}]")
 
     # --- Put out, then left: the ship unloads with the fire out, so there is no spawn.
     s.reset_bot()

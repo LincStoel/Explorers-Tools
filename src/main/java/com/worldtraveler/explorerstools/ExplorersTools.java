@@ -17,6 +17,7 @@ import com.worldtraveler.explorerstools.config.ServerConfig;
 import com.worldtraveler.explorerstools.event.CampfireRespawn;
 import com.worldtraveler.explorerstools.event.EvokerGlow;
 import com.worldtraveler.explorerstools.event.TraderConversion;
+import com.worldtraveler.explorerstools.event.VoidRescue;
 import com.worldtraveler.explorerstools.item.SurfaceWarperItem;
 import com.worldtraveler.explorerstools.registry.ModAttachments;
 import com.worldtraveler.explorerstools.registry.ModDataComponents;
@@ -24,6 +25,7 @@ import com.worldtraveler.explorerstools.registry.ModDataMaps;
 import com.worldtraveler.explorerstools.registry.ModItems;
 import com.worldtraveler.explorerstools.registry.ModSerializers;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
@@ -33,10 +35,12 @@ import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
@@ -78,6 +82,9 @@ public final class ExplorersTools {
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickItem.class, Attunements::onRightClickItem);
         NeoForge.EVENT_BUS.addListener(EntityJoinLevelEvent.class, EvokerGlow::onEntityJoin);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerRespawnEvent.class, CampfireRespawn::onRespawn);
+        NeoForge.EVENT_BUS.addListener(ServerTickEvent.Pre.class, VoidRescue::onServerTick);
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, VoidRescue::onLoggedOut);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ItemTossEvent.class, VoidRescue::onItemToss);
         // Sable's classes stay behind this check, so the mod loads cleanly without Sable.
         if (CampfireRespawn.SABLE_LOADED) {
             NeoForge.EVENT_BUS.addListener(LevelEvent.Load.class, ShipCampfireRecords::onLevelLoad);

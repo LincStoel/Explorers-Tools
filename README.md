@@ -9,7 +9,7 @@ The tools started out in the World Traveler 2 modpack.
 - [Installation](#installation)
 - [Getting around](#getting-around): [Surface Warper](#surface-warper), [Portal Rods](#portal-rods)
 - [Finding your way](#finding-your-way): [Fortress Finder](#fortress-finder)
-- [Making camp](#making-camp): [campfire respawn](#campfire-respawn)
+- [Making camp](#making-camp): [campfire respawn](#campfire-respawn), [void rescue](#void-rescue)
 - [Animals and villagers](#animals-and-villagers): [saddlebag chests](#saddlebag-chests), [wandering traders](#wandering-traders-that-settle-down)
 - [Fights](#fights): [evoker glow](#evoker-glow), [Wither Skull Fragments](#wither-skull-fragments)
 - [Going AFK](#going-afk)
@@ -60,6 +60,14 @@ Keep it burning! If the campfire has been put out or broken by the time you resp
 Campfire spawns work in the Overworld and the Aether by default. Modded campfires count too, as long as they're in the `#minecraft:campfires` tag.
 
 **On an airship?** With Sable installed (and so with Create Aeronautics), a campfire on a ship works the same way. You'll wake beside the fire wherever the ship has flown off to, even when it's parked far out of view.
+
+### Void rescue
+
+Glitched through the floor of the world? Once you're 6 blocks below the bottom, you're brought back to your spawn point, alive and with everything you were carrying. If you were riding an animal, it comes too, and arrives at the nearest spot where it fits. If your spawn point is somewhere too cramped for it, look on the surface above.
+
+It follows the same rules as respawning. If your bed or campfire is gone or blocked, you go to the world spawn and need to set a new spawn point. A respawn anchor doesn't lose a charge. Boats and minecarts stay behind.
+
+This only works in the Overworld by default, so falling into the void in the End is as deadly as ever.
 
 ## Animals and villagers
 
@@ -134,6 +142,7 @@ Explorer's Tools has two config files.
 | `[evokerGlow]` | Evoker glow |
 | `[horseDeathChest]` | Saddlebag chests |
 | `[campfireRespawn]` | Campfire respawn and its advancement |
+| `[voidRescue]` | Void rescue |
 | `[structureSpellProtection]` | Structure spell protection |
 
 #### Tunables
@@ -153,6 +162,9 @@ Explorer's Tools has two config files.
 | `evokerGlow` | `evokerGlowTicks` | `200` | How long an evoker glows after summoning vexes. |
 | `evokerGlow` | `evokerGlowRadius` | `15` | When a vex has no owner, evokers within this many blocks glow. |
 | `campfireRespawn` | `dimensions` | `["minecraft:overworld", "aether:the_aether"]` | Dimensions where a lit campfire sets your respawn point. A spawn point set at a campfire stops working if its dimension is taken off the list. |
+| `voidRescue` | `blocksBelowWorld` | `6` (1 to 64) | How far below the bottom of the world a player has to be. The void starts to hurt at 64. |
+| `voidRescue` | `dimensionListMode` | `WHITELIST` | `WHITELIST` rescues only in the listed dimensions, `BLACKLIST` everywhere except in them. |
+| `voidRescue` | `dimensions` | `["minecraft:overworld"]` | The dimensions that mode applies to. |
 | `structureSpellProtection` | `protectedEffects` | Break, Animate Block, Intangible, Pull, Explosion | Ars Nouveau glyph ids that can't touch blocks in protected structures. |
 | `structureSpellProtection` | `blockUnderMiningFatigue` | `false` | Also stop those glyphs touching blocks anywhere while the caster has Mining Fatigue. |
 
@@ -250,7 +262,7 @@ Tags add to the defaults. Put `"replace": true` at the top to start from an empt
 
 #### Recipes and the `feature_enabled` condition
 
-Every bundled recipe is an ordinary JSON recipe that can be overridden at the same path (`data/explorerstools/recipe/<name>.json`). The recipes are `mossy_amethyst`, `fortress_finder`, `portal_rod`, `portal_rod_unbind` and `wither_skeleton_skull`. Each one carries the `explorerstools:feature_enabled` condition, which your own recipes, loot modifiers and advancements can use as well. The condition's `feature` is a section name from the common config (`surfaceWarper`, `compassAttunement`, `portalRods`, `witherSkullFragment`, `afk`, `traderConversion`, `evokerGlow`, `horseDeathChest`, `campfireRespawn` or `structureSpellProtection`).
+Every bundled recipe is an ordinary JSON recipe that can be overridden at the same path (`data/explorerstools/recipe/<name>.json`). The recipes are `mossy_amethyst`, `fortress_finder`, `portal_rod`, `portal_rod_unbind` and `wither_skeleton_skull`. Each one carries the `explorerstools:feature_enabled` condition, which your own recipes, loot modifiers and advancements can use as well. The condition's `feature` is a section name from the common config (`surfaceWarper`, `compassAttunement`, `portalRods`, `witherSkullFragment`, `afk`, `traderConversion`, `evokerGlow`, `horseDeathChest`, `campfireRespawn`, `voidRescue` or `structureSpellProtection`).
 
 For a cheaper Fortress Finder that goes away along with the feature, override `data/explorerstools/recipe/fortress_finder.json`:
 
