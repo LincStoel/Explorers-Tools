@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0
 
 ### Added
 - **Void rescue.** A player who ends up 6 or more blocks below the world is brought back to their spawn point, alive and with their items. An animal they're riding comes too, onto a Sable ship as well if that's where they wake.
