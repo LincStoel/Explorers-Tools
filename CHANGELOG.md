@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Void rescue:** if the animal you were riding couldn't be brought to where you wake, a chat message tells you its coordinates, and says so if it is in the Overworld while you are in another dimension.
+
 ## 1.3.0
 
 ### Added

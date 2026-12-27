@@ -63,7 +63,7 @@ Campfire spawns work in the Overworld and the Aether by default. Modded campfire
 
 ### Void rescue
 
-Glitched through the floor of the world? Once you're 6 blocks below the bottom, you're brought back to your spawn point, alive and with everything you were carrying. If you were riding an animal, it comes too, and arrives at the nearest spot where it fits. If your spawn point is somewhere too cramped for it, look on the surface above.
+Glitched through the floor of the world? Once you're 6 blocks below the bottom, you're brought back to your spawn point, alive and with everything you were carrying. If you were riding an animal, it comes too, and arrives at the nearest spot where it fits. If your spawn point is somewhere too cramped for it, it's put on the surface above, or failing that at the world spawn, and a chat message gives you its coordinates.
 
 It follows the same rules as respawning. If your bed or campfire is gone or blocked, you go to the world spawn and need to set a new spawn point. A respawn anchor doesn't lose a charge. Boats and minecarts stay behind.
 

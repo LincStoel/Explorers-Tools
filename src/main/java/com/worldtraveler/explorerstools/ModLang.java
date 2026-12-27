@@ -67,6 +67,9 @@ public final class ModLang {
 
     // Void rescue
     public static final String VOID_RESCUED = MSG + "void_rescue.rescued";
+    public static final String VOID_RESCUE_MOUNT_NAMED = MSG + "void_rescue.mount_elsewhere.named";
+    public static final String VOID_RESCUE_MOUNT_UNNAMED = MSG + "void_rescue.mount_elsewhere.unnamed";
+    public static final String VOID_RESCUE_MOUNT_IN_OVERWORLD = MSG + "void_rescue.mount_elsewhere.in_overworld";
 
     // Advancements (named in data/explorerstools/advancement, listed here so LangKeysTest checks them)
     public static final String ADVANCEMENT_CAMPFIRE_TITLE = "advancement." + ExplorersTools.MOD_ID + ".campfire_respawn.title";

@@ -20,6 +20,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
@@ -145,13 +146,13 @@ public final class VoidRescue {
         if (ship == null) {
             giveBack(rescued, overflow);
             if (mount != null) {
-                settle(mount, rescued.serverLevel(), rescued.position());
+                settle(rescued, mount, rescued.serverLevel(), rescued.position());
             }
         } else if (mount != null || !overflow.isEmpty()) {
             // The deck may not be there yet, so the rest follows once it is.
             UUID waiting = null;
             if (mount != null && ship.isLoaded()) {
-                boardMount(ship, mount, rescued.position());
+                boardMount(rescued, ship, mount, rescued.position());
             } else if (mount != null) {
                 Entity moved = move(mount, rescued.serverLevel(), rescued.position().add(0, HOLD_HEIGHT, 0));
                 waiting = moved != null ? moved.getUUID() : null;
@@ -240,18 +241,18 @@ public final class VoidRescue {
     private static void board(Boarding boarding, ServerPlayer player, Mob mount) {
         giveBack(player, boarding.items);
         if (mount != null) {
-            boardMount(boarding.ship, mount, boarding.arrival);
+            boardMount(player, boarding.ship, mount, boarding.arrival);
         }
     }
 
     /** Puts the animal on the deck, or on the ground near {@code arrival} if there is no room or no ship. */
-    private static void boardMount(ShipArrival ship, Mob mount, Vec3 arrival) {
+    private static void boardMount(ServerPlayer player, ShipArrival ship, Mob mount, Vec3 arrival) {
         Vec3 deck = ship.findSpot(mount.getType(), MOUNT_SEARCH_RADIUS, MOUNT_SEARCH_HEIGHT);
         if (deck == null) {
             deck = ship.findSpot(mount.getType(), WIDE_SEARCH_RADIUS, WIDE_SEARCH_RADIUS);
         }
         if (deck == null) {
-            settle(mount, ship.level(), arrival);
+            settle(player, mount, ship.level(), arrival);
             return;
         }
         Entity moved = move(mount, ship.level(), deck);
@@ -271,35 +272,64 @@ public final class VoidRescue {
         return moved;
     }
 
-    /** Puts the animal somewhere it fits, as near to {@code near} as can be, and never inside blocks. */
-    private static void settle(Mob mount, ServerLevel level, Vec3 near) {
+    /**
+     * Puts the animal somewhere it fits, as near to {@code near} as can be, and never inside blocks. If that isn't
+     * beside the player, they are told where it is.
+     */
+    private static void settle(ServerPlayer player, Mob mount, ServerLevel level, Vec3 near) {
         EntityType<?> type = mount.getType();
         BlockPos around = BlockPos.containing(near);
         Vec3 floor = nearestFloor(type, level, near, MOUNT_SEARCH_RADIUS, MOUNT_SEARCH_HEIGHT);
-        if (floor == null) {
-            // Under a bedrock roof the "surface" is the top of the roof, so look further around instead.
-            floor = level.dimensionType().hasCeiling()
-                    ? nearestFloor(type, level, near, WIDE_SEARCH_RADIUS, WIDE_SEARCH_RADIUS)
-                    : surfaceFloor(type, level, around);
-        }
         if (floor != null) {
             move(mount, level, floor);
             return;
         }
+        // Under a bedrock roof the "surface" is the top of the roof, so look further around instead.
+        floor = level.dimensionType().hasCeiling()
+                ? nearestFloor(type, level, near, WIDE_SEARCH_RADIUS, WIDE_SEARCH_RADIUS)
+                : surfaceFloor(type, level, around);
+        if (floor != null) {
+            tellWhere(player, move(mount, level, floor), floor);
+            return;
+        }
         if (level.noCollision(type.getDimensions().makeBoundingBox(near))) {
-            floatDown(move(mount, level, near));
+            Entity moved = move(mount, level, near);
+            floatDown(moved);
+            // High over water, say, when there is no room on a ship's deck: it ends up down there, away from the player.
+            int landing = surfaceY(level, around);
+            if (near.y - landing > MOUNT_SEARCH_HEIGHT) {
+                tellWhere(player, moved, new Vec3(near.x, landing, near.z));
+            }
             return;
         }
         ServerLevel overworld = level.getServer().overworld();
         BlockPos spawn = overworld.getSharedSpawnPos();
         floor = surfaceFloor(type, overworld, spawn);
         if (floor != null) {
-            move(mount, overworld, floor);
+            tellWhere(player, move(mount, overworld, floor), floor);
         } else {
             // Open water, say.
-            int top = Math.max(surfaceY(overworld, spawn), spawn.getY());
-            floatDown(move(mount, overworld, Vec3.atBottomCenterOf(spawn.atY(top))));
+            Vec3 top = Vec3.atBottomCenterOf(spawn.atY(Math.max(surfaceY(overworld, spawn), spawn.getY())));
+            Entity moved = move(mount, overworld, top);
+            floatDown(moved);
+            tellWhere(player, moved, top);
         }
+    }
+
+    /** Tells the player where their animal went. In chat, so that the coordinates can be scrolled back to. */
+    private static void tellWhere(ServerPlayer player, Entity mount, Vec3 at) {
+        if (mount == null) {
+            return; // another mod stopped the move
+        }
+        BlockPos pos = BlockPos.containing(at);
+        Component message = mount.hasCustomName()
+                ? Component.translatable(ModLang.VOID_RESCUE_MOUNT_NAMED, mount.getCustomName(), pos.getX(), pos.getY(), pos.getZ())
+                : Component.translatable(ModLang.VOID_RESCUE_MOUNT_UNNAMED, mount.getType().getDescription(), pos.getX(), pos.getY(), pos.getZ());
+        // World spawn, when the player woke in another dimension: the coordinates alone would mislead.
+        if (mount.level().dimension() == Level.OVERWORLD && player.level().dimension() != Level.OVERWORLD) {
+            message = Component.translatable(ModLang.VOID_RESCUE_MOUNT_IN_OVERWORLD, message);
+        }
+        player.displayClientMessage(message.copy().withStyle(ChatFormatting.GRAY), false);
     }
 
     private static void floatDown(Entity mount) {

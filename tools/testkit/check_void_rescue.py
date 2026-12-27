@@ -3,6 +3,7 @@ the animal they ride, in the dimensions the server config allows (the Overworld 
 
     python tools/testkit/check_void_rescue.py
 """
+import re
 import time
 
 from areas import CAVE_Y, NETHER, NX, NZ, SURFACE_Y, X0, Z0, build_nether, build_overworld
@@ -11,6 +12,7 @@ from harness import BOT, Chat, Checks, Session, ensure_client
 
 SECTION = "voidRescue"
 RESCUED = "You fell out of the world"
+ELSEWHERE = "unable to warp to your location"
 COOLDOWN = 5.5  # seconds: longer than the pause between two rescues
 END = "minecraft:the_end"
 TAG = "voidtest"
@@ -194,8 +196,10 @@ def main(s=None, phase="void-rescue"):
     s.c(f"fill {x} {y} {z} {x} {y + 1} {z} minecraft:air")
     ride(s, "minecraft:horse", horse)
     before = animal_near(s, (X0, SURFACE_Y, Z0))
+    mark = chat.mark()
     st = drop_animal(s)
     time.sleep(2)
+    c.check("a horse put close by: no message about where it is", ELSEWHERE not in chat.since(mark), chat.since(mark)[-300:])
     found = animal_near(s, MARKER)
     c.check("spawn in a 1-wide room: TestBot inside, horse outside and not suffocating",
             at_marker(st) and len(found) == 1 and before and found[0]["health"] == before[0]["health"]
@@ -205,15 +209,25 @@ def main(s=None, phase="void-rescue"):
 
     # --- Spawn deep underground with no room for a horse anywhere near: it is put on the surface.
     s.c(f"spawnpoint {BOT} {X0} {CAVE_Y} {Z0}")
-    ride(s, "minecraft:horse", horse)
+    # Unable to walk, so that it is still where the message says when we look.
+    ride(s, "minecraft:horse", horse + ',attributes:[{id:"minecraft:generic.movement_speed",base:0.0d}]')
     before = animal_near(s, (X0, SURFACE_Y, Z0))
+    mark = chat.mark()
     st = drop_animal(s)
     time.sleep(2)
     found = animal_near(s, (X0, SURFACE_Y, Z0))
+    at = " ".join(str(int(found[0][k] // 1)) for k in "xyz") if found else "?"
+    c.check("a message names the horse and says where it is",
+            chat.wait_for(f"Rescued was {ELSEWHERE}, they can be found at {at}", mark, 3), chat.since(mark)[-300:])
     c.check("spawn in a sealed 1-wide cave: TestBot inside it",
             abs(st["x"] - X0 - 0.5) < 1 and abs(st["y"] - CAVE_Y) < 1, where(st))
     c.check("and the horse on the surface above, unhurt", len(found) == 1 and before
             and abs(found[0]["y"] - SURFACE_Y) < 0.1 and found[0]["health"] == before[0]["health"], (before, found))
+    ride(s, "minecraft:horse", "Tame:1b")
+    mark = chat.mark()
+    drop_animal(s)
+    c.check("an unnamed horse is called by its type",
+            chat.wait_for(f"Your Horse was {ELSEWHERE}, they can be found at ", mark, 3), chat.since(mark)[-300:])
     s.c(f"kill @e[tag={TAG}]")
 
     # --- Spawn in another dimension.
@@ -228,6 +242,26 @@ def main(s=None, phase="void-rescue"):
     left = s.c(f"execute in {OVERWORLD} if entity @e[tag={TAG},distance=0..]")
     c.check("and no horse is left behind in the Overworld", "failed" in left.lower(), left)
     s.c(f"execute in {NETHER} run kill @e[tag={TAG},distance=0..]")
+
+    # --- Spawn in the Nether with no room for a horse within reach: it goes to world spawn, in the Overworld.
+    d, bx = f"execute in {NETHER} run ", NX + 100
+    s.c(d + f"forceload add {bx - 18} {NZ - 18} {bx + 18} {NZ + 18}")
+    time.sleep(2)
+    for low, high in ((52, 70), (71, 88)):
+        s.c(d + f"fill {bx - 18} {low} {NZ - 18} {bx + 18} {high} {NZ + 18} minecraft:netherrack")
+    s.c(d + f"fill {bx} 70 {NZ} {bx} 71 {NZ} minecraft:air")
+    s.c(d + f"spawnpoint {BOT} {bx} 70 {NZ}")
+    ride(s, "minecraft:horse", horse + ',attributes:[{id:"minecraft:generic.movement_speed",base:0.0d}]')
+    mark = chat.mark()
+    st = drop_animal(s)
+    pos = re.findall(r"(-?[\d.]+)d", s.c(f"execute in {OVERWORLD} run data get entity @e[tag={TAG},limit=1,distance=0..] Pos"))
+    at = " ".join(str(int(float(v) // 1)) for v in pos)
+    c.check("sealed spawn in the Nether: the message says the horse is in the Overworld",
+            st["dimension"] == NETHER and len(pos) == 3
+            and chat.wait_for(f"Rescued was {ELSEWHERE}, they can be found at {at} in the Overworld", mark, 3),
+            (where(st), pos, chat.since(mark)[-300:]))
+    s.c(f"execute in {OVERWORLD} run kill @e[tag={TAG},distance=0..]")
+    s.c(d + f"forceload remove {bx - 18} {NZ - 18} {bx + 18} {NZ + 18}")
     s.tp(X0 + 0.5, SURFACE_Y, Z0 + 0.5)
     set_marker(s)
 
