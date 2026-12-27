@@ -1,0 +1,35 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "returnAltar"
+    }
+  ],
+  "parent": "explorerstools:root",
+  "display": {
+    "icon": {
+      "id": "explorerstools:return_altar"
+    },
+    "title": {
+      "translate": "advancement.explorerstools.return_altar.title"
+    },
+    "description": {
+      "translate": "advancement.explorerstools.return_altar.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "explorerstools:return_altar"
+          }
+        ]
+      }
+    }
+  }
+}

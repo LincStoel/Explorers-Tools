@@ -1,6 +1,8 @@
 package com.worldtraveler.explorerstools.event;
 
 import com.worldtraveler.explorerstools.ModLang;
+import com.worldtraveler.explorerstools.advancement.Milestone;
+import com.worldtraveler.explorerstools.advancement.MilestoneTrigger;
 import com.worldtraveler.explorerstools.afk.AfkManager;
 import com.worldtraveler.explorerstools.compat.sable.ShipArrival;
 import com.worldtraveler.explorerstools.config.Feature;
@@ -129,6 +131,7 @@ public final class VoidRescue {
         rescued.connection.resetPosition();
         // In chat, since the action bar may be saying that the campfire spawn point was lost.
         rescued.displayClientMessage(Component.translatable(ModLang.VOID_RESCUED).withStyle(ChatFormatting.GRAY), false);
+        MilestoneTrigger.award(rescued, Milestone.VOID_RESCUE);
 
         if (mount != null && !mount.isAlive()) {
             mount = null;

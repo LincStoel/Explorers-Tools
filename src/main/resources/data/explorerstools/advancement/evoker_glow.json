@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "evokerGlow"
+    }
+  ],
+  "parent": "explorerstools:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:totem_of_undying"
+    },
+    "title": {
+      "translate": "advancement.explorerstools.evoker_glow.title"
+    },
+    "description": {
+      "translate": "advancement.explorerstools.evoker_glow.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "explorerstools:milestone",
+      "conditions": {
+        "milestone": "evoker_glow"
+      }
+    }
+  }
+}

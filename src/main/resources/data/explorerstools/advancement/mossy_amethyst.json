@@ -1,0 +1,35 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "surfaceWarper"
+    }
+  ],
+  "parent": "explorerstools:root",
+  "display": {
+    "icon": {
+      "id": "explorerstools:mossy_amethyst"
+    },
+    "title": {
+      "translate": "advancement.explorerstools.mossy_amethyst.title"
+    },
+    "description": {
+      "translate": "advancement.explorerstools.mossy_amethyst.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "explorerstools:mossy_amethyst"
+          }
+        ]
+      }
+    }
+  }
+}

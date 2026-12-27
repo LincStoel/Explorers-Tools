@@ -1,5 +1,7 @@
 package com.worldtraveler.explorerstools.event;
 
+import com.worldtraveler.explorerstools.advancement.Milestone;
+import com.worldtraveler.explorerstools.advancement.MilestoneTrigger;
 import com.worldtraveler.explorerstools.config.Feature;
 import com.worldtraveler.explorerstools.mixin.AbstractHorseAccessor;
 import com.worldtraveler.explorerstools.mixin.MobAccessor;
@@ -84,6 +86,7 @@ public final class HorseDeathChest {
         if (packed == 0) {
             return;
         }
+        MilestoneTrigger.awardNear(level, horse.position(), Milestone.SADDLEBAG_CHEST);
         // Anything that didn't fit (a modded saddlebag bigger than a chest) stays on the animal and drops loose.
         for (int i = 0; i < packed; i++) {
             clears.get(i).run();

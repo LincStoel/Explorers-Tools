@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "returnAltar"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GTG",
+    " G ",
+    "CCC"
+  ],
+  "key": {
+    "G": {
+      "tag": "c:storage_blocks/gold"
+    },
+    "T": {
+      "item": "minecraft:totem_of_undying"
+    },
+    "C": {
+      "item": "minecraft:crying_obsidian"
+    }
+  },
+  "result": {
+    "id": "explorerstools:return_altar",
+    "count": 1
+  }
+}

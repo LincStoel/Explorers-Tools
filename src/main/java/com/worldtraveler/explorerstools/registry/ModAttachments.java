@@ -3,6 +3,7 @@ package com.worldtraveler.explorerstools.registry;
 import com.mojang.serialization.Codec;
 import com.worldtraveler.explorerstools.ExplorersTools;
 import com.worldtraveler.explorerstools.afk.AfkState;
+import com.worldtraveler.explorerstools.altar.DeathRecord;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.world.level.Level;
@@ -11,6 +12,8 @@ import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+import java.util.Optional;
 
 public final class ModAttachments {
 
@@ -33,6 +36,15 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<GlobalPos>> CAMPFIRE_SPAWN =
             ATTACHMENTS.register("campfire_spawn", () -> AttachmentType.builder(() -> GlobalPos.of(Level.OVERWORLD, BlockPos.ZERO))
                     .serialize(GlobalPos.CODEC).copyOnDeath().build());
+
+    /** Where the player last died, until a Return Altar takes them back there; see {@link DeathRecord}. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<DeathRecord>> LAST_DEATH =
+            ATTACHMENTS.register("last_death", () -> AttachmentType.builder(() -> new DeathRecord(GlobalPos.of(Level.OVERWORLD, BlockPos.ZERO), Optional.empty()))
+                    .serialize(DeathRecord.CODEC).copyOnDeath().build());
+
+    /** The last safe ground the player stood on. Not saved: it only matters if they die soon after. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<GlobalPos>> LAST_FOOTING =
+            ATTACHMENTS.register("last_footing", () -> AttachmentType.builder(() -> GlobalPos.of(Level.OVERWORLD, BlockPos.ZERO)).build());
 
     private ModAttachments() {
     }

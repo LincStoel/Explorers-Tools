@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "compassAttunement"
+    }
+  ],
+  "parent": "explorerstools:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:dragon_breath"
+    },
+    "title": {
+      "translate": "advancement.explorerstools.end_city_compass.title"
+    },
+    "description": {
+      "translate": "advancement.explorerstools.end_city_compass.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:compass",
+            "components": {
+              "explorerstools:attuned": "explorerstools:end_city"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

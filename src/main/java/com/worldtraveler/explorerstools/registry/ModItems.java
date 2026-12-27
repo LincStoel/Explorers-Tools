@@ -2,6 +2,7 @@ package com.worldtraveler.explorerstools.registry;
 
 import com.worldtraveler.explorerstools.ExplorersTools;
 import com.worldtraveler.explorerstools.ModLang;
+import com.worldtraveler.explorerstools.cairn.SmallStoneItem;
 import com.worldtraveler.explorerstools.config.Feature;
 import com.worldtraveler.explorerstools.item.CryingPortalRodItem;
 import com.worldtraveler.explorerstools.item.FortressFinderItem;
@@ -10,6 +11,7 @@ import com.worldtraveler.explorerstools.item.PortalRodItem;
 import com.worldtraveler.explorerstools.item.SurfaceWarperItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -40,6 +42,11 @@ public final class ModItems {
             "crying_portal_rod", CryingPortalRodItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> WITHER_SKULL_FRAGMENT = ITEMS.registerSimpleItem("wither_skull_fragment");
 
+    public static final DeferredItem<BlockItem> RETURN_ALTAR = ITEMS.registerSimpleBlockItem(ModBlocks.RETURN_ALTAR, new Item.Properties().rarity(Rarity.UNCOMMON));
+
+    public static final DeferredItem<SmallStoneItem> SMALL_STONE = ITEMS.registerItem("small_stone",
+            properties -> new SmallStoneItem(ModBlocks.CAIRN.get(), properties));
+
     /** Every item with the feature that owns it, in creative-tab order. A disabled feature's items leave the tab (and so JEI). */
     private static final List<Entry> TAB_ENTRIES = List.of(
             new Entry(MOSSY_AMETHYST, Feature.SURFACE_WARPER),
@@ -47,7 +54,9 @@ public final class ModItems {
             new Entry(PORTAL_ROD, Feature.PORTAL_RODS),
             new Entry(CRYING_PORTAL_ROD, Feature.PORTAL_RODS),
             new Entry(FORTRESS_FINDER, Feature.COMPASS_ATTUNEMENT),
-            new Entry(WITHER_SKULL_FRAGMENT, Feature.WITHER_SKULL_FRAGMENT));
+            new Entry(WITHER_SKULL_FRAGMENT, Feature.WITHER_SKULL_FRAGMENT),
+            new Entry(RETURN_ALTAR, Feature.RETURN_ALTAR),
+            new Entry(SMALL_STONE, Feature.CAIRNS));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CREATIVE_TAB =
             CREATIVE_TABS.register(ExplorersTools.MOD_ID, () -> CreativeModeTab.builder()

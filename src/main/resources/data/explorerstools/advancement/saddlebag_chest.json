@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "horseDeathChest"
+    }
+  ],
+  "parent": "explorerstools:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:chest"
+    },
+    "title": {
+      "translate": "advancement.explorerstools.saddlebag_chest.title"
+    },
+    "description": {
+      "translate": "advancement.explorerstools.saddlebag_chest.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "explorerstools:milestone",
+      "conditions": {
+        "milestone": "saddlebag_chest"
+      }
+    }
+  }
+}

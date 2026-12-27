@@ -9,9 +9,11 @@ import time
 from harness import BOT, CLIENT, Checks, Session, client_reports, ensure_client, log
 
 ITEMS = ["explorerstools:mossy_amethyst", "explorerstools:surface_warper", "explorerstools:portal_rod",
-         "explorerstools:crying_portal_rod", "explorerstools:fortress_finder", "explorerstools:wither_skull_fragment"]
+         "explorerstools:crying_portal_rod", "explorerstools:fortress_finder", "explorerstools:wither_skull_fragment",
+         "explorerstools:return_altar", "explorerstools:small_stone"]
 RECIPES = ["explorerstools:mossy_amethyst", "explorerstools:fortress_finder", "explorerstools:portal_rod",
-           "explorerstools:portal_rod_unbind", "explorerstools:wither_skeleton_skull"]
+           "explorerstools:portal_rod_unbind", "explorerstools:wither_skeleton_skull", "explorerstools:return_altar",
+           "explorerstools:small_stone"]
 TOOLTIPS = CLIENT / "test-tooltips.txt"
 
 # (item, plain-mode fragments, shift-mode fragments)
@@ -28,6 +30,8 @@ EXPECTED_TIPS = [
                                         "Use in the Nether while holding a compass in your off hand to point it toward the nearest fortress.",
                                         "Consumed on use."], []),
     ("explorerstools:wither_skull_fragment", ["Wither Skull Fragment"], []),
+    ("explorerstools:return_altar", ["Return Altar"], []),
+    ("explorerstools:small_stone", ["Small Stone", "Cobblestone"], []),
 ]
 
 
@@ -61,10 +65,10 @@ def main(s=None):
     s.instruct("tab")
     s.wait(lambda: len(client_reports("tab")) > before, timeout=5)
     tab = client_reports("tab")[-1]["items"] if len(client_reports("tab")) > before else []
-    c.check("creative tab holds the six items, in order", tab == ITEMS, tab)
+    c.check("creative tab holds every item, in order", tab == ITEMS, tab)
 
     recipes = s.json("ettest recipes").get("explorerstools", [])
-    c.check("all five recipes load", sorted(recipes) == sorted(RECIPES), recipes)
+    c.check("every recipe loads", sorted(recipes) == sorted(RECIPES), recipes)
 
     if TOOLTIPS.exists():
         TOOLTIPS.unlink()
@@ -109,7 +113,7 @@ def main(s=None):
     recipes = jei.get("recipes", {})
     c.check("JEI: Infusion page (Mossy Amethyst to Surface Warper)", recipes.get("infusion") == 1, jei)
     c.check("JEI: Portal Binding page", recipes.get("portal_binding") == 1, jei)
-    c.check("JEI: an Attunement page per attunement (Fortress Finder + the 2 test ones)", recipes.get("attunement") == 3, jei)
+    c.check("JEI: an Attunement page per attunement (the 2 bundled + the 2 test ones)", recipes.get("attunement") == 4, jei)
     for item, role, shot in (("explorerstools:surface_warper", "output", "1-jei-infusion"),
                              ("explorerstools:crying_portal_rod", "output", "1-jei-portal-binding"),
                              ("explorerstools:fortress_finder", "input", "1-jei-attunement")):

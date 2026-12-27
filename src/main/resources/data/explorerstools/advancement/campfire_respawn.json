@@ -5,7 +5,7 @@
       "feature": "campfireRespawn"
     }
   ],
-  "parent": "minecraft:adventure/root",
+  "parent": "explorerstools:root",
   "display": {
     "icon": {
       "id": "minecraft:campfire"

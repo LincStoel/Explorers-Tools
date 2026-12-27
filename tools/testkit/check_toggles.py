@@ -14,7 +14,7 @@ from check_horse_chest import full_donkey_case
 from harness import BOT, CLIENT, SERVER, Chat, Checks, Session, client_reports, ensure_client, quit_client, \
     restart_server
 
-OFF = ["surfaceWarper", "witherSkullFragment", "afk", "horseDeathChest", "campfireRespawn", "voidRescue"]
+OFF = ["surfaceWarper", "witherSkullFragment", "afk", "horseDeathChest", "campfireRespawn", "voidRescue", "returnAltar", "cairns"]
 CONFIGS = [SERVER / "config" / "explorerstools-common.toml"]
 CLIENT_CONFIG = CLIENT / "config" / "explorerstools-common.toml"
 
@@ -114,8 +114,8 @@ def main():
     before = len(client_reports("tab"))
     s.instruct("tab")
     s.wait(lambda: len(client_reports("tab")) > before, timeout=5)
-    c.check("re-enabled: all six items back in the tab", len(client_reports("tab")[-1]["items"]) == 6)
-    c.check("re-enabled: all five recipes back", len(s.json("ettest recipes").get("explorerstools", [])) == 5)
+    c.check("re-enabled: every item back in the tab", len(client_reports("tab")[-1]["items"]) == 8)
+    c.check("re-enabled: every recipe back", len(s.json("ettest recipes").get("explorerstools", [])) == 7)
     return c.summary()
 
 

@@ -1,0 +1,28 @@
+{
+  "item": "minecraft:dragon_breath",
+  "structures": "#explorerstools:end_city_targets",
+  "target_name": {
+    "translate": "jei.explorerstools.attunement.end_city_targets"
+  },
+  "dimensions": [
+    "minecraft:the_end"
+  ],
+  "consume": true,
+  "skip_located": true,
+  "name": {
+    "translate": "item.explorerstools.end_city_compass"
+  },
+  "name_color": "light_purple",
+  "description": {
+    "translate": "tooltip.explorerstools.end_city.use_in",
+    "color": "gray"
+  },
+  "found_message": {
+    "translate": "message.explorerstools.end_city.attuned",
+    "color": "light_purple"
+  },
+  "not_found_message": {
+    "translate": "message.explorerstools.end_city.none_found",
+    "color": "gray"
+  }
+}

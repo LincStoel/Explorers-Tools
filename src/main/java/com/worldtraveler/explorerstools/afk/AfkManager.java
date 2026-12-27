@@ -1,5 +1,7 @@
 package com.worldtraveler.explorerstools.afk;
 
+import com.worldtraveler.explorerstools.advancement.Milestone;
+import com.worldtraveler.explorerstools.advancement.MilestoneTrigger;
 import com.worldtraveler.explorerstools.ExplorersTools;
 import com.worldtraveler.explorerstools.ModLang;
 import com.worldtraveler.explorerstools.config.Feature;
@@ -134,6 +136,9 @@ public final class AfkManager {
         player.setDeltaMovement(Vec3.ZERO);
         sync(player, true);
         broadcast(player, auto ? ModLang.AFK_AUTO : ModLang.AFK_NOW);
+        if (!auto) {
+            MilestoneTrigger.award(player, Milestone.AFK);
+        }
     }
 
     /**

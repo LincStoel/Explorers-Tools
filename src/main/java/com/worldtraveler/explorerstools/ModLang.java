@@ -71,6 +71,27 @@ public final class ModLang {
     public static final String VOID_RESCUE_MOUNT_UNNAMED = MSG + "void_rescue.mount_elsewhere.unnamed";
     public static final String VOID_RESCUE_MOUNT_IN_OVERWORLD = MSG + "void_rescue.mount_elsewhere.in_overworld";
 
+    // Return Altar
+    public static final String ALTAR_NO_DEATH = MSG + "return_altar.no_death";
+    public static final String ALTAR_PRICE = MSG + "return_altar.price";
+    public static final String ALTAR_NOT_ENOUGH = MSG + "return_altar.not_enough";
+    public static final String ALTAR_NOWHERE_SAFE = MSG + "return_altar.nowhere_safe";
+
+    // Cairn trails
+    public static final String TRAIL_NEED_NAME = MSG + "trail.need_name";
+    public static final String TRAIL_COMPASS_TAKEN = MSG + "trail.compass_taken";
+    public static final String TRAIL_TOO_SHORT = MSG + "trail.too_short";
+    public static final String TRAIL_STARTED = MSG + "trail.started";
+    public static final String TRAIL_JOINED = MSG + "trail.joined";
+    public static final String TRAIL_JOINED_ALONE = MSG + "trail.joined_alone";
+    public static final String TRAIL_SELECTED = MSG + "trail.selected";
+    public static final String TRAIL_DESELECTED = MSG + "trail.deselected";
+    public static final String TRAIL_LINKED = MSG + "trail.linked";
+    public static final String TRAIL_UNLINKED = MSG + "trail.unlinked";
+    public static final String TRAIL_TOO_FAR = MSG + "trail.too_far";
+    public static final String TRAIL_LEFT = MSG + "trail.left";
+    public static final String TRAIL_NOT_ON = MSG + "trail.not_on";
+
     // Advancements (named in data/explorerstools/advancement, listed here so LangKeysTest checks them)
     public static final String ADVANCEMENT_CAMPFIRE_TITLE = "advancement." + ExplorersTools.MOD_ID + ".campfire_respawn.title";
     public static final String ADVANCEMENT_CAMPFIRE_DESCRIPTION = "advancement." + ExplorersTools.MOD_ID + ".campfire_respawn.description";

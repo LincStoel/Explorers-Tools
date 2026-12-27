@@ -128,6 +128,8 @@ def main(s=None, phase="void-rescue"):
 
     # --- Rescued alive, with everything.
     s.hold("minecraft:diamond", 7)
+    # Its 100 experience would otherwise land mid-check the first time, in a new world.
+    s.c(f"advancement grant {BOT} only minecraft:nether/fast_travel")
     s.c(f"experience set {BOT} 5 levels")
     s.c(f"effect give {BOT} minecraft:glowing 600")
     mark = chat.mark()

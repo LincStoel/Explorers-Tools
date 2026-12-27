@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "particle": "explorerstools:block/cairn_stone",
+    "all": "explorerstools:block/cairn_stone"
+  }
+}

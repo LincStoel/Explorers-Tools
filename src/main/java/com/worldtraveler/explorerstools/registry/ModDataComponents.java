@@ -23,6 +23,11 @@ public final class ModDataComponents {
             COMPONENTS.registerComponentType("attuned",
                     builder -> builder.persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC));
 
+    /** On a small stone: the block it was chipped from, which colours it. An id, so a removed mod's stones still load. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> STONE_SOURCE =
+            COMPONENTS.registerComponentType("stone_source",
+                    builder -> builder.persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC));
+
     private ModDataComponents() {
     }
 

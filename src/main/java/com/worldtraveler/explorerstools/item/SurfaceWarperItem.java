@@ -1,6 +1,8 @@
 package com.worldtraveler.explorerstools.item;
 
 import com.worldtraveler.explorerstools.ModLang;
+import com.worldtraveler.explorerstools.advancement.Milestone;
+import com.worldtraveler.explorerstools.advancement.MilestoneTrigger;
 import com.worldtraveler.explorerstools.config.Feature;
 import com.worldtraveler.explorerstools.config.ServerConfig;
 import com.worldtraveler.explorerstools.registry.ModDataMaps;
@@ -136,6 +138,7 @@ public class SurfaceWarperItem extends Item {
         player.teleportTo(x, to.getY(), z);
         player.resetFallDistance();
         Feedback.teleportBurst(serverLevel, x, to.getY(), z);
+        MilestoneTrigger.award(player, Milestone.SURFACE_WARP);
         player.getCooldowns().addCooldown(this, WARP_COOLDOWN);
         // Plays the break sound itself on the last use; creative players take no damage.
         stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(player.getUsedItemHand()));

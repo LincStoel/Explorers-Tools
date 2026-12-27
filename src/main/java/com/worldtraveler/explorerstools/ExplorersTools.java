@@ -5,6 +5,8 @@ import com.worldtraveler.explorerstools.afk.AfkClientState;
 import com.worldtraveler.explorerstools.afk.AfkCommand;
 import com.worldtraveler.explorerstools.afk.AfkEvents;
 import com.worldtraveler.explorerstools.afk.AfkPayload;
+import com.worldtraveler.explorerstools.altar.AltarQuotePayload;
+import com.worldtraveler.explorerstools.altar.Returns;
 import com.worldtraveler.explorerstools.compat.ars.ArsCompat;
 import com.worldtraveler.explorerstools.compat.ars.ProtectionConfig;
 import com.worldtraveler.explorerstools.compat.sable.ShipCampfireRecords;
@@ -20,10 +22,14 @@ import com.worldtraveler.explorerstools.event.TraderConversion;
 import com.worldtraveler.explorerstools.event.VoidRescue;
 import com.worldtraveler.explorerstools.item.SurfaceWarperItem;
 import com.worldtraveler.explorerstools.registry.ModAttachments;
+import com.worldtraveler.explorerstools.registry.ModBlocks;
 import com.worldtraveler.explorerstools.registry.ModDataComponents;
 import com.worldtraveler.explorerstools.registry.ModDataMaps;
 import com.worldtraveler.explorerstools.registry.ModItems;
 import com.worldtraveler.explorerstools.registry.ModSerializers;
+import com.worldtraveler.explorerstools.registry.ModTriggers;
+import com.worldtraveler.explorerstools.trail.TrailCompass;
+import com.worldtraveler.explorerstools.trail.TrailPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -37,9 +43,11 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterConfigurationTasksEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -63,10 +71,12 @@ public final class ExplorersTools {
         modBus.addListener(ModConfigEvent.Loading.class, this::onConfigChanged);
         modBus.addListener(ModConfigEvent.Reloading.class, this::onConfigChanged);
 
+        ModBlocks.register(modBus);
         ModItems.register(modBus);
         ModDataComponents.register(modBus);
         ModAttachments.register(modBus);
         ModSerializers.register(modBus);
+        ModTriggers.register(modBus);
         modBus.addListener(RegisterDataMapTypesEvent.class, ModDataMaps::register);
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerPayloads);
         modBus.addListener(RegisterConfigurationTasksEvent.class, event -> {
@@ -85,6 +95,13 @@ public final class ExplorersTools {
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Pre.class, VoidRescue::onServerTick);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, VoidRescue::onLoggedOut);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, ItemTossEvent.class, VoidRescue::onItemToss);
+        // Last, so a death another mod prevents isn't remembered.
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, LivingDeathEvent.class, Returns::onDeath);
+        NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, Returns::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, Returns::onLoggedOut);
+        NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickBlock.class, TrailCompass::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, TrailCompass::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, TrailCompass::onLoggedOut);
         // Sable's classes stay behind this check, so the mod loads cleanly without Sable.
         if (CampfireRespawn.SABLE_LOADED) {
             NeoForge.EVENT_BUS.addListener(LevelEvent.Load.class, ShipCampfireRecords::onLevelLoad);
@@ -108,8 +125,10 @@ public final class ExplorersTools {
 
     private void registerPayloads(RegisterPayloadHandlersEvent event) {
         // AfkClientState holds no client-only classes, so registering its handler is safe on a dedicated server.
-        var registrar = event.registrar(MOD_ID).versioned("2");
+        var registrar = event.registrar(MOD_ID).versioned("3");
         registrar.playToClient(AfkPayload.TYPE, AfkPayload.STREAM_CODEC, AfkClientState::handle);
+        registrar.playToClient(AltarQuotePayload.TYPE, AltarQuotePayload.STREAM_CODEC, AltarQuotePayload::handle);
+        registrar.playToClient(TrailPayload.TYPE, TrailPayload.STREAM_CODEC, TrailPayload::handle);
         registrar.configurationToClient(FeatureSync.Payload.TYPE, FeatureSync.Payload.STREAM_CODEC, FeatureSync::handle);
     }
 

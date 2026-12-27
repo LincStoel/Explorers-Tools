@@ -14,14 +14,17 @@ import subprocess
 import sys
 
 import check_afk
+import check_cairns
 import check_campfire_respawn
 import check_campfire_ship
+import check_end_city
 import check_evoker_glow
 import check_horse_chest
 import check_fortress_finder
 import check_items
 import check_loot
 import check_portal_rods
+import check_return_altar
 import check_spell_protection
 import check_surface_warper
 import check_toggles
@@ -67,7 +70,7 @@ def main():
     ensure_client(s)
     for check in (check_items, check_loot, check_portal_rods, check_surface_warper, check_fortress_finder,
                   check_trader, check_evoker_glow, check_horse_chest, check_campfire_respawn, check_void_rescue,
-                  check_afk):
+                  check_end_city, check_return_altar, check_cairns, check_afk):
         log(f"=== {check.__name__}")
         check.main(Session())
     log("=== check_toggles")

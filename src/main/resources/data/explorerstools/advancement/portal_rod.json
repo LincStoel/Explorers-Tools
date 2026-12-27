@@ -1,0 +1,35 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "portalRods"
+    }
+  ],
+  "parent": "explorerstools:root",
+  "display": {
+    "icon": {
+      "id": "explorerstools:portal_rod"
+    },
+    "title": {
+      "translate": "advancement.explorerstools.portal_rod.title"
+    },
+    "description": {
+      "translate": "advancement.explorerstools.portal_rod.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "explorerstools:portal_rod"
+          }
+        ]
+      }
+    }
+  }
+}

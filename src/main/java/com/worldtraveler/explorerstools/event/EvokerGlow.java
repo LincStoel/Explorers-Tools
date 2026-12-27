@@ -1,7 +1,10 @@
 package com.worldtraveler.explorerstools.event;
 
+import com.worldtraveler.explorerstools.advancement.Milestone;
+import com.worldtraveler.explorerstools.advancement.MilestoneTrigger;
 import com.worldtraveler.explorerstools.config.Feature;
 import com.worldtraveler.explorerstools.config.ServerConfig;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Mob;
@@ -39,5 +42,8 @@ public final class EvokerGlow {
     /** Ambient, no particles. Applying it again refreshes the timer. */
     private static void glow(Evoker evoker) {
         evoker.addEffect(new MobEffectInstance(MobEffects.GLOWING, ServerConfig.EVOKER_GLOW_TICKS.get(), 0, true, false));
+        if (evoker.level() instanceof ServerLevel level) {
+            MilestoneTrigger.awardNear(level, evoker.position(), Milestone.EVOKER_GLOW);
+        }
     }
 }

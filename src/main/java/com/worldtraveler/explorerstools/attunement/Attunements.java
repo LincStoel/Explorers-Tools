@@ -122,11 +122,22 @@ public final class Attunements {
         }
         ItemGiving.convertOne(player, InteractionHand.OFF_HAND, attuned);
         if (attunement.consume()) {
-            player.getMainHandItem().consume(1, player);
+            useUp(player);
         }
         player.displayClientMessage(attunement.foundMessage().orElseGet(
                 () -> Component.translatable(ModLang.ATTUNE_FOUND).withStyle(ChatFormatting.GOLD)), true);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 1.0F, 1.0F);
+    }
+
+    /** Uses up one attunement item, handing back what it leaves behind (the bottle, for dragon's breath). */
+    private static void useUp(ServerPlayer player) {
+        ItemStack held = player.getMainHandItem();
+        ItemStack left = held.getCraftingRemainingItem();
+        if (left.isEmpty() || player.hasInfiniteMaterials()) {
+            held.consume(1, player);
+        } else {
+            ItemGiving.convertOne(player, InteractionHand.MAIN_HAND, left);
+        }
     }
 
     /** The name an attuned compass takes: the attunement's name in its colour, never italic. */
@@ -148,9 +159,10 @@ public final class Attunements {
         if (targets.size() == 0) {
             return null;
         }
-        // false: include structures whose chunks already generated, so this really is the nearest.
+        // Normally false: include structures already located, so this really is the nearest. When true, vanilla marks
+        // each structure it finds, as an explorer map does, and passes over it from then on.
         Pair<BlockPos, Holder<Structure>> found = level.getChunkSource().getGenerator()
-                .findNearestMapStructure(level, targets, from, ServerConfig.ATTUNEMENT_SEARCH_RADIUS.get(), false);
+                .findNearestMapStructure(level, targets, from, ServerConfig.ATTUNEMENT_SEARCH_RADIUS.get(), attunement.skipLocated());
         return found == null ? null : found.getFirst();
     }
 

@@ -34,6 +34,7 @@ import java.util.Optional;
  *   "name": "Nether Fortress Compass",                  // text or a text component
  *   "name_color": "gold",                               // optional: a colour name or "#RRGGBB"
  *   "consume": true,                                    // optional, default true
+ *   "skip_located": false,                              // optional: pass over structures already located this way
  *   "dimensions": ["minecraft:the_nether"],             // optional: where it works; empty = anywhere
  *   "description": "...",                               // optional tooltip line for the item
  *   "found_message": "...",                             // optional action-bar texts
@@ -45,7 +46,7 @@ import java.util.Optional;
  * reach the client, and this registry is synced there for tooltips and JEI.
  */
 public record Attunement(Holder<Item> item, List<Target> structures, Optional<Component> targetName, Component name,
-                         Optional<TextColor> nameColor, boolean consume, List<ResourceKey<Level>> dimensions,
+                         Optional<TextColor> nameColor, boolean consume, boolean skipLocated, List<ResourceKey<Level>> dimensions,
                          Optional<Component> description, Optional<Component> foundMessage, Optional<Component> notFoundMessage) {
 
     public static final ResourceKey<Registry<Attunement>> REGISTRY = ResourceKey.createRegistryKey(ExplorersTools.id("attunement"));
@@ -85,6 +86,7 @@ public record Attunement(Holder<Item> item, List<Target> structures, Optional<Co
             ComponentSerialization.CODEC.fieldOf("name").forGetter(Attunement::name),
             TextColor.CODEC.optionalFieldOf("name_color").forGetter(Attunement::nameColor),
             Codec.BOOL.optionalFieldOf("consume", true).forGetter(Attunement::consume),
+            Codec.BOOL.optionalFieldOf("skip_located", false).forGetter(Attunement::skipLocated),
             Level.RESOURCE_KEY_CODEC.listOf().optionalFieldOf("dimensions", List.of()).forGetter(Attunement::dimensions),
             ComponentSerialization.CODEC.optionalFieldOf("description").forGetter(Attunement::description),
             ComponentSerialization.CODEC.optionalFieldOf("found_message").forGetter(Attunement::foundMessage),

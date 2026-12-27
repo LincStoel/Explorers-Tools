@@ -1,0 +1,35 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "compassAttunement"
+    }
+  ],
+  "parent": "explorerstools:root",
+  "display": {
+    "icon": {
+      "id": "explorerstools:fortress_finder"
+    },
+    "title": {
+      "translate": "advancement.explorerstools.fortress_finder.title"
+    },
+    "description": {
+      "translate": "advancement.explorerstools.fortress_finder.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "explorerstools:fortress_finder"
+          }
+        ]
+      }
+    }
+  }
+}

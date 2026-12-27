@@ -1,0 +1,214 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/gold_block",
+    "gold": "explorerstools:block/return_altar",
+    "base": "minecraft:block/crying_obsidian"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        2,
+        4
+      ],
+      "to": [
+        13,
+        15,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            9.5,
+            5.0,
+            12.75
+          ],
+          "texture": "#gold"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            9.5,
+            7.5,
+            12.75
+          ],
+          "texture": "#gold"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            9.5,
+            2.5,
+            12.75
+          ],
+          "texture": "#gold"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            9.5,
+            2.5,
+            12.75
+          ],
+          "texture": "#gold"
+        },
+        "up": {
+          "uv": [
+            7.5,
+            9.5,
+            10.0,
+            12.0
+          ],
+          "texture": "#gold"
+        },
+        "down": {
+          "uv": [
+            10.0,
+            9.5,
+            12.5,
+            12.0
+          ],
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        9,
+        2
+      ],
+      "to": [
+        14,
+        12,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            12.75,
+            3.0,
+            13.5
+          ],
+          "texture": "#gold"
+        },
+        "south": {
+          "uv": [
+            3.0,
+            12.75,
+            6.0,
+            13.5
+          ],
+          "texture": "#gold"
+        },
+        "east": {
+          "uv": [
+            12.5,
+            9.5,
+            14.0,
+            10.25
+          ],
+          "texture": "#gold"
+        },
+        "west": {
+          "uv": [
+            12.5,
+            9.5,
+            14.0,
+            10.25
+          ],
+          "texture": "#gold"
+        },
+        "up": {
+          "uv": [
+            6.0,
+            12.75,
+            9.0,
+            14.25
+          ],
+          "texture": "#gold"
+        },
+        "down": {
+          "uv": [
+            9.0,
+            12.75,
+            12.0,
+            14.25
+          ],
+          "texture": "#gold"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        3,
+        1
+      ],
+      "to": [
+        10,
+        9,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.75,
+            12.75,
+            13.75,
+            14.25
+          ],
+          "texture": "#gold"
+        },
+        "south": {
+          "uv": [
+            13.75,
+            12.75,
+            14.75,
+            14.25
+          ],
+          "texture": "#gold"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            12.75,
+            12.75,
+            14.25
+          ],
+          "texture": "#gold"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            12.75,
+            12.75,
+            14.25
+          ],
+          "texture": "#gold"
+        },
+        "up": {
+          "uv": [
+            14.75,
+            12.75,
+            15.75,
+            13.5
+          ],
+          "texture": "#gold"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            14.25,
+            1.0,
+            15.0
+          ],
+          "texture": "#gold"
+        }
+      }
+    }
+  ]
+}

@@ -3,6 +3,8 @@ package com.worldtraveler.explorerstools.compat.ars;
 import com.hollingsworth.arsnouveau.api.event.EffectResolveEvent;
 import com.hollingsworth.arsnouveau.api.spell.AbstractEffect;
 import com.worldtraveler.explorerstools.ModLang;
+import com.worldtraveler.explorerstools.advancement.Milestone;
+import com.worldtraveler.explorerstools.advancement.MilestoneTrigger;
 import com.worldtraveler.explorerstools.config.Feature;
 import com.worldtraveler.explorerstools.config.ServerConfig;
 import com.worldtraveler.explorerstools.util.Feedback;
@@ -84,6 +86,9 @@ final class SpellProtection {
         stack.pop();
         if (top.protectedBlocks > 0 && top.caster instanceof ServerPlayer player) {
             Feedback.actionBar(player, top.everywhere ? ModLang.SPELL_FATIGUE : ModLang.SPELL_RESISTED);
+            if (!top.everywhere) {
+                MilestoneTrigger.award(player, Milestone.SPELL_RESISTED);
+            }
         }
     }
 

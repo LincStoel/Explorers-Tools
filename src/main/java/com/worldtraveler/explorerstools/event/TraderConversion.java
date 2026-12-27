@@ -1,11 +1,14 @@
 package com.worldtraveler.explorerstools.event;
 
+import com.worldtraveler.explorerstools.advancement.Milestone;
+import com.worldtraveler.explorerstools.advancement.MilestoneTrigger;
 import com.worldtraveler.explorerstools.config.Feature;
 import com.worldtraveler.explorerstools.config.ServerConfig;
 import com.worldtraveler.explorerstools.registry.ModAttachments;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -51,6 +54,9 @@ public final class TraderConversion {
         double chance = ServerConfig.TRADER_SETTLE_CHANCE.get() + (refusedBefore ? ServerConfig.TRADER_REFUSED_BONUS.get() : 0.0);
         if (trader.getRandom().nextDouble() < chance) {
             settle(level, trader);
+            if (trader.isRemoved() && player instanceof ServerPlayer serverPlayer) {
+                MilestoneTrigger.award(serverPlayer, Milestone.TRADER_SETTLED);
+            }
         } else {
             refuse(level, trader, player);
         }

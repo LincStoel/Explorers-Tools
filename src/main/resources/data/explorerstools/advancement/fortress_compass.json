@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "compassAttunement"
+    }
+  ],
+  "parent": "explorerstools:fortress_finder",
+  "display": {
+    "icon": {
+      "id": "minecraft:nether_bricks"
+    },
+    "title": {
+      "translate": "advancement.explorerstools.fortress_compass.title"
+    },
+    "description": {
+      "translate": "advancement.explorerstools.fortress_compass.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:compass",
+            "components": {
+              "explorerstools:attuned": "explorerstools:fortress_finder"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

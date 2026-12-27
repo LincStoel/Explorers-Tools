@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "returnAltar"
+    }
+  ],
+  "parent": "explorerstools:return_altar",
+  "display": {
+    "icon": {
+      "id": "minecraft:emerald"
+    },
+    "title": {
+      "translate": "advancement.explorerstools.returned.title"
+    },
+    "description": {
+      "translate": "advancement.explorerstools.returned.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "explorerstools:milestone",
+      "conditions": {
+        "milestone": "returned"
+      }
+    }
+  }
+}

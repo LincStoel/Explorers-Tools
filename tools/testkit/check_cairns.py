@@ -1,0 +1,214 @@
+"""Cairns: chipping stones, stacking, shrinking, taking apart from the top, and the trails between them.
+
+    python tools/testkit/check_cairns.py
+"""
+import re
+import time
+
+from areas import SURFACE_Y, X0, Z0, build_overworld
+from check_end_city import has
+from harness import BOT, Chat, Checks, Session, client_report, ensure_client
+
+STONE = "explorerstools:small_stone"
+CAIRN = "explorerstools:cairn"
+Y = SURFACE_Y
+A = (X0, Y, Z0)
+
+
+def data(s, pos):
+    return s.c(f"data get block {pos[0]} {pos[1]} {pos[2]} stones")
+
+
+def sizes(s, pos):
+    return re.findall(r'size: "(\w+)"', data(s, pos))
+
+
+def block(s, pos):
+    return s.c(f"ettest block {pos[0]} {pos[1]} {pos[2]}").strip()
+
+
+def aim(s, pos, dy=0.05):
+    """From two blocks north-west, at a point dy above the bottom of pos."""
+    s.look(pos[0] - 1.5, Y, pos[2] + 0.5, pos[0] + 0.5, pos[1] + dy, pos[2] + 0.5, settle=0.8)
+
+
+def aim_face(s, pos, inset, dy):
+    """At the west face of a stone set back by inset, in under the stone above it."""
+    s.look(pos[0] - 1.5, Y, pos[2] + 0.5, pos[0] + inset, pos[1] + dy, pos[2] + 0.5, settle=0.8)
+
+
+def click(s, key="use"):
+    s.instruct("press", key)
+    time.sleep(0.6)
+
+
+def give(s, source, count):
+    s.c(f'item replace entity {BOT} weapon.mainhand with {STONE}[explorerstools:stone_source="{source}"] {count}')
+    time.sleep(0.4)
+
+
+def compass(s, name):
+    s.c(f"""item replace entity {BOT} weapon.mainhand with minecraft:compass[custom_name='"{name}"']""")
+    time.sleep(0.4)
+
+
+def build(s, pos, stones=3, source="minecraft:cobblestone"):
+    """A cairn by command, for the trails."""
+    y = pos[1]
+    while stones > 0:
+        n = min(4, stones)
+        entry = f'{{source:"{source}",size:"large",facing:"north",roll:0.5f}}'
+        s.c(f"setblock {pos[0]} {y} {pos[2]} {CAIRN}{{stones:[{','.join([entry] * n)}]}}")
+        stones -= n
+        y += 1
+
+
+def trail(s, name):
+    return s.json(f"ettest trail {name}")
+
+
+def main(s=None):
+    s = s or Session()
+    c = Checks("cairns")
+    chat = Chat()
+    if not ensure_client(s):
+        c.check("TestBot joined", False)
+        return c.summary()
+    s.reset_bot()
+    s.c(f"advancement revoke {BOT} only explorerstools:trail_linked")
+    build_overworld(s)
+    time.sleep(1)
+
+    # --- Chipping
+    chip = s.json("ettest chip minecraft:mossy_cobblestone 0")
+    c.check("pickaxe + mossy cobblestone: nine stones that remember it, pickaxe worn by one",
+            chip.get("found") and chip["result"]["count"] == 9 and chip["source"] == "minecraft:mossy_cobblestone"
+            and chip["pickaxe"].get("damage") == 1, chip)
+    chip = s.json("ettest chip minecraft:blackstone 249")
+    c.check("blackstone works too, and a pickaxe on its last use breaks", chip.get("found") and chip["pickaxe"]["id"] == "minecraft:air", chip)
+    c.check("dirt doesn't chip", s.json("ettest chip minecraft:dirt 0").get("found") is False)
+
+    # --- Stacking
+    s.c(f"gamemode survival {BOT}")
+    give(s, "minecraft:cobblestone", 10)
+    s.look(A[0] - 1.5, Y, A[2] + 0.5, A[0] + 0.5, Y - 0.01, A[2] + 0.5)
+    click(s)
+    c.check("the first stone starts a cairn, large", block(s, A) == CAIRN and sizes(s, A) == ["large"], data(s, A))
+    c.check("it was laid facing the way the player faced", '"east"' in data(s, A), data(s, A))
+    aim(s, A)
+    for _ in range(5):
+        click(s)
+    up = (A[0], Y + 1, A[2])
+    c.check("four stones to a block, then the next block up", len(sizes(s, A)) == 4 and len(sizes(s, up)) == 2, (data(s, A), data(s, up)))
+    c.check("one stone used for each", s.inv()["mainHand"]["count"] == 4, s.inv()["mainHand"])
+
+    # --- Shrinking the second stone from the bottom
+    s.hold("minecraft:iron_pickaxe", 1)
+    aim_face(s, A, 0.125, 0.4)
+    click(s)
+    first = sizes(s, A)
+    aim_face(s, A, 0.25, 0.37)
+    click(s)
+    second = sizes(s, A)
+    c.check("a pickaxe shrinks just the stone it is used on, a size at a time",
+            first == ["large", "medium", "large", "large"] and second == ["large", "small", "large", "large"], (first, second))
+    worn = s.inv()["mainHand"].get("damage")
+    aim_face(s, A, 0.375, 0.27)
+    click(s)
+    c.check("small is the smallest, and costs no more wear", worn == 2 and s.inv()["mainHand"].get("damage") == 2 and sizes(s, A) == second,
+            (worn, s.inv()["mainHand"]))
+    s.instruct("shot", "cairn_stack")
+    time.sleep(0.5)
+
+    # --- Taking apart: hitting the bottom takes the top stone, one at a time
+    s.c(f"clear {BOT}")
+    s.hold("minecraft:wooden_axe", 1)
+    aim(s, A)
+    s.instruct("hold", "attack 200")
+    s.wait(lambda: block(s, up) != CAIRN or len(sizes(s, up)) < 2, timeout=10, interval=0.05)
+    s.instruct("release", "attack")
+    time.sleep(0.3)
+    left = len(sizes(s, A)) + (len(sizes(s, up)) if block(s, up) == CAIRN else 0)
+    c.check("mining the bottom takes a stone off the top, not the cairn", block(s, A) == CAIRN and 4 <= left <= 5 and len(sizes(s, A)) == 4, left)
+    s.instruct("hold", "attack 400")
+    s.wait(lambda: block(s, A) != CAIRN, timeout=20)
+    s.instruct("release", "attack")
+    time.sleep(1.5)
+    got = sum(i["count"] for i in s.inv().get("slots", []) if i["id"] == STONE)
+    lying = sum(int(n) for n in re.findall(r'small_stone"[^}]*?"count":(\d+)', s.c(f"ettest drops {A[0]} {A[1]} {A[2]} 8")))
+    c.check("taken right down, all six stones come back", block(s, A) == "minecraft:air" and got + lying == 6, (got, lying))
+
+    s.c(f"kill @e[type=minecraft:item,distance=..100]")
+    build(s, A, 6)
+    s.c(f"setblock {A[0]} {Y - 1} {A[2]} minecraft:air")
+    time.sleep(1)
+    drops = s.c(f"ettest drops {A[0]} {A[1]} {A[2]} 8")
+    c.check("the ground taken from under it: it falls apart", block(s, A) == "minecraft:air" and block(s, up) == "minecraft:air", drops)
+    s.c(f"setblock {A[0]} {Y - 1} {A[2]} minecraft:stone")
+    s.c("kill @e[type=minecraft:item]")
+
+    # --- Trails: three in a line, 8 apart
+    s.c(f"clear {BOT}")
+    line = [(X0 - 8, Y, Z0), (X0, Y, Z0), (X0 + 8, Y, Z0)]
+    for pos in line:
+        build(s, pos, 3)
+    short = (X0, Y, Z0 + 6)
+    build(s, short, 2)
+
+    def mark_with(pos, text):
+        aim(s, pos, 0.3)
+        mark = chat.mark()
+        click(s)
+        ok = chat.wait_for(text, mark, 2)
+        return ok, chat.since(mark)[-160:]
+
+    s.hold("minecraft:compass", 1)
+    c.check("an unnamed compass is asked for a name", *mark_with(line[0], "Name the compass in an anvil"))
+    compass(s, "North Road")
+    c.check("a cairn of two stones is too short", *mark_with(short, "at least 3 stones"))
+    c.check("the first cairn starts the trail", *mark_with(line[0], "North Road starts here"))
+    c.check("the second joins it", *mark_with(line[1], "Added to North Road"))
+    c.check("the third joins it", *mark_with(line[2], "Added to North Road"))
+    t = trail(s, "north road")
+    c.check("three cairns, linked in a line", t.get("cairns") == 3 and len(t["links"]) == 2, t)
+    c.check("the advancement is granted", has(s, "trail_linked"))
+    c.check("using it on one that is on the trail selects it", *mark_with(line[0], "Cairn selected"))
+    c.check("and then on another links them", *mark_with(line[2], "Cairns linked"))
+    c.check("three links now", len(trail(s, "north road")["links"]) == 3, trail(s, "north road"))
+    mark_with(line[0], "Cairn selected")
+    c.check("the same again unlinks them", *mark_with(line[2], "Cairns unlinked"))
+
+    # --- What the client shows
+    time.sleep(2.5)
+    shown = client_report(s, "trail-held").get("trail", "")
+    c.check("holding the compass shows both links", shown.startswith("2 1"), shown)
+    s.hold("minecraft:stick", 1)
+    time.sleep(2)
+    c.check("putting it away hides them", client_report(s, "trail-away").get("trail", "").endswith(" 0.0"), client_report(s, "trail-away2"))
+    compass(s, "NORTH road")
+    time.sleep(2)
+    c.check("another compass of that name, whatever its capitals, shows them", client_report(s, "trail-again").get("trail", "").startswith("2 1"))
+    s.c(f"""item replace entity {BOT} weapon.mainhand with minecraft:compass[custom_name='"North Road"',lodestone_tracker={{tracked:false}}]""")
+    time.sleep(0.4)
+    c.check("a compass that points somewhere can't mark a trail", *mark_with(line[1], "already points somewhere"))
+
+    # --- Leaving
+    compass(s, "North Road")
+    aim(s, line[2], 0.3)
+    s.instruct("hold", "sneak 30")
+    time.sleep(0.3)
+    mark = chat.mark()
+    click(s)
+    c.check("crouching takes a cairn off the trail", chat.wait_for("Removed from North Road", mark, 2) and trail(s, "north road")["cairns"] == 2,
+            trail(s, "north road"))
+    time.sleep(1.5)
+    s.c(f"setblock {line[1][0]} {Y} {line[1][2]} minecraft:air")
+    c.check("a cairn that is gone is off the trail", trail(s, "north road")["cairns"] == 1, trail(s, "north road"))
+    s.c(f"setblock {line[0][0]} {Y} {line[0][2]} minecraft:air")
+    s.c("kill @e[type=minecraft:item]")
+    s.c(f"clear {BOT}")
+    return c.summary()
+
+
+if __name__ == "__main__":
+    main()

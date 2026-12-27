@@ -36,6 +36,12 @@ public final class ServerConfig {
     public static final ModConfigSpec.EnumValue<DimensionListMode> VOID_RESCUE_LIST_MODE;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> VOID_RESCUE_DIMENSIONS;
 
+    public static final ModConfigSpec.IntValue RETURN_ALTAR_BLOCKS_PER_OFFERING;
+    public static final ModConfigSpec.IntValue RETURN_ALTAR_MAX_PRICE;
+
+    public static final ModConfigSpec.IntValue CAIRN_MAX_SPACING;
+    public static final ModConfigSpec.IntValue CAIRN_MIN_STONES;
+
     public static final ModConfigSpec.ConfigValue<List<? extends String>> PROTECTED_EFFECTS;
     public static final ModConfigSpec.BooleanValue BLOCK_UNDER_MINING_FATIGUE;
 
@@ -112,6 +118,25 @@ public final class ServerConfig {
                 .comment("The dimensions the mode above applies to.")
                 .defineListAllowEmpty("dimensions", List.of("minecraft:overworld"),
                         () -> "minecraft:overworld", ServerConfig::isResourceLocation);
+        builder.pop();
+
+        builder.push(Feature.RETURN_ALTAR.id());
+        RETURN_ALTAR_BLOCKS_PER_OFFERING = builder
+                .comment("A return costs one offering (an item in the explorerstools:return_offering tag) for every this many blocks",
+                        "between the altar and where you died.")
+                .defineInRange("blocksPerOffering", 64, 1, 100000);
+        RETURN_ALTAR_MAX_PRICE = builder
+                .comment("The most a return can cost. Returning to another dimension always costs this much.")
+                .defineInRange("maxPrice", 32, 1, 2304);
+        builder.pop();
+
+        builder.push(Feature.CAIRNS.id());
+        CAIRN_MAX_SPACING = builder
+                .comment("The furthest apart two linked cairns can be, in blocks. Links already made stay if this is lowered.")
+                .defineInRange("maxSpacing", 64, 4, 160);
+        CAIRN_MIN_STONES = builder
+                .comment("How many stones tall a cairn has to be to mark a trail.")
+                .defineInRange("minStones", 3, 1, 64);
         builder.pop();
 
         builder.push(Feature.STRUCTURE_SPELL_PROTECTION.id());

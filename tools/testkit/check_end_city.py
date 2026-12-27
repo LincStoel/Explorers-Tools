@@ -1,0 +1,64 @@
+"""A bottle of dragon's breath points a compass at an End city, a different one each time.
+
+    python tools/testkit/check_end_city.py
+"""
+import time
+
+from harness import BOT, Chat, Checks, Session, ensure_client
+
+END = "minecraft:the_end"
+BREATH = "minecraft:dragon_breath"
+COMPASS = "minecraft:compass"
+X, Y, Z = 2000, 120, 2000
+
+
+def has(s, advancement):
+    return "passed" in s.c(f"execute if entity @a[name={BOT},advancements={{explorerstools:{advancement}=true}}]").lower()
+
+
+def main(s=None):
+    s = s or Session()
+    c = Checks("end-city")
+    chat = Chat()
+    if not ensure_client(s):
+        c.check("TestBot joined", False)
+        return c.summary()
+    s.reset_bot()
+    c.check("the root advancement is given on joining", has(s, "root"))
+    s.c(f"advancement revoke {BOT} only explorerstools:end_city_compass")
+    s.c(f"execute in {END} run forceload add {X} {Z}")
+    s.c(f"execute in {END} run fill {X - 3} {Y - 1} {Z - 3} {X + 3} {Y - 1} {Z + 3} minecraft:end_stone")
+    s.tp(X + 0.5, Y, Z + 0.5, dim=END)
+    time.sleep(4)
+    found = []
+    for turn in range(2):
+        s.c(f"clear {BOT}")
+        s.hold(COMPASS, 1, hand="off")
+        s.hold(BREATH, 2)
+        mark = chat.mark()
+        started = time.time()
+        s.instruct("press", "use")
+        answered = chat.wait_for("The breath seeps into your compass", mark, 30)
+        took = time.time() - started
+        time.sleep(0.5)
+        inv = s.inv()
+        compasses = [inv["offHand"]] if "lodestone" in inv["offHand"] else []
+        c.check(f"use {turn + 1}: a compass is attuned within 5 s", answered and len(compasses) == 1 and took < 5, (f"{took:.1f} s", inv))
+        bottles = [i for i in inv.get("slots", []) if i["id"] == "minecraft:glass_bottle"]
+        c.check(f"use {turn + 1}: one breath used, its bottle handed back",
+                inv["mainHand"]["id"] == BREATH and inv["mainHand"]["count"] == 1 and len(bottles) == 1, inv)
+        if compasses:
+            at = compasses[0]["lodestone"]
+            found.append((at["x"], at["z"]))
+            c.check(f"use {turn + 1}: named End City Compass", compasses[0].get("name") == "End City Compass", compasses)
+            built = s.c(f"execute in {END} run ettest startat minecraft:end_city {at['x']} {at['z']}").strip()
+            c.check(f"use {turn + 1}: a city really is there", built == "true", (at, built))
+    c.check("the second bottle finds another city", len(set(found)) == 2, found)
+    c.check("the advancement is granted", has(s, "end_city_compass"))
+    s.c(f"clear {BOT}")
+    s.tp(5000.5, 63, 5000.5)
+    return c.summary()
+
+
+if __name__ == "__main__":
+    main()

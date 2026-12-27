@@ -237,6 +237,7 @@ public final class ClientProbe {
                 names.addProperty(player.getGameProfile().getName(), player.getDisplayName().getString());
             }
             line.add("names", names);
+            line.addProperty("trail", com.worldtraveler.explorerstools.client.TrailRenderer.describe());
         }
         append("test-client.jsonl", line + System.lineSeparator());
     }

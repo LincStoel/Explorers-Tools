@@ -1,0 +1,10 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "cairns"
+    }
+  ],
+  "type": "explorerstools:stone_chipping",
+  "category": "misc"
+}

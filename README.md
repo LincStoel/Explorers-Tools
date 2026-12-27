@@ -1,14 +1,14 @@
 # Explorer's Tools
 
-Explorer's Tools is a NeoForge mod full of small tools and tweaks for people who like to wander. Warp out of a deep cave, point a compass at the nearest Nether fortress, hop back to your portal from anywhere in the Nether, and make camp wherever you end up. Every feature can be switched off on its own, so it drops neatly into a modpack.
+Explorer's Tools is a NeoForge mod full of small tools and tweaks for people who like to wander. Warp out of a deep cave, point a compass at the nearest Nether fortress, hop back to your portal from anywhere in the Nether, and make camp wherever you end up. Every feature can be switched off on its own, so it drops neatly into a modpack. The Explorer's Tools tab on the advancements screen has a hint for each one.
 
 The tools started out in the World Traveler 2 modpack.
 
 ## Contents
 
 - [Installation](#installation)
-- [Getting around](#getting-around): [Surface Warper](#surface-warper), [Portal Rods](#portal-rods)
-- [Finding your way](#finding-your-way): [Fortress Finder](#fortress-finder)
+- [Getting around](#getting-around): [Surface Warper](#surface-warper), [Portal Rods](#portal-rods), [Return Altar](#return-altar)
+- [Finding your way](#finding-your-way): [Fortress Finder](#fortress-finder), [End City Compass](#end-city-compass), [cairns](#cairns)
 - [Making camp](#making-camp): [campfire respawn](#campfire-respawn), [void rescue](#void-rescue)
 - [Animals and villagers](#animals-and-villagers): [saddlebag chests](#saddlebag-chests), [wandering traders](#wandering-traders-that-settle-down)
 - [Fights](#fights): [evoker glow](#evoker-glow), [Wither Skull Fragments](#wither-skull-fragments)
@@ -41,11 +41,38 @@ Craft a **Portal Rod** from two gold nuggets and a crying obsidian, laid out on 
 
 Anywhere in the Nether, crouch and right click with the Crying Portal Rod to drop straight back into its portal. If the portal has been broken, the rod turns back into a plain Portal Rod. Crafting a Crying Portal Rod on its own unbinds it too.
 
+### Return Altar
+
+Dying far from home is bad enough without the walk back. Craft a **Return Altar** from a totem of undying, three gold blocks and three crying obsidian, and place it near where you respawn.
+
+After you die, walk up to the altar and a small frame appears over its head, showing the offering it wants. That's emeralds, and more of them the further away you died: one for every 64 blocks, up to 32. Dying in another dimension always costs the full 32.
+
+Use the emeralds on the altar and you'll glow, rise slowly off the ground, and then appear where you died, with Resistance III and Regeneration for 10 seconds. The emeralds are only taken as you go. If you died somewhere deadly, like lava or the void, you arrive at the nearest safe spot or the last safe ground you stood on. If there's nowhere safe at all, you stay put and keep your emeralds.
+
+Each death is good for one return, and only your latest death counts.
+
 ## Finding your way
 
 ### Fortress Finder
 
 Surround a lava bucket with four nether bricks to craft a **Fortress Finder**. In the Nether, hold the finder in your main hand and a compass in your off hand, then use it. The finder gets used up, and your compass becomes a **Nether Fortress Compass** that points at the nearest fortress, the way a lodestone compass does. The compass tooltip shows roughly how far away the fortress is.
+
+### End City Compass
+
+In the End, hold a bottle of dragon's breath in your main hand and a compass in your off hand, then use it. The compass becomes an **End City Compass**, pointing at an End city. You get the empty bottle back. Each bottle finds a city that hasn't been found this way before, so another one will always send you somewhere new.
+
+### Cairns
+
+Craft any cobblestone, or blackstone, with a pickaxe to chip it into nine **Small Stones** of the same colour. The pickaxe loses one durability.
+
+Place a stone on the ground to start a cairn, then keep adding to it, as high as you like. Every stone starts out large. Use a pickaxe on one to chip it down to medium, then small. Breaking a cairn takes one stone at a time, always from the top.
+
+**Marking a trail.** Name a compass in an anvil, and use it on a cairn at least three stones tall. That cairn is now on the trail with the compass's name. Do the same at the next cairn, and the next. Each one links to the nearest two on the trail, up to 64 blocks away. Now hold the compass, and a path of pale smoke runs over the ground from cairn to cairn.
+
+- To link two cairns yourself, use the compass on one that's already on the trail to select it, then on another. Do it again to unlink them.
+- To take a cairn off the trail, crouch and use the compass on it.
+- The name is all that matters, so if you lose the compass, name another one the same. Friends can follow your trail with their own.
+- A compass that already points at something, like a lodestone or a fortress, can't mark a trail.
 
 Modpacks can add more finders that point at other structures (see [Compass attunements](#compass-attunements)).
 
@@ -143,6 +170,8 @@ Explorer's Tools has two config files.
 | `[horseDeathChest]` | Saddlebag chests |
 | `[campfireRespawn]` | Campfire respawn and its advancement |
 | `[voidRescue]` | Void rescue |
+| `[returnAltar]` | Return Altar |
+| `[cairns]` | Small Stones, cairns and trails |
 | `[structureSpellProtection]` | Structure spell protection |
 
 #### Tunables
@@ -165,6 +194,10 @@ Explorer's Tools has two config files.
 | `voidRescue` | `blocksBelowWorld` | `6` (1 to 64) | How far below the bottom of the world a player has to be. The void starts to hurt at 64. |
 | `voidRescue` | `dimensionListMode` | `WHITELIST` | `WHITELIST` rescues only in the listed dimensions, `BLACKLIST` everywhere except in them. |
 | `voidRescue` | `dimensions` | `["minecraft:overworld"]` | The dimensions that mode applies to. |
+| `returnAltar` | `blocksPerOffering` | `64` | A return costs one offering for every this many blocks. |
+| `returnAltar` | `maxPrice` | `32` | The most a return can cost, and the price from another dimension. |
+| `cairns` | `maxSpacing` | `64` (4 to 160) | How far apart linked cairns can be, in blocks. |
+| `cairns` | `minStones` | `3` (1 to 64) | How many stones tall a cairn must be to mark a trail. |
 | `structureSpellProtection` | `protectedEffects` | Break, Animate Block, Intangible, Pull, Explosion | Ars Nouveau glyph ids that can't touch blocks in protected structures. |
 | `structureSpellProtection` | `blockUnderMiningFatigue` | `false` | Also stop those glyphs touching blocks anywhere while the caster has Mining Fatigue. |
 
@@ -174,7 +207,7 @@ Explorer's Tools reads five kinds of data. Swap `mypack` for your own namespace 
 
 #### Compass attunements
 
-Each finder is a JSON file at `data/<namespace>/explorerstools/attunement/<name>.json`. Using its item in the main hand, with a compass in the off hand, points one compass at the nearest matching structure in the current dimension. The bundled Fortress Finder lives at `data/explorerstools/explorerstools/attunement/fortress_finder.json`.
+Each finder is a JSON file at `data/<namespace>/explorerstools/attunement/<name>.json`. Using its item in the main hand, with a compass in the off hand, points one compass at the nearest matching structure in the current dimension. The bundled ones are `fortress_finder.json` and `end_city.json` in `data/explorerstools/explorerstools/attunement/`.
 
 Here's an example, `data/mypack/explorerstools/attunement/bastion_finder.json`:
 
@@ -200,12 +233,13 @@ Here's an example, `data/mypack/explorerstools/attunement/bastion_finder.json`:
 | `name` | Required. The attuned compass's name, as plain text or a text component (such as `{"translate": "..."}`). A compass that already has a name keeps it. |
 | `target_name` | Optional. What JEI says it finds. Defaults to the structure names. |
 | `name_color` | Optional. A colour name (`gold`) or `#RRGGBB`. |
-| `consume` | Optional, default `true`. Whether the item is used up. |
+| `consume` | Optional, default `true`. Whether the item is used up. Bottles and buckets are handed back empty. |
+| `skip_located` | Optional, default `false`. Pass over structures already found by a finder like this one (or an explorer map), so each use finds a new one. |
 | `dimensions` | Optional. Where it works. Empty or absent means anywhere. |
 | `description` | Optional. A tooltip line for the item. |
 | `found_message`, `not_found_message` | Optional. Action-bar texts. |
 
-To remove or change the Fortress Finder's attunement, override that file in your own pack. Attunements load when the world loads, so a new or edited one needs a restart (`/reload` isn't enough).
+To remove or change a bundled attunement, override its file in your own pack. Attunements load when the world loads, so a new or edited one needs a restart (`/reload` isn't enough).
 
 #### Surface Warper uses
 
@@ -226,6 +260,10 @@ How many warps a Surface Warper holds (its durability) is a NeoForge data map. T
 | Tag | Type | Default contents | Used by |
 |---|---|---|---|
 | `explorerstools:fortress_finder_targets` | Structure | `minecraft:fortress`, `#betterfortresses:better_fortresses` (if present) | What the Fortress Finder points at |
+| `explorerstools:end_city_targets` | Structure | `minecraft:end_city` | What dragon's breath points a compass at |
+| `explorerstools:return_offering` | Item | Emerald | What the Return Altar accepts. With several, the frame cycles through them, and a payment has to be all one kind. |
+| `explorerstools:cairn_stones` | Item | `#c:cobblestones`, `#minecraft:stone_crafting_materials` | Blocks that chip into Small Stones |
+| `explorerstools:trail_ignores` | Block | Leaves, logs, huge mushrooms, bamboo | What a trail's smoke passes through to find the ground |
 | `explorerstools:spell_protected` | Structure | `minecraft:monument`, `betteroceanmonuments:ocean_monument`, `betterdeserttemples:desert_temple` (if present) | Structures Ars spells can't damage |
 | `explorerstools:unsafe_landing` | Block | Magma block, cactus, campfire, soul campfire | Blocks the Surface Warper won't land you on |
 
@@ -262,7 +300,7 @@ Tags add to the defaults. Put `"replace": true` at the top to start from an empt
 
 #### Recipes and the `feature_enabled` condition
 
-Every bundled recipe is an ordinary JSON recipe that can be overridden at the same path (`data/explorerstools/recipe/<name>.json`). The recipes are `mossy_amethyst`, `fortress_finder`, `portal_rod`, `portal_rod_unbind` and `wither_skeleton_skull`. Each one carries the `explorerstools:feature_enabled` condition, which your own recipes, loot modifiers and advancements can use as well. The condition's `feature` is a section name from the common config (`surfaceWarper`, `compassAttunement`, `portalRods`, `witherSkullFragment`, `afk`, `traderConversion`, `evokerGlow`, `horseDeathChest`, `campfireRespawn`, `voidRescue` or `structureSpellProtection`).
+Every bundled recipe is an ordinary JSON recipe that can be overridden at the same path (`data/explorerstools/recipe/<name>.json`). The recipes are `mossy_amethyst`, `fortress_finder`, `portal_rod`, `portal_rod_unbind`, `return_altar`, `small_stone` and `wither_skeleton_skull`. Each one carries the `explorerstools:feature_enabled` condition, which your own recipes, loot modifiers and advancements can use as well. The condition's `feature` is a section name from the common config (`surfaceWarper`, `compassAttunement`, `portalRods`, `witherSkullFragment`, `afk`, `traderConversion`, `evokerGlow`, `horseDeathChest`, `campfireRespawn`, `voidRescue`, `returnAltar`, `cairns` or `structureSpellProtection`).
 
 For a cheaper Fortress Finder that goes away along with the feature, override `data/explorerstools/recipe/fortress_finder.json`:
 

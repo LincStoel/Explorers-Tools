@@ -226,6 +226,37 @@ public final class TestCommands {
                             StructureStart start = chunk.getStartForStructure(structure);
                             return reply(ctx, String.valueOf(start != null && start.isValid()));
                         })))));
+        // Every link of a trail in this level, as [x, y, z, x, y, z].
+        root.then(Commands.literal("trail").then(Commands.argument("name", StringArgumentType.greedyString()).executes(ctx -> {
+            var trail = com.worldtraveler.explorerstools.trail.CairnTrails.of(ctx.getSource().getLevel()).get(StringArgumentType.getString(ctx, "name"));
+            JsonObject json = new JsonObject();
+            json.addProperty("cairns", trail == null ? 0 : trail.size());
+            JsonArray links = new JsonArray();
+            if (trail != null) {
+                trail.links().forEach(link -> links.add(link.from().toShortString() + " - " + link.to().toShortString()));
+            }
+            json.add("links", links);
+            return reply(ctx, json);
+        })));
+        // Crafts an iron pickaxe with this much damage and one of an item, 2x1: the result and what is left of the pickaxe.
+        root.then(Commands.literal("chip").then(Commands.argument("item", ResourceLocationArgument.id())
+                .then(Commands.argument("damage", IntegerArgumentType.integer(0)).executes(ctx -> {
+                    ItemStack pickaxe = new ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE);
+                    pickaxe.setDamageValue(IntegerArgumentType.getInteger(ctx, "damage"));
+                    var input = net.minecraft.world.item.crafting.CraftingInput.of(2, 1, List.of(pickaxe,
+                            new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocationArgument.getId(ctx, "item")))));
+                    ServerLevel level = ctx.getSource().getLevel();
+                    var recipe = level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level);
+                    JsonObject json = new JsonObject();
+                    json.addProperty("found", recipe.isPresent());
+                    recipe.ifPresent(holder -> {
+                        ItemStack result = holder.value().assemble(input, level.registryAccess());
+                        json.add("result", stackJson(result));
+                        json.addProperty("source", String.valueOf(result.get(com.worldtraveler.explorerstools.registry.ModDataComponents.STONE_SOURCE.get())));
+                        json.add("pickaxe", stackJson(holder.value().getRemainingItems(input).getFirst()));
+                    });
+                    return reply(ctx, json);
+                }))));
         root.then(Commands.literal("instruct").then(Commands.argument("player", StringArgumentType.word())
                 .then(Commands.argument("action", StringArgumentType.word())
                         .executes(ctx -> instruct(ctx, ""))
