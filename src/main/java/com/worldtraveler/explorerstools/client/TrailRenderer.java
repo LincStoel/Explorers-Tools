@@ -224,12 +224,12 @@ public final class TrailRenderer {
         pose.pushPose();
         pose.translate(-camera.x, -camera.y, -camera.z);
         MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
-        RenderType type = RenderType.beaconBeam(SMOKE, true);
+        RenderType type = SmokeType.of(SMOKE);
         VertexConsumer smoke = buffers.getBuffer(type);
         for (Path path : paths) {
             if (path.heights != null) {
-                draw(path, smoke, pose.last(), camera, time, 0.55F, HOVER, 0.62F * shownFade, 0.012F);
-                draw(path, smoke, pose.last(), camera, time, 0.85F, HOVER + 0.22F, 0.34F * shownFade, -0.007F);
+                draw(path, smoke, pose.last(), camera, time, 0.55F, HOVER, 0.95F * shownFade, 0.012F);
+                draw(path, smoke, pose.last(), camera, time, 0.85F, HOVER + 0.22F, 0.6F * shownFade, -0.007F);
             }
         }
         buffers.endBatch(type);
@@ -258,23 +258,22 @@ public final class TrailRenderer {
             float sway2 = sway(i + 1, time);
             float u1 = i * 0.125F + time * drift;
             float u2 = (i + 1) * 0.125F + time * drift;
-            // Two strips, fading from the middle out to each edge.
-            for (int side = -1; side <= 1; side += 2) {
-                float edge1 = sway1 + side * halfWidth;
-                float edge2 = sway2 + side * halfWidth;
-                float v = 0.5F + side * 0.5F;
-                float[][] corners = {
-                        {(float) path.x(i) + sideX * sway1, y1 + hover, (float) path.z(i) + sideZ * sway1, u1, 0.5F, alpha1},
-                        {(float) path.x(i) + sideX * edge1, y1 + hover, (float) path.z(i) + sideZ * edge1, u1, v, 0},
-                        {(float) path.x(i + 1) + sideX * edge2, y2 + hover, (float) path.z(i + 1) + sideZ * edge2, u2, v, 0},
-                        {(float) path.x(i + 1) + sideX * sway2, y2 + hover, (float) path.z(i + 1) + sideZ * sway2, u2, 0.5F, alpha2}};
-                // Both windings: the render type culls back faces, and the path can be seen from below.
-                for (int c = 0; c < 4; c++) {
-                    vertex(smoke, pose, corners[c]);
-                }
-                for (int c = 3; c >= 0; c--) {
-                    vertex(smoke, pose, corners[c]);
-                }
+            float left1 = sway1 - halfWidth;
+            float left2 = sway2 - halfWidth;
+            float right1 = sway1 + halfWidth;
+            float right2 = sway2 + halfWidth;
+            // The texture fades to its edges. Shader packs may give a whole quad the colour of one corner, so that can't.
+            float[][] corners = {
+                    {(float) path.x(i) + sideX * left1, y1 + hover, (float) path.z(i) + sideZ * left1, u1, 0, alpha1},
+                    {(float) path.x(i) + sideX * right1, y1 + hover, (float) path.z(i) + sideZ * right1, u1, 1, alpha1},
+                    {(float) path.x(i + 1) + sideX * right2, y2 + hover, (float) path.z(i + 1) + sideZ * right2, u2, 1, alpha2},
+                    {(float) path.x(i + 1) + sideX * left2, y2 + hover, (float) path.z(i + 1) + sideZ * left2, u2, 0, alpha2}};
+            // Both windings: the render type culls back faces, and the path can be seen from below.
+            for (int c = 0; c < 4; c++) {
+                vertex(smoke, pose, corners[c]);
+            }
+            for (int c = 3; c >= 0; c--) {
+                vertex(smoke, pose, corners[c]);
             }
         }
     }
