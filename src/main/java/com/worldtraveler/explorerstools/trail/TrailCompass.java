@@ -4,6 +4,7 @@ import com.worldtraveler.explorerstools.ModLang;
 import com.worldtraveler.explorerstools.advancement.Milestone;
 import com.worldtraveler.explorerstools.advancement.MilestoneTrigger;
 import com.worldtraveler.explorerstools.cairn.CairnBlock;
+import com.worldtraveler.explorerstools.cairn.CairnPermission;
 import com.worldtraveler.explorerstools.config.Feature;
 import com.worldtraveler.explorerstools.config.ServerConfig;
 import com.worldtraveler.explorerstools.util.Feedback;
@@ -97,6 +98,10 @@ public final class TrailCompass {
             } else {
                 follow(player, level, cairn, compass);
             }
+            return;
+        }
+        if (!CairnPermission.mayChange(player)) {
+            Feedback.actionBar(player, ModLang.TRAIL_NOT_ALLOWED);
             return;
         }
         Component title = compass.getHoverName();

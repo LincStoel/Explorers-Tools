@@ -199,6 +199,7 @@ Explorer's Tools has two config files.
 | `returnAltar` | `maxPrice` | `32` | The most a return can cost, and the price from another dimension. |
 | `cairns` | `maxSpacing` | `64` (4 to 160) | How far apart linked cairns can be, in blocks. |
 | `cairns` | `minStones` | `3` (1 to 64) | How many stones tall a cairn must be to mark a trail. |
+| `cairns` | `gameModes` | `["creative", "survival"]` | Game modes whose players can shape cairns and change trails. `adventure` can be added. Anyone else can still follow a trail, except spectators. |
 | `structureSpellProtection` | `protectedEffects` | Break, Animate Block, Intangible, Pull, Explosion | Ars Nouveau glyph ids that can't touch blocks in protected structures. |
 | `structureSpellProtection` | `blockUnderMiningFatigue` | `false` | Also stop those glyphs touching blocks anywhere while the caster has Mining Fatigue. |
 

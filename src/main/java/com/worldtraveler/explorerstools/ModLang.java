@@ -92,6 +92,7 @@ public final class ModLang {
     public static final String TRAIL_TOO_FAR = MSG + "trail.too_far";
     public static final String TRAIL_LEFT = MSG + "trail.left";
     public static final String TRAIL_NOT_ON = MSG + "trail.not_on";
+    public static final String TRAIL_NOT_ALLOWED = MSG + "trail.not_allowed";
 
     // Advancements (named in data/explorerstools/advancement, listed here so LangKeysTest checks them)
     public static final String ADVANCEMENT_CAMPFIRE_TITLE = "advancement." + ExplorersTools.MOD_ID + ".campfire_respawn.title";

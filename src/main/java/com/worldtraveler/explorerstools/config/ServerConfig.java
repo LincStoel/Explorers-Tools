@@ -2,9 +2,11 @@ package com.worldtraveler.explorerstools.config;
 
 import com.worldtraveler.explorerstools.compat.ars.ProtectionConfig;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Tunables. A SERVER config: NeoForge 21.1 keeps it in
@@ -41,6 +43,7 @@ public final class ServerConfig {
 
     public static final ModConfigSpec.IntValue CAIRN_MAX_SPACING;
     public static final ModConfigSpec.IntValue CAIRN_MIN_STONES;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> CAIRN_GAME_MODES;
 
     public static final ModConfigSpec.ConfigValue<List<? extends String>> PROTECTED_EFFECTS;
     public static final ModConfigSpec.BooleanValue BLOCK_UNDER_MINING_FATIGUE;
@@ -137,6 +140,11 @@ public final class ServerConfig {
         CAIRN_MIN_STONES = builder
                 .comment("How many stones tall a cairn has to be to mark a trail.")
                 .defineInRange("minStones", 3, 1, 64);
+        CAIRN_GAME_MODES = builder
+                .comment("The game modes whose players can shape cairns and change trails: survival, creative, adventure.",
+                        "Anyone else can still follow a trail. Spectators can never change one.",
+                        "Laying and mining stones is up to the game's own rules, as for any block.")
+                .defineListAllowEmpty("gameModes", List.of("creative", "survival"), () -> "adventure", ServerConfig::isPlayingMode);
         builder.pop();
 
         builder.push(Feature.STRUCTURE_SPELL_PROTECTION.id());
@@ -155,6 +163,11 @@ public final class ServerConfig {
     }
 
     private ServerConfig() {
+    }
+
+    private static boolean isPlayingMode(Object value) {
+        GameType mode = value instanceof String s ? GameType.byName(s.trim().toLowerCase(Locale.ROOT), null) : null;
+        return mode != null && mode != GameType.SPECTATOR;
     }
 
     private static boolean isResourceLocation(Object value) {

@@ -311,6 +311,31 @@ def main(s=None):
     s.c(f"forceload remove {far[0] - 8} {far[2] - 8} {near_far[0] + 8} {far[2] + 8}")
     s.c("kill @e[type=minecraft:item]")
 
+    # --- Which game modes may change them
+    s.c(f"gamemode adventure {BOT}")
+    compass(s, "Long Way")
+    c.check("adventure, off the list: told no", *mark_with(line[0], "can't change trails in this game mode"))
+    c.check("and the trail is as it was", line[0][0] not in [int(n) for n in re.findall(r"-?\d+", str(trail(s, "long way")["links"]))]
+            and trail(s, "long way")["cairns"] == 1, trail(s, "long way"))
+    s.hold("minecraft:compass", 1)
+    c.check("but a plain compass still follows", *mark_with(line[0], "now follows North Road"))
+    s.hold("minecraft:iron_pickaxe", 1)
+    aim_face(s, line[0], 0.125, 0.4)
+    click(s)
+    c.check("and a pickaxe shapes nothing", sizes(s, line[0]) == ["large"] * 3, sizes(s, line[0]))
+    s.c("ettest config cairns.gameModes adventure")
+    time.sleep(1)
+    aim_face(s, line[0], 0.125, 0.4)
+    click(s)
+    c.check("adventure on the list: the pickaxe shapes", sizes(s, line[0]) == ["large", "medium", "large"], sizes(s, line[0]))
+    compass(s, "Long Way")
+    c.check("and the compass marks", *mark_with(line[0], "Added to Long Way"))
+    s.c(f"gamemode survival {BOT}")
+    c.check("survival off the list: told no", *mark_with(line[2], "can't change trails in this game mode"))
+    s.c("ettest config cairns.gameModes creative,survival")
+    time.sleep(1)
+    c.check("back on it: allowed", *mark_with(line[2], "Added to Long Way"))
+
     # --- Leaving
     compass(s, "North Road")
     aim(s, line[2], 0.3)

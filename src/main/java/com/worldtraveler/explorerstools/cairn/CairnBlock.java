@@ -152,7 +152,8 @@ public class CairnBlock extends BaseEntityBlock implements SimpleWaterloggedBloc
         // With a pickaxe in the main hand, a block in the other doesn't undo its work.
         boolean grow = !shrink && stack.is(ModTags.CAIRN_STONES)
                 && (hand == InteractionHand.MAIN_HAND || !player.getMainHandItem().is(ItemTags.PICKAXES));
-        if (!shrink && !grow || !(level.getBlockEntity(pos) instanceof CairnBlockEntity cairn) || cairn.stones().isEmpty()) {
+        if (!shrink && !grow || !(level.getBlockEntity(pos) instanceof CairnBlockEntity cairn) || cairn.stones().isEmpty()
+                || !CairnPermission.mayChange(player)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         // Just under the hit, so that the top face of a stone counts as that stone and not the next one up.

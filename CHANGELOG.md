@@ -6,7 +6,7 @@
 - **Return Altar.** After you die, make an offering at the altar to go back to where it happened, with 10 seconds of Resistance III and Regeneration. The price rises with distance, up to a limit that another dimension always costs. It is only taken as you go.
   - Set `blocksPerOffering` and `maxPrice` under `[returnAltar]` in the server config, and what it accepts with the `explorerstools:return_offering` item tag.
 - **Cairns.** Chip any stone or cobblestone into Small Stones with a pickaxe, pile them up at any angle, and shape them: a pickaxe makes a stone smaller, and any stone or cobblestone block makes it larger without being used up.
-- **Cairn trails.** Use a named compass on cairns to link them, then hold it to see a path of smoke between them. A plain compass used on a cairn picks up the trail it's on. Set the spacing and height under `[cairns]` in the server config.
+- **Cairn trails.** Use a named compass on cairns to link them, then hold it to see a path of smoke between them. A plain compass used on a cairn picks up the trail it's on. Set the spacing, height and which game modes can change trails under `[cairns]` in the server config.
 - **End City Compass.** Use a bottle of dragon's breath in the End, with a compass in your off hand, to find an End city. Each bottle finds a new one.
 - **Advancements** for every item and feature, in a tab of their own.
 - Compass attunements can set `skip_located`, to find a different structure each time.

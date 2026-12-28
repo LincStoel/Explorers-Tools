@@ -132,6 +132,7 @@
   "message.explorerstools.trail.too_far": "Too far apart. Cairns link up to %s blocks away.",
   "message.explorerstools.trail.left": "Removed from %s",
   "message.explorerstools.trail.not_on": "This cairn isn't on %s",
+  "message.explorerstools.trail.not_allowed": "You can't change trails in this game mode.",
   "advancement.explorerstools.small_stone.title": "Leave No Stone Unstacked",
   "advancement.explorerstools.small_stone.description": "Craft stone or cobblestone with a pickaxe into Small Stones, and pile three or more into a cairn",
   "advancement.explorerstools.trail_linked.title": "Happy Trails",
