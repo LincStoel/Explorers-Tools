@@ -63,9 +63,9 @@ In the End, hold a bottle of dragon's breath in your main hand and a compass in 
 
 ### Cairns
 
-Craft any cobblestone, or blackstone, with a pickaxe to chip it into nine **Small Stones** of the same colour. The pickaxe loses one durability.
+Craft any stone or cobblestone, or blackstone, with a pickaxe to chip it into nine **Small Stones** of the same colour. The pickaxe loses one durability.
 
-Place a stone on the ground to start a cairn, then keep adding to it, as high as you like. Every stone starts out large. Use a pickaxe on one to chip it down to medium, then small. Breaking a cairn takes one stone at a time, always from the top.
+Place a stone on the ground to start a cairn, then keep adding to it, as high as you like. Each stone lies at the exact angle you were facing when you placed it, and starts out large. Use a pickaxe on one to chip it down to medium, then small. Use any block you can chip stones from to build it back up a size, which doesn't use up the block. If the stone is already large, the block is placed as normal. Breaking a cairn takes one stone at a time, always from the top.
 
 **Marking a trail.** Name a compass in an anvil, and use it on a cairn at least three stones tall. That cairn is now on the trail with the compass's name. Do the same at the next cairn, and the next. Each one links to the nearest two on the trail, up to 64 blocks away. Now hold the compass, and a path of pale smoke runs over the ground from cairn to cairn.
 
@@ -263,7 +263,7 @@ How many warps a Surface Warper holds (its durability) is a NeoForge data map. T
 | `explorerstools:fortress_finder_targets` | Structure | `minecraft:fortress`, `#betterfortresses:better_fortresses` (if present) | What the Fortress Finder points at |
 | `explorerstools:end_city_targets` | Structure | `minecraft:end_city` | What dragon's breath points a compass at |
 | `explorerstools:return_offering` | Item | Emerald | What the Return Altar accepts. With several, the frame cycles through them, and a payment has to be all one kind. |
-| `explorerstools:cairn_stones` | Item | `#c:cobblestones`, `#minecraft:stone_crafting_materials` | Blocks that chip into Small Stones |
+| `explorerstools:cairn_stones` | Item | `#c:stones`, `#c:cobblestones`, `#minecraft:stone_crafting_materials` | Blocks that chip into Small Stones, and build up a cairn's stones |
 | `explorerstools:trail_ignores` | Block | Leaves, logs, huge mushrooms, bamboo | What a trail's smoke passes through to find the ground |
 | `explorerstools:spell_protected` | Structure | `minecraft:monument`, `betteroceanmonuments:ocean_monument`, `betterdeserttemples:desert_temple` (if present) | Structures Ars spells can't damage |
 | `explorerstools:unsafe_landing` | Block | Magma block, cactus, campfire, soul campfire | Blocks the Surface Warper won't land you on |

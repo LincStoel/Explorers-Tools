@@ -23,7 +23,7 @@ public enum StoneSize implements StringRepresentable {
         this.maxWidth = maxWidth;
     }
 
-    /** Along the direction the player faced when placing it. */
+    /** Along the way the player faced when placing it. */
     public int depth() {
         return depth;
     }
@@ -39,6 +39,14 @@ public enum StoneSize implements StringRepresentable {
 
     public StoneSize smaller() {
         return this == LARGE ? MEDIUM : SMALL;
+    }
+
+    public boolean canGrow() {
+        return this != LARGE;
+    }
+
+    public StoneSize larger() {
+        return this == SMALL ? MEDIUM : LARGE;
     }
 
     @Override

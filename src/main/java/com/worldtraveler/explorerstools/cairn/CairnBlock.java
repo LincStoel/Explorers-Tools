@@ -1,6 +1,7 @@
 package com.worldtraveler.explorerstools.cairn;
 
 import com.mojang.serialization.MapCodec;
+import com.worldtraveler.explorerstools.ModTags;
 import com.worldtraveler.explorerstools.trail.CairnTrails;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -138,29 +139,39 @@ public class CairnBlock extends BaseEntityBlock implements SimpleWaterloggedBloc
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof CairnBlockEntity cairn && cairn.stones().isEmpty()) {
-            Direction facing = placer == null ? Direction.NORTH : placer.getDirection();
-            cairn.add(SmallStoneItem.stone(stack, facing, level.getRandom()));
+            float yaw = placer == null ? 0 : placer.getYRot();
+            cairn.add(SmallStoneItem.stone(stack, yaw, level.getRandom()));
         }
     }
 
-    /** A pickaxe chips the stone it is used on down a size. */
+    /** A pickaxe chips the stone it is used on down a size. A block that small stones are chipped from builds it up one, and isn't used up. */
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        if (!stack.is(ItemTags.PICKAXES) || !(level.getBlockEntity(pos) instanceof CairnBlockEntity cairn) || cairn.stones().isEmpty()) {
+        boolean shrink = stack.is(ItemTags.PICKAXES);
+        // With a pickaxe in the main hand, a block in the other doesn't undo its work.
+        boolean grow = !shrink && stack.is(ModTags.CAIRN_STONES)
+                && (hand == InteractionHand.MAIN_HAND || !player.getMainHandItem().is(ItemTags.PICKAXES));
+        if (!shrink && !grow || !(level.getBlockEntity(pos) instanceof CairnBlockEntity cairn) || cairn.stones().isEmpty()) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         // Just under the hit, so that the top face of a stone counts as that stone and not the next one up.
         int index = (int) ((hit.getLocation().y - pos.getY() - 0.001) * CairnStone.PER_BLOCK);
         index = Math.clamp(index, 0, cairn.stones().size() - 1);
         CairnStone stone = cairn.stones().get(index);
-        if (!stone.size().canShrink()) {
+        if (grow && !stone.size().canGrow()) {
+            // Places the block, as on anything else.
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (shrink && !stone.size().canShrink()) {
             return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
         if (level instanceof ServerLevel serverLevel) {
-            cairn.replace(index, stone.shrunk());
-            stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
-            level.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.BLOCKS, 1.0F, 1.3F);
+            cairn.replace(index, grow ? stone.grown() : stone.shrunk());
+            if (shrink) {
+                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+            }
+            level.playSound(null, pos, grow ? SoundEvents.STONE_PLACE : SoundEvents.STONE_HIT, SoundSource.BLOCKS, 1.0F, grow ? 0.8F : 1.3F);
             serverLevel.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + 0.5,
                     pos.getY() + (index + 0.5) / CairnStone.PER_BLOCK, pos.getZ() + 0.5, 12, 0.25, 0.1, 0.25, 0.0);
         }

@@ -11,7 +11,6 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -79,8 +78,7 @@ public class CairnBlockEntity extends BlockEntity {
         stones = List.copyOf(changed);
         VoxelShape built = Shapes.empty();
         for (int i = 0; i < stones.size(); i++) {
-            AABB box = stones.get(i).box(i);
-            built = Shapes.or(built, Block.box(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ));
+            built = Shapes.or(built, stones.get(i).shape(i));
         }
         shape = stones.isEmpty() ? CairnBlock.ONE_STONE : built;
     }

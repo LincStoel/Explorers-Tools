@@ -133,7 +133,7 @@
   "message.explorerstools.trail.left": "Removed from %s",
   "message.explorerstools.trail.not_on": "This cairn isn't on %s",
   "advancement.explorerstools.small_stone.title": "Leave No Stone Unstacked",
-  "advancement.explorerstools.small_stone.description": "Craft cobblestone with a pickaxe into Small Stones, and pile three or more into a cairn",
+  "advancement.explorerstools.small_stone.description": "Craft stone or cobblestone with a pickaxe into Small Stones, and pile three or more into a cairn",
   "advancement.explorerstools.trail_linked.title": "Happy Trails",
   "advancement.explorerstools.trail_linked.description": "Use a named compass on two cairns to link them, then hold it to see the way"
 }

@@ -2,6 +2,7 @@
 
     python tools/testkit/check_cairns.py
 """
+import math
 import re
 import time
 
@@ -21,6 +22,10 @@ def data(s, pos):
 
 def sizes(s, pos):
     return re.findall(r'size: "(\w+)"', data(s, pos))
+
+
+def yaws(s, pos):
+    return [float(n) for n in re.findall(r"yaw: (-?[\d.]+)f", data(s, pos))]
 
 
 def block(s, pos):
@@ -86,6 +91,10 @@ def main(s=None):
             and chip["pickaxe"].get("damage") == 1, chip)
     chip = s.json("ettest chip minecraft:blackstone 249")
     c.check("blackstone works too, and a pickaxe on its last use breaks", chip.get("found") and chip["pickaxe"]["id"] == "minecraft:air", chip)
+    stones = ("stone", "deepslate", "granite", "diorite", "andesite", "tuff")
+    chips = {stone: s.json(f"ettest chip minecraft:{stone} 0") for stone in stones}
+    c.check("every natural stone chips, keeping its own colour",
+            all(chip.get("found") and chip["result"]["count"] == 9 and chip["source"] == f"minecraft:{stone}" for stone, chip in chips.items()), chips)
     c.check("dirt doesn't chip", s.json("ettest chip minecraft:dirt 0").get("found") is False)
 
     # --- Stacking
@@ -94,7 +103,7 @@ def main(s=None):
     s.look(A[0] - 1.5, Y, A[2] + 0.5, A[0] + 0.5, Y - 0.01, A[2] + 0.5)
     click(s)
     c.check("the first stone starts a cairn, large", block(s, A) == CAIRN and sizes(s, A) == ["large"], data(s, A))
-    c.check("it was laid facing the way the player faced", '"east"' in data(s, A), data(s, A))
+    c.check("it was laid at the player's yaw", yaws(s, A) == [-90.0], data(s, A))
     aim(s, A)
     for _ in range(5):
         click(s)
@@ -117,6 +126,26 @@ def main(s=None):
     click(s)
     c.check("small is the smallest, and costs no more wear", worn == 2 and s.inv()["mainHand"].get("damage") == 2 and sizes(s, A) == second,
             (worn, s.inv()["mainHand"]))
+
+    # --- Building it back up, with any block that chips
+    s.hold("minecraft:granite", 5)
+    aim_face(s, A, 0.375, 0.27)
+    click(s)
+    first = sizes(s, A)
+    s.hold("minecraft:cobblestone", 5)
+    aim_face(s, A, 0.25, 0.37)
+    click(s)
+    second = sizes(s, A)
+    c.check("a stone block grows just the stone it is used on, a size at a time",
+            first == ["large", "medium", "large", "large"] and second == ["large"] * 4, (first, second))
+    beside = (A[0] - 1, Y, A[2])
+    c.check("growing uses up no blocks and places none", s.inv()["mainHand"]["count"] == 5 and block(s, beside) == "minecraft:air", s.inv()["mainHand"])
+    aim_face(s, A, 0.125, 0.37)
+    click(s)
+    c.check("on a large stone, the block is placed as normal",
+            s.inv()["mainHand"]["count"] == 4 and block(s, beside) == "minecraft:cobblestone" and sizes(s, A) == second,
+            (s.inv()["mainHand"], block(s, beside)))
+    s.c(f"setblock {beside[0]} {beside[1]} {beside[2]} minecraft:air")
     s.instruct("shot", "cairn_stack")
     time.sleep(0.5)
 
@@ -145,6 +174,23 @@ def main(s=None):
     drops = s.c(f"ettest drops {A[0]} {A[1]} {A[2]} 8")
     c.check("the ground taken from under it: it falls apart", block(s, A) == "minecraft:air" and block(s, up) == "minecraft:air", drops)
     s.c(f"setblock {A[0]} {Y - 1} {A[2]} minecraft:stone")
+    s.c("kill @e[type=minecraft:item]")
+
+    # --- Any angle: each stone keeps the yaw it was laid at
+    s.c(f"clear {BOT}")
+    give(s, "minecraft:cobblestone", 4)
+    laid = []
+    for dx, dz in ((-1.5, -0.6), (-1.2, -1.2), (-0.5, -1.6), (0.8, -1.5)):
+        s.look(A[0] + 0.5 + dx, Y, A[2] + 0.5 + dz, A[0] + 0.5, Y + max(0.05, len(laid) / 4 - 0.1) if laid else Y - 0.01, A[2] + 0.5)
+        click(s)
+        laid.append(round(math.degrees(math.atan2(-dz, -dx)) - 90, 3))
+    got = yaws(s, A)
+    c.check("four stones laid from four angles keep each angle",
+            len(got) == 4 and all(abs((a - b + 180) % 360 - 180) < 0.1 for a, b in zip(got, laid)), (got, laid))
+    s.look(A[0] - 0.9, Y, A[2] - 0.9, A[0] + 0.5, Y + 0.6, A[2] + 0.5)
+    s.instruct("shot", "cairn_angles")
+    time.sleep(0.5)
+    s.c(f"setblock {A[0]} {Y} {A[2]} minecraft:air")
     s.c("kill @e[type=minecraft:item]")
 
     # --- Trails: three in a line, 8 apart

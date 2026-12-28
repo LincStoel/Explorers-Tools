@@ -44,8 +44,8 @@ public class SmallStoneItem extends BlockItem {
         return stack.getOrDefault(ModDataComponents.STONE_SOURCE.get(), DEFAULT_SOURCE);
     }
 
-    static CairnStone stone(ItemStack stack, Direction facing, RandomSource random) {
-        return new CairnStone(source(stack), StoneSize.LARGE, facing, random.nextFloat());
+    static CairnStone stone(ItemStack stack, float yaw, RandomSource random) {
+        return new CairnStone(source(stack), StoneSize.LARGE, yaw, random.nextFloat());
     }
 
     @Override
@@ -90,7 +90,7 @@ public class SmallStoneItem extends BlockItem {
             return InteractionResult.FAIL;
         }
         if (!level.isClientSide) {
-            cairn.add(stone(context.getItemInHand(), context.getHorizontalDirection(), level.getRandom()));
+            cairn.add(stone(context.getItemInHand(), context.getRotation(), level.getRandom()));
             SoundType sound = level.getBlockState(top).getSoundType(level, top, player);
             level.playSound(null, top, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1) / 2, sound.getPitch() * 0.8F);
             context.getItemInHand().consume(1, player);
