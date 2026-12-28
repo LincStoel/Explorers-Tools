@@ -111,10 +111,11 @@ public class ReturnAltarBlock extends BaseEntityBlock {
         return super.updateShape(state, side, neighbor, level, pos, neighborPos);
     }
 
-    /** In creative, takes the lower half first without a drop, as vanilla does for doors and tall plants. */
+    /** In creative or without the right tool, takes the lower half first without a drop, as vanilla does for doors. */
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (!level.isClientSide && player.isCreative() && state.getValue(HALF) == DoubleBlockHalf.UPPER
+        if (!level.isClientSide && state.getValue(HALF) == DoubleBlockHalf.UPPER
+                && (player.isCreative() || !player.hasCorrectToolForDrops(state, level, pos))
                 && level.getBlockState(pos.below()).is(this)) {
             level.setBlock(pos.below(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
         }

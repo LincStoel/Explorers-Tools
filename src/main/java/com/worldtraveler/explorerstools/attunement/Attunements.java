@@ -86,6 +86,10 @@ public final class Attunements {
             }
             return;
         }
+        ItemStack offhand = player.getOffhandItem();
+        if (!offhand.isEmpty() && !offhand.is(Items.COMPASS) && !event.getItemStack().is(ModItems.FORTRESS_FINDER.get())) {
+            return; // or an ordinary item in the main hand would stop a shield or food in the other
+        }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.CONSUME);
         if (player instanceof ServerPlayer serverPlayer && event.getLevel() instanceof ServerLevel level) {
@@ -116,8 +120,9 @@ public final class Attunements {
         ItemStack attuned = compass.copyWithCount(1);
         // tracked = false: no lodestone block is needed, so it points there forever.
         attuned.set(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(Optional.of(GlobalPos.of(level.dimension(), target)), false));
+        boolean rename = !attuned.has(DataComponents.CUSTOM_NAME) || hasFinderName(level.registryAccess(), compass);
         attuned.set(ModDataComponents.ATTUNED.get(), holder.key().location());
-        if (!attuned.has(DataComponents.CUSTOM_NAME)) {
+        if (rename) {
             attuned.set(DataComponents.CUSTOM_NAME, compassName(attunement));
         }
         ItemGiving.convertOne(player, InteractionHand.OFF_HAND, attuned);
@@ -127,6 +132,13 @@ public final class Attunements {
         player.displayClientMessage(attunement.foundMessage().orElseGet(
                 () -> Component.translatable(ModLang.ATTUNE_FOUND).withStyle(ChatFormatting.GOLD)), true);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.PLAYERS, 1.0F, 1.0F);
+    }
+
+    /** Whether the compass is still called what the attunement it last had named it, rather than something a player chose. */
+    private static boolean hasFinderName(RegistryAccess access, ItemStack compass) {
+        ResourceLocation last = compass.get(ModDataComponents.ATTUNED.get());
+        return last != null && access.registry(Attunement.REGISTRY).map(registry -> registry.get(last))
+                .map(attunement -> compassName(attunement).equals(compass.get(DataComponents.CUSTOM_NAME))).orElse(false);
     }
 
     /** Uses up one attunement item, handing back what it leaves behind (the bottle, for dragon's breath). */

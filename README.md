@@ -229,9 +229,9 @@ Here's an example, `data/mypack/explorerstools/attunement/bastion_finder.json`:
 
 | Field | Meaning |
 |---|---|
-| `item` | Required. The item that attunes. Any item works, and its own right-click use is replaced. |
+| `item` | Required. The item that attunes. Any item works. Its own right-click use is replaced, unless the off hand holds something other than a compass. |
 | `structures` | Required. A structure id, a `#tag`, or a list of either. |
-| `name` | Required. The attuned compass's name, as plain text or a text component (such as `{"translate": "..."}`). A compass that already has a name keeps it. |
+| `name` | Required. The attuned compass's name, as plain text or a text component (such as `{"translate": "..."}`). A compass that a player has named keeps its name. |
 | `target_name` | Optional. What JEI says it finds. Defaults to the structure names. |
 | `name_color` | Optional. A colour name (`gold`) or `#RRGGBB`. |
 | `consume` | Optional, default `true`. Whether the item is used up. Bottles and buckets are handed back empty. |

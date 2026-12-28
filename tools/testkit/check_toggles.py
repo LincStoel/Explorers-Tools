@@ -14,7 +14,7 @@ from check_horse_chest import full_donkey_case
 from harness import BOT, CLIENT, SERVER, Chat, Checks, Session, client_reports, ensure_client, quit_client, \
     restart_server
 
-OFF = ["surfaceWarper", "witherSkullFragment", "afk", "horseDeathChest", "campfireRespawn", "voidRescue", "returnAltar", "cairns"]
+OFF = ["surfaceWarper", "compassAttunement", "witherSkullFragment", "afk", "horseDeathChest", "campfireRespawn", "voidRescue", "returnAltar", "cairns"]
 CONFIGS = [SERVER / "config" / "explorerstools-common.toml"]
 CLIENT_CONFIG = CLIENT / "config" / "explorerstools-common.toml"
 
@@ -54,8 +54,8 @@ def main():
     s.instruct("tab")
     s.wait(lambda: len(client_reports("tab")) > before, timeout=5)
     tab = client_reports("tab")[-1]["items"]
-    c.check("disabled: Surface Warper, Mossy Amethyst and the fragment leave the creative tab",
-            tab == ["explorerstools:portal_rod", "explorerstools:crying_portal_rod", "explorerstools:fortress_finder"], tab)
+    c.check("disabled: Surface Warper, Mossy Amethyst, Fortress Finder and the fragment leave the creative tab",
+            tab == ["explorerstools:portal_rod", "explorerstools:crying_portal_rod"], tab)
     before = len(client_reports("jei"))
     s.instruct("jei", "dump")
     s.wait(lambda: len(client_reports("jei")) > before, timeout=5)
@@ -63,11 +63,20 @@ def main():
     c.check("disabled: no Infusion page in JEI (the client follows the server)", jei.get("infusion") == 0, jei)
     recipes = s.json("ettest recipes").get("explorerstools", [])
     c.check("disabled: their recipes are gone, the others remain",
-            sorted(recipes) == ["explorerstools:fortress_finder", "explorerstools:portal_rod", "explorerstools:portal_rod_unbind"],
+            sorted(recipes) == ["explorerstools:portal_rod", "explorerstools:portal_rod_unbind"],
             recipes)
     loot = s.json("ettest loot minecraft:entities/wither_skeleton 500 3")
     c.check("disabled: wither skeletons drop no fragments", "explorerstools:wither_skull_fragment" not in loot.get("totals", {}),
             loot.get("totals"))
+
+    tips = CLIENT / "test-tooltips.txt"
+    tips.unlink(missing_ok=True)
+    s.instruct("tooltip", "minecraft:dragon_breath")
+    s.wait(tips.exists, timeout=5)
+    time.sleep(0.5)
+    text = tips.read_text(encoding="utf-8") if tips.exists() else ""
+    c.check("disabled: dragon's breath says nothing about compasses", "Dragon's Breath" in text and "compass" not in text
+            and "Consumed" not in text, text)
 
     build_overworld(s)
     s.tp(X0 + 0.5, CAVE_Y, Z0 + 0.5)

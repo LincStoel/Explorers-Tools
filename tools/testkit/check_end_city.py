@@ -8,6 +8,7 @@ from harness import BOT, Chat, Checks, Session, ensure_client
 
 END = "minecraft:the_end"
 BREATH = "minecraft:dragon_breath"
+FORTRESS_NAME = '{"translate":"item.explorerstools.nether_fortress_compass","color":"gold","italic":false}'
 COMPASS = "minecraft:compass"
 X, Y, Z = 2000, 120, 2000
 
@@ -55,6 +56,33 @@ def main(s=None):
             c.check(f"use {turn + 1}: a city really is there", built == "true", (at, built))
     c.check("the second bottle finds another city", len(set(found)) == 2, found)
     c.check("the advancement is granted", has(s, "end_city_compass"))
+    # A compass another finder named takes the new name; one a player named keeps it.
+    for name, expected in ((FORTRESS_NAME, "End City Compass"), ('"Bob"', "Bob")):
+        s.c(f"clear {BOT}")
+        s.c(f"item replace entity {BOT} weapon.offhand with {COMPASS}[custom_name='{name}',explorerstools:attuned=\"explorerstools:fortress_finder\"]")
+        before = s.inv()["offHand"].get("name")
+        s.hold(BREATH, 1)
+        mark = chat.mark()
+        s.instruct("press", "use")
+        chat.wait_for("The breath seeps into your compass", mark, 30)
+        time.sleep(0.5)
+        off = s.inv()["offHand"]
+        c.check(f"a fortress compass called {before} is then called {expected}", before and off.get("name") == expected
+                and off.get("attuned") == "explorerstools:end_city", off)
+
+    # Dragon's breath doesn't get in the way of what is in the other hand.
+    s.c(f"clear {BOT}")
+    s.hold("minecraft:golden_apple", 2, hand="off")
+    s.hold(BREATH, 1)
+    s.instruct("hold", "use 50")
+    time.sleep(3.5)
+    inv = s.inv()
+    c.check("breath in the main hand, food in the off hand: it is eaten", inv["offHand"].get("count") == 1 and inv["mainHand"]["id"] == BREATH, inv)
+    s.c(f"clear {BOT}")
+    s.hold(BREATH, 1)
+    mark = chat.mark()
+    s.instruct("press", "use")
+    c.check("an empty off hand is still told to hold a compass", chat.wait_for("Try holding a compass", mark, 3), chat.since(mark)[-160:])
     s.c(f"clear {BOT}")
     s.tp(5000.5, 63, 5000.5)
     return c.summary()

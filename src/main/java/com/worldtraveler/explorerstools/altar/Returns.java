@@ -5,8 +5,11 @@ import com.worldtraveler.explorerstools.ModLang;
 import com.worldtraveler.explorerstools.ModTags;
 import com.worldtraveler.explorerstools.advancement.Milestone;
 import com.worldtraveler.explorerstools.advancement.MilestoneTrigger;
+import com.worldtraveler.explorerstools.afk.AfkManager;
+import com.worldtraveler.explorerstools.compat.sable.ShipPositions;
 import com.worldtraveler.explorerstools.config.Feature;
 import com.worldtraveler.explorerstools.config.ServerConfig;
+import com.worldtraveler.explorerstools.event.CampfireRespawn;
 import com.worldtraveler.explorerstools.registry.ModAttachments;
 import com.worldtraveler.explorerstools.util.Feedback;
 import net.minecraft.core.BlockPos;
@@ -130,7 +133,8 @@ public final class Returns {
         if (death.at().dimension() != level.dimension()) {
             return max;
         }
-        return ReturnPrice.forDistance(Math.sqrt(altar.distSqr(death.at().pos())), ServerConfig.RETURN_ALTAR_BLOCKS_PER_OFFERING.get(), max);
+        Vec3 from = CampfireRespawn.SABLE_LOADED ? ShipPositions.inWorld(level, altar) : Vec3.atCenterOf(altar);
+        return ReturnPrice.forDistance(from.distanceTo(Vec3.atCenterOf(death.at().pos())), ServerConfig.RETURN_ALTAR_BLOCKS_PER_OFFERING.get(), max);
     }
 
     private static int count(ServerPlayer player, Item offering) {
@@ -166,6 +170,7 @@ public final class Returns {
             tooFew(player, offering, price);
             return;
         }
+        AfkManager.cancelCountdown(player);
         player.stopRiding();
         RISING.put(player.getUUID(), new Rising(player.getData(ModAttachments.LAST_DEATH), offering, price, player.position(), player.serverLevel()));
         AttributeInstance gravity = player.getAttribute(Attributes.GRAVITY);
@@ -182,7 +187,9 @@ public final class Returns {
     }
 
     private static void tick(ServerPlayer player, Rising rising) {
-        if (!player.isAlive() || player.serverLevel() != rising.level || player.position().distanceToSqr(rising.from) > LEASH * LEASH) {
+        // Someone who goes AFK on the way up is held where they are, and would be pulled back here after paying.
+        if (AfkManager.isAfk(player) || !player.isAlive() || player.serverLevel() != rising.level
+                || player.position().distanceToSqr(rising.from) > LEASH * LEASH) {
             stop(player);
             return;
         }

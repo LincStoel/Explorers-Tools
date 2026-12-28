@@ -128,6 +128,20 @@ def main(s=None):
     st = s.state()
     c.check("and isn't burning 3 seconds later", st["health"] == 20.0 and st["fireTicks"] <= 0, where(st))
 
+    # --- A Return Altar on the ship charges by where the ship is, not by where its blocks are kept.
+    corner = [f"{spawn['x'] + 2} {spawn['y'] + i} {spawn['z'] + 2}" for i in (0, 1)] if spawn else []
+    for pos, half in zip(corner, ("lower", "upper")):
+        s.c(f"setblock {pos} explorerstools:return_altar[half={half}]")
+    s.c(f"clear {BOT}")
+    sx, sy, sz = ship_position(s)
+    s.look(sx + 4, SURFACE_Y, sz + 4, sx + 2, sy + 1.2, sz + 2, settle=2)
+    mark = chat.mark()
+    s.instruct("press", "use")
+    c.check("a Return Altar on the ship, for a death nearby: costs 1", chat.wait_for("an offering of 1...", mark, 3), chat.since(mark)[-200:])
+    for pos in reversed(corner):
+        s.c(f"setblock {pos} minecraft:air")
+    s.c("kill @e[type=item]")
+
     # --- Fallen out of the world (void rescue): the same place, alive.
     s.tp(X0 + 0.5, -80, Z0 + 0.5)
     time.sleep(4)

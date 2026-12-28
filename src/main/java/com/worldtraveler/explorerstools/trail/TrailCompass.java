@@ -77,7 +77,8 @@ public final class TrailCompass {
     /** An event rather than the block's own use, which vanilla skips for a crouching player with something in hand. */
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         ItemStack stack = event.getItemStack();
-        if (!stack.is(Items.COMPASS) || !Feature.CAIRNS.isEnabled()
+        // The event comes before vanilla's own spectator check.
+        if (!stack.is(Items.COMPASS) || !Feature.CAIRNS.isEnabled() || event.getEntity().isSpectator()
                 || !(event.getLevel().getBlockState(event.getPos()).getBlock() instanceof CairnBlock)) {
             return;
         }
@@ -127,11 +128,17 @@ public final class TrailCompass {
                 Feedback.actionBar(player, ModLang.TRAIL_DESELECTED);
                 return;
             }
-            if (!TrailGraph.inRange(selected, cairn, range) && !trail.linked(selected, cairn)) {
-                Feedback.actionBar(player, ModLang.TRAIL_TOO_FAR, range); // still selected, to try a nearer one
+            SELECTED.remove(player.getUUID());
+            boolean reachable = TrailGraph.inRange(selected, cairn, range) || trail.linked(selected, cairn);
+            if (!reachable && trail.contains(cairn)) {
+                Feedback.actionBar(player, ModLang.TRAIL_TOO_FAR, range);
                 return;
             }
-            SELECTED.remove(player.getUUID());
+            if (!reachable) {
+                // Selected and walked away from: a new cairn joins the trail as if nothing had been.
+                join(player, level, trails, name, title, cairn, range);
+                return;
+            }
             trail.joinAlone(cairn);
             boolean linked = trail.toggle(selected, cairn);
             trails.changed();
@@ -148,7 +155,12 @@ public final class TrailCompass {
             mark(level, cairn, 1.5F);
             return;
         }
-        trail = trails.getOrCreate(name, title.getString().strip());
+        join(player, level, trails, name, title, cairn, range);
+    }
+
+    /** Adds a cairn to the trail, linked to the nearest on it. */
+    private static void join(ServerPlayer player, ServerLevel level, CairnTrails trails, String name, Component title, BlockPos cairn, int range) {
+        TrailGraph trail = trails.getOrCreate(name, title.getString().strip());
         boolean first = trail.isEmpty();
         int links = trail.join(cairn, range);
         trails.changed();

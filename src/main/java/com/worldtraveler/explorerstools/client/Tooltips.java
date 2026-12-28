@@ -4,6 +4,7 @@ import com.worldtraveler.explorerstools.ExplorersTools;
 import com.worldtraveler.explorerstools.ModLang;
 import com.worldtraveler.explorerstools.attunement.Attunement;
 import com.worldtraveler.explorerstools.attunement.Attunements;
+import com.worldtraveler.explorerstools.config.Feature;
 import com.worldtraveler.explorerstools.item.MossyAmethystItem;
 import com.worldtraveler.explorerstools.registry.ModDataComponents;
 import com.worldtraveler.explorerstools.registry.ModItems;
@@ -59,13 +60,15 @@ public final class Tooltips {
             return;
         }
         // Any attunement item, the Fortress Finder or one a datapack defines.
-        Attunements.forItem(minecraft.level.registryAccess(), stack).ifPresent(holder -> {
-            Attunement attunement = holder.value();
-            attunement.description().ifPresent(tooltip::add);
-            if (attunement.consume()) {
-                tooltip.add(Component.translatable(ModLang.TIP_CONSUMED).withStyle(ChatFormatting.DARK_GRAY));
-            }
-        });
+        if (Feature.COMPASS_ATTUNEMENT.isEnabled()) {
+            Attunements.forItem(minecraft.level.registryAccess(), stack).ifPresent(holder -> {
+                Attunement attunement = holder.value();
+                attunement.description().ifPresent(tooltip::add);
+                if (attunement.consume()) {
+                    tooltip.add(Component.translatable(ModLang.TIP_CONSUMED).withStyle(ChatFormatting.DARK_GRAY));
+                }
+            });
+        }
         addDistance(stack, tooltip, minecraft.player);
     }
 

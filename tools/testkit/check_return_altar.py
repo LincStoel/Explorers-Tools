@@ -95,6 +95,33 @@ def main(s=None):
     c.check("a second return from the same death is refused", chat.wait_for("no death to return to", mark, 3) and emeralds(s) == 20,
             chat.since(mark)[-200:])
 
+    # Going AFK. A countdown running when the offering is made is called off, and AFK on the way up ends the return.
+    s.c(f"clear {BOT}")  # or it would pick its own emeralds up again on returning
+    s.tp(DEATH_X + 0.5, 100, DEATH_Z + 0.5)
+    time.sleep(2.5)
+    die(s)
+    at_altar(s)
+    s.c(f"clear {BOT}")
+    s.hold(EMERALD, 20)
+    s.instruct("cmd", "afk")
+    time.sleep(1.5)
+    counting = s.state()["afkCountdown"]
+    s.instruct("press", "use")
+    time.sleep(0.7)
+    c.check("an offering calls off an /afk countdown", counting > 0 and s.state()["afkCountdown"] <= 0, (counting, s.state()["afkCountdown"]))
+    s.c(f"afk {BOT}")
+    time.sleep(4)
+    st = s.state()
+    c.check("AFK on the way up: not moved, not charged", st["afk"] and abs(st["x"] - ALTAR[0]) < 4 and emeralds(s) == 20,
+            (st["afk"], st["x"], emeralds(s)))
+    s.c(f"afk {BOT}")
+    at_altar(s)
+    offer(s, 20)
+    time.sleep(6)
+    st = s.state()
+    c.check("the death is still there to return to, and they stay there", abs(st["x"] - DEATH_X) < 3 and emeralds(s) == 20 - price,
+            (st["x"], emeralds(s)))
+
     # Offering dropped on the way up: set down, not moved.
     s.tp(DEATH_X + 0.5, 100, DEATH_Z + 0.5)
     time.sleep(2.5)
@@ -152,6 +179,27 @@ def main(s=None):
     st = s.state()
     c.check("a death in the void: returned to the last ground stood on",
             st["dimension"] == end and math.dist((st["x"], st["y"], st["z"]), (3000.5, 100, 3000.5)) < 4, (st["dimension"], st["x"], st["y"], st["z"]))
+
+    # Without the right tool, the upper half gives nothing either.
+    s.tp(X0 + 0.5, SURFACE_Y, Z0 + 0.5)
+    time.sleep(2)
+    s.c(f"clear {BOT}")
+    s.c("kill @e[type=minecraft:item]")
+    s.hold("minecraft:stick", 1)
+    s.c(f"effect give {BOT} minecraft:haste 60 20 true")
+    s.look(ALTAR[0] - 1.5, SURFACE_Y, Z0 + 0.5, ALTAR[0] + 0.5, SURFACE_Y + 1.6, Z0 + 0.5, settle=1.5)
+    s.instruct("hold", "attack 400")
+    s.wait(lambda: s.c(f"ettest block {ALTAR[0]} {ALTAR[1] + 1} {ALTAR[2]}").strip() == "minecraft:air", timeout=20)
+    s.instruct("release", "attack")
+    time.sleep(1.5)
+    blocks = [s.c(f"ettest block {ALTAR[0]} {ALTAR[1] + i} {ALTAR[2]}").strip() for i in (0, 1)]
+    count = sum(i["count"] for i in s.inv().get("slots", []) if i["id"] == "explorerstools:return_altar")
+    on_ground = s.c(f"ettest drops {ALTAR[0]} {ALTAR[1]} {ALTAR[2]} 5")
+    c.check("breaking the upper half by hand takes both and gives nothing", blocks == ["minecraft:air"] * 2
+            and count + on_ground.count("return_altar") == 0, (blocks, count, on_ground))
+    s.c(f"effect clear {BOT}")
+    s.c(f"setblock {ALTAR[0]} {ALTAR[1]} {ALTAR[2]} explorerstools:return_altar[facing=west,half=lower]")
+    s.c(f"setblock {ALTAR[0]} {ALTAR[1] + 1} {ALTAR[2]} explorerstools:return_altar[facing=west,half=upper]")
 
     # Breaking either half takes both, and drops one altar.
     s.tp(X0 + 0.5, SURFACE_Y, Z0 + 0.5)
