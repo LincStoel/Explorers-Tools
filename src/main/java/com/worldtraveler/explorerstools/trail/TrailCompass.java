@@ -35,7 +35,7 @@ import java.util.UUID;
 
 /**
  * A named compass marks a trail of cairns: used on a cairn it adds it to the trail of that name, and held it shows the
- * trail. The name alone is the trail, so a lost compass can be replaced and a friend can follow with their own.
+ * trail. A plain compass used on a cairn takes the name of the trail it is on. The name alone is the trail, so a lost compass can be replaced and a friend can follow with their own.
  */
 public final class TrailCompass {
 
@@ -91,7 +91,11 @@ public final class TrailCompass {
     private static void use(ServerPlayer player, ServerLevel level, BlockPos cairn, ItemStack compass) {
         String name = trailOf(compass);
         if (name.isEmpty()) {
-            Feedback.actionBar(player, compass.has(DataComponents.LODESTONE_TRACKER) ? ModLang.TRAIL_COMPASS_TAKEN : ModLang.TRAIL_NEED_NAME);
+            if (compass.has(DataComponents.LODESTONE_TRACKER)) {
+                Feedback.actionBar(player, ModLang.TRAIL_COMPASS_TAKEN);
+            } else {
+                follow(player, level, cairn, compass);
+            }
             return;
         }
         Component title = compass.getHoverName();
@@ -144,7 +148,7 @@ public final class TrailCompass {
             mark(level, cairn, 1.5F);
             return;
         }
-        trail = trails.getOrCreate(name);
+        trail = trails.getOrCreate(name, title.getString().strip());
         boolean first = trail.isEmpty();
         int links = trail.join(cairn, range);
         trails.changed();
@@ -157,6 +161,23 @@ public final class TrailCompass {
         } else {
             Feedback.actionBar(player, ModLang.TRAIL_JOINED_ALONE, title, range);
         }
+    }
+
+    /** Gives a plain compass the name of the trail this cairn is on. Just one of a stack, which stays in the hand. */
+    private static void follow(ServerPlayer player, ServerLevel level, BlockPos cairn, ItemStack compass) {
+        String title = CairnTrails.of(level).titleAt(cairn).orElse(null);
+        if (title == null) {
+            Feedback.actionBar(player, ModLang.TRAIL_NEED_NAME);
+            return;
+        }
+        ItemStack rest = compass.copyWithCount(compass.getCount() - 1);
+        compass.setCount(1);
+        compass.set(DataComponents.CUSTOM_NAME, Component.literal(title));
+        if (!rest.isEmpty()) {
+            player.getInventory().placeItemBackInInventory(rest);
+        }
+        Feedback.actionBar(player, ModLang.TRAIL_FOLLOWING, compass.getHoverName());
+        mark(level, cairn, 1.2F);
     }
 
     private static void mark(ServerLevel level, BlockPos cairn, float pitch) {

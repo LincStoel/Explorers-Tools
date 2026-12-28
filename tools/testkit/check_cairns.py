@@ -163,7 +163,7 @@ def main(s=None):
         return ok, chat.since(mark)[-160:]
 
     s.hold("minecraft:compass", 1)
-    c.check("an unnamed compass is asked for a name", *mark_with(line[0], "Name the compass in an anvil"))
+    c.check("a plain compass on a cairn with no trail is asked for a name", *mark_with(line[0], "isn't on a trail yet"))
     compass(s, "North Road")
     c.check("a cairn of two stones is too short", *mark_with(short, "at least 3 stones"))
     c.check("the first cairn starts the trail", *mark_with(line[0], "North Road starts here"))
@@ -191,6 +191,39 @@ def main(s=None):
     s.c(f"""item replace entity {BOT} weapon.mainhand with minecraft:compass[custom_name='"North Road"',lodestone_tracker={{tracked:false}}]""")
     time.sleep(0.4)
     c.check("a compass that points somewhere can't mark a trail", *mark_with(line[1], "already points somewhere"))
+
+    # --- A plain compass picks up the trail
+    s.c(f"clear {BOT}")
+    s.hold("minecraft:compass", 3)
+    ok, said = mark_with(line[1], "now follows North Road")
+    held = s.c(f"data get entity {BOT} SelectedItem")
+    plain = sum(i["count"] for i in s.inv().get("slots", []) if i["id"] == "minecraft:compass")
+    c.check("a plain compass takes the trail's name, as first written", ok and "North Road" in held, (said, held))
+    c.check("just one of the stack, and none are lost", "count: 1" in held and plain == 3, (held, plain))
+    time.sleep(2)
+    c.check("and shows the trail at once", client_report(s, "trail-followed").get("trail", "").startswith("2 1"))
+    c.check("following changed nothing on the trail", trail(s, "north road")["cairns"] == 3 and len(trail(s, "north road")["links"]) == 2)
+
+    # --- Tall cairns are one cairn, whichever block is used
+    s.c(f"clear {BOT}")
+    tall = [(X0 - 6, Y, Z0 + 6), (X0 + 6, Y, Z0 + 6)]
+    for pos in tall:
+        build(s, pos, 10)
+    part = lambda pos, up: (pos[0], pos[1] + up, pos[2])
+    compass(s, "Tall Way")
+    c.check("the top block of a tall cairn starts a trail", *mark_with(part(tall[0], 2), "Tall Way starts here"))
+    c.check("the bottom block is that same cairn", *mark_with(tall[0], "Cairn selected"))
+    c.check("so is the middle one", *mark_with(part(tall[0], 1), "no longer selected"))
+    c.check("another joins by its middle", *mark_with(part(tall[1], 1), "Added to Tall Way"))
+    t = trail(s, "tall way")
+    c.check("two tall cairns, one link", t["cairns"] == 2 and len(t["links"]) == 1, t)
+    s.hold("minecraft:compass", 1)
+    c.check("a plain compass works on the top block too", *mark_with(part(tall[1], 2), "now follows Tall Way"))
+    s.c(f"setblock {tall[0][0]} {Y + 2} {tall[0][2]} minecraft:air")
+    c.check("made shorter, it is still on the trail", trail(s, "tall way")["cairns"] == 2, trail(s, "tall way"))
+    for pos in tall:
+        s.c(f"fill {pos[0]} {Y} {pos[2]} {pos[0]} {Y + 2} {pos[2]} minecraft:air")
+    s.c("kill @e[type=minecraft:item]")
 
     # --- Leaving
     compass(s, "North Road")

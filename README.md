@@ -71,7 +71,8 @@ Place a stone on the ground to start a cairn, then keep adding to it, as high as
 
 - To link two cairns yourself, use the compass on one that's already on the trail to select it, then on another. Do it again to unlink them.
 - To take a cairn off the trail, crouch and use the compass on it.
-- The name is all that matters, so if you lose the compass, name another one the same. Friends can follow your trail with their own.
+- To follow a trail that's already there, use a plain compass on any of its cairns. The compass takes the trail's name, so friends don't need an anvil, and neither do you if you lose yours. If the cairn is on several trails, you get the one with the most cairns.
+- A cairn counts as one however tall it is, so use the compass on any part of it.
 - A compass that already points at something, like a lodestone or a fortress, can't mark a trail.
 
 Modpacks can add more finders that point at other structures (see [Compass attunements](#compass-attunements)).

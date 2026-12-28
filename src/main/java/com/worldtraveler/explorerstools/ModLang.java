@@ -79,6 +79,7 @@ public final class ModLang {
 
     // Cairn trails
     public static final String TRAIL_NEED_NAME = MSG + "trail.need_name";
+    public static final String TRAIL_FOLLOWING = MSG + "trail.following";
     public static final String TRAIL_COMPASS_TAKEN = MSG + "trail.compass_taken";
     public static final String TRAIL_TOO_SHORT = MSG + "trail.too_short";
     public static final String TRAIL_STARTED = MSG + "trail.started";
