@@ -46,8 +46,8 @@ public class ReturnAltarBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
 
-    private static final VoxelShape LOWER = Shapes.or(box(0, 0, 0, 16, 2, 16), box(1, 2, 1, 15, 8, 15), box(2, 8, 2, 14, 16, 14));
-    private static final VoxelShape UPPER = box(2, 0, 2, 14, 15, 14);
+    private static final VoxelShape LOWER = Shapes.or(box(0, 0, 0, 16, 2, 16), box(2, 2, 2, 14, 16, 14));
+    private static final VoxelShape UPPER = box(2, 0, 2, 14, 16, 14);
 
     public ReturnAltarBlock(Properties properties) {
         super(properties);

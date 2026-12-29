@@ -176,6 +176,17 @@ def main(s=None):
     s.c(f"setblock {A[0]} {Y - 1} {A[2]} minecraft:stone")
     s.c("kill @e[type=minecraft:item]")
 
+    # --- Moved by command: it goes whole, and drops nothing
+    build(s, A, 3)
+    to = (A[0] + 3, Y, A[2])
+    s.c(f"clone {A[0]} {Y} {A[2]} {A[0]} {Y} {A[2]} {to[0]} {to[1]} {to[2]} replace move")
+    time.sleep(0.5)
+    drops = s.c(f"ettest drops {A[0]} {A[1]} {A[2]} 8")
+    c.check("/clone move: all its stones arrive and none drop", block(s, A) == "minecraft:air" and len(sizes(s, to)) == 3
+            and "small_stone" not in drops, (data(s, to), drops))
+    s.c(f"setblock {to[0]} {to[1]} {to[2]} minecraft:air")
+    s.c("kill @e[type=minecraft:item]")
+
     # --- Any angle: each stone keeps the yaw it was laid at
     s.c(f"clear {BOT}")
     give(s, "minecraft:cobblestone", 4)
@@ -223,6 +234,40 @@ def main(s=None):
     c.check("three links now", len(trail(s, "north road")["links"]) == 3, trail(s, "north road"))
     mark_with(line[0], "Cairn selected")
     c.check("the same again unlinks them", *mark_with(line[2], "Cairns unlinked"))
+
+    # --- Mined below the minimum height: still on the trail, until the last stone
+    before = sorted(trail(s, "north road")["links"])
+    s.hold("minecraft:wooden_axe", 1)
+    aim(s, line[1])
+    s.instruct("hold", "attack 400")
+    s.wait(lambda: len(sizes(s, line[1])) < 2, timeout=15, interval=0.05)
+    s.instruct("release", "attack")
+    time.sleep(0.3)
+    c.check("mined down to one stone, it keeps its links",
+            len(sizes(s, line[1])) == 1 and sorted(trail(s, "north road")["links"]) == before, (data(s, line[1]), trail(s, "north road")))
+    compass(s, "North Road")
+    aim(s, line[1], 0.1)
+    mark = chat.mark()
+    click(s)
+    c.check("and the compass still selects it", chat.wait_for("Cairn selected", mark, 2), chat.since(mark)[-160:])
+    click(s)
+
+    # --- The last stone mined: the trail closes up, and it can go back in
+    s.hold("minecraft:wooden_axe", 1)
+    s.instruct("hold", "attack 400")
+    s.wait(lambda: block(s, line[1]) != CAIRN, timeout=15)
+    s.instruct("release", "attack")
+    s.c("kill @e[type=minecraft:item]")
+    t = trail(s, "north road")
+    c.check("the middle cairn gone, its neighbours are linked", t["cairns"] == 2 and len(t["links"]) == 1, t)
+    compass(s, "North Road")
+    time.sleep(2.5)
+    shown = client_report(s, "trail-healed").get("trail", "")
+    c.check("and the compass shows the one link", shown.startswith("1 1"), shown)
+    compass(s, "North Road")
+    build(s, line[1], 3)
+    c.check("built again, it joins", *mark_with(line[1], "Added to North Road"))
+    c.check("back between the two", sorted(trail(s, "north road")["links"]) == before, trail(s, "north road"))
 
     # --- What the client shows
     time.sleep(2.5)

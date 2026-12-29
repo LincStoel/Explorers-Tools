@@ -1,159 +1,205 @@
 # Explorer's Tools
 
-Explorer's Tools is a NeoForge mod full of small tools and tweaks for people who like to wander. Warp out of a deep cave, point a compass at the nearest Nether fortress, hop back to your portal from anywhere in the Nether, and make camp wherever you end up. Every feature can be switched off on its own, so it drops neatly into a modpack. The Explorer's Tools tab on the advancements screen has a hint for each one.
+Howdy! Explorer's Tools is a Minecraft mod for people who like to wander. Warp out of a deep cave, mark a trail with piles of stones, leap off a roof into the saddle, and make camp wherever you end up.
 
-The tools started out in the World Traveler 2 modpack.
+There's nothing to set up. In game, the Explorer's Tools tab on the advancements screen has a hint for each feature, so you can always check there if you forget how something works.
 
-## Contents
+Putting together a modpack or running a server? Skip ahead to [For pack makers](#for-pack-makers).
 
-- [Installation](#installation)
-- [Getting around](#getting-around): [Surface Warper](#surface-warper), [Portal Rods](#portal-rods), [Return Altar](#return-altar)
-- [Finding your way](#finding-your-way): [Fortress Finder](#fortress-finder), [End City Compass](#end-city-compass), [cairns](#cairns)
-- [Making camp](#making-camp): [campfire respawn](#campfire-respawn), [void rescue](#void-rescue)
-- [Animals and villagers](#animals-and-villagers): [saddlebag chests](#saddlebag-chests), [wandering traders](#wandering-traders-that-settle-down)
-- [Fights](#fights): [evoker glow](#evoker-glow), [Wither Skull Fragments](#wither-skull-fragments)
-- [Going AFK](#going-afk)
-- [Optional mods](#optional-mods)
-- [For pack makers](#for-pack-makers): [configuration](#configuration), [datapacks](#datapacks)
+## Where do I start?
 
-## Installation
+| When you... | Try |
+|---|---|
+| are lost deep in a cave | [Surface Warper](#surface-warper) |
+| are far from your portal in the Nether | [Portal Rod](#portal-rod) |
+| died a long way from home | [Return Altar](#return-altar) |
+| need a Nether fortress | [Fortress Finder](#fortress-finder) |
+| need an End city | [End City Compass](#end-city-compass) |
+| want to find your way back somewhere | [Cairns and trails](#cairns-and-trails) |
+| need a spawn point without a bed | [Campfire respawn](#campfire-respawn) |
+| fell out of the world | [Void rescue](#void-rescue) |
+| travel with horses, donkeys or llamas | [Animals](#animals) |
+| want a trader to stick around | [Wandering traders](#wandering-traders) |
+| are hunting evokers or wither skeletons | [Fights](#fights) |
+| need to step away for a minute | [Going AFK](#going-afk) |
 
-Install Explorer's Tools on both the client and the server, along with:
+## Installing
 
-- Minecraft 1.21.1
-- NeoForge 21.1.248 or later
+You'll need Minecraft 1.21.1 and NeoForge 21.1.248 or later. For multiplayer, install the mod on the server and on every player's computer.
 
-Nothing else is required. Ars Nouveau, JEI, Sable and a few of YUNG's mods each add a little extra (see [Optional mods](#optional-mods)).
+Nothing else is required, but [a few other mods](#playing-with-other-mods) add a little extra. JEI is a handy one to have, since it shows all the recipes in game.
 
 ## Getting around
 
 ### Surface Warper
 
-Lost deep underground? Craft a **Mossy Amethyst** from a moss carpet and an amethyst shard. Hold right click with it for 2 seconds to pour 3 levels of experience into it, and you'll get a **Surface Warper**. You need the levels, or the infusion fails.
+Your way out when you're lost deep underground.
 
-Deep in an Overworld cave, hold right click with the warper for 3 seconds to warp to the surface straight above you. Letting go early or taking damage cancels the warp. The warper only works where no daylight reaches, so it won't lift you out of a cave mouth or up onto a floating island. If there's nowhere safe to land directly overhead, the warper checks the columns around you instead.
+1. Craft a **Mossy Amethyst** from a moss carpet and an amethyst shard.
+2. Hold right click with it for 2 seconds. This costs 3 levels of experience and turns it into a **Surface Warper**.
+3. Deep in an Overworld cave, hold right click with the warper for 3 seconds to warp to the surface above you.
 
-Each warper has three uses.
+Each warper is good for three trips. Letting go early or taking damage cancels the warp, so deal with that skeleton first.
 
-### Portal Rods
+The warper only works where no daylight reaches. If it refuses, head a little deeper, or just walk out toward the light!
 
-Craft a **Portal Rod** from two gold nuggets and a crying obsidian, laid out on a diagonal. In the Nether, right click a nether portal with the rod to bind it to that portal, turning it into a **Crying Portal Rod**.
+### Portal Rod
 
-Anywhere in the Nether, crouch and right click with the Crying Portal Rod to drop straight back into its portal. If the portal has been broken, the rod turns back into a plain Portal Rod. Crafting a Crying Portal Rod on its own unbinds it too.
+A quick trip back to your portal from anywhere in the Nether.
+
+1. Craft a **Portal Rod** from a crying obsidian with a gold nugget on either side, laid out on a diagonal from bottom left to top right.
+2. In the Nether, right click a nether portal with the rod. The rod is now a **Crying Portal Rod**, bound to that portal.
+3. When you're ready to go home, crouch and right click with it, and you're back at the portal.
+
+If the portal has been broken, the rod turns back into a plain Portal Rod, ready to bind to another. To unbind one yourself, put it in a crafting grid on its own.
 
 ### Return Altar
 
-Dying far from home is bad enough without the walk back. Craft a **Return Altar** from a totem of undying, three gold blocks and three crying obsidian, and place it near where you respawn.
+Dying far from home is bad enough without the walk back. A **Return Altar** takes you there for a few emeralds.
 
-After you die, walk up to the altar and a small frame appears over its head, showing the offering it wants. That's emeralds, and more of them the further away you died: one for every 64 blocks, up to 32. Dying in another dimension always costs the full 32.
+| | | |
+|---|---|---|
+| Gold block | Totem of undying | Gold block |
+| | Gold block | |
+| Crying obsidian | Crying obsidian | Crying obsidian |
 
-Use the emeralds on the altar and you'll glow, rise slowly off the ground, and then appear where you died, with Resistance III and Regeneration for 10 seconds. The emeralds are only taken as you go. If you died somewhere deadly, like lava or the void, you arrive at the nearest safe spot or the last safe ground you stood on. If there's nowhere safe at all, you stay put and keep your emeralds.
+1. Place the altar near where you respawn. (If you ever move it, use an iron pickaxe or better.)
+2. After you die, walk up to it. A small frame over the altar shows how many emeralds it wants.
+3. Use the emeralds on the altar. You'll glow, rise off the ground, and appear where you died.
 
-Each death is good for one return, and only your latest death counts.
+The price is one emerald for every 64 blocks, up to 32. Coming back from a death in another dimension always costs 32, so it's a good idea to keep half a stack at home.
+
+You arrive with Resistance III and Regeneration for 10 seconds, which should be enough time to grab your stuff. If you died in lava or the void, you'll arrive at a safe spot instead. If there's nowhere safe at all, you stay put and keep your emeralds.
+
+Each death is good for one return, and only your latest death counts. Die again before you use the altar, and the earlier spot is gone.
 
 ## Finding your way
 
 ### Fortress Finder
 
-Surround a lava bucket with four nether bricks to craft a **Fortress Finder**. In the Nether, hold the finder in your main hand and a compass in your off hand, then use it. The finder gets used up, and your compass becomes a **Nether Fortress Compass** that points at the nearest fortress, the way a lodestone compass does. The compass tooltip shows roughly how far away the fortress is.
+1. Craft a **Fortress Finder** from a lava bucket with a nether brick above, below and on each side. (That's the nether brick item, not the block.)
+2. In the Nether, hold the finder in your main hand and a compass in your off hand, then right click.
+
+The finder gets used up, and your compass now points at the nearest fortress. Hover over the compass to see roughly how far you have to go.
 
 ### End City Compass
 
-In the End, hold a bottle of dragon's breath in your main hand and a compass in your off hand, then use it. The compass becomes an **End City Compass**, pointing at an End city. You get the empty bottle back. Each bottle finds a city that hasn't been found this way before, so another one will always send you somewhere new.
+In the End, hold a bottle of dragon's breath in your main hand and a compass in your off hand, then right click. Your compass now points at an End city, and you get the empty bottle back.
 
-### Cairns
+Already looted that one? Use another bottle on a compass. Each bottle finds a city that hasn't been found this way before.
 
-Craft any stone or cobblestone, or blackstone, with a pickaxe to chip it into nine **Small Stones** of the same colour. The pickaxe loses one durability.
+### Cairns and trails
 
-Place a stone on the ground to start a cairn, then keep adding to it, as high as you like. Each stone lies at the exact angle you were facing when you placed it, and starts out large. Use a pickaxe on one to chip it down to medium, then small. Use any block you can chip stones from to build it back up a size, which doesn't use up the block. If the stone is already large, the block is placed as normal. Breaking a cairn takes one stone at a time, always from the top.
+A cairn is a little pile of stones that marks the way. Link a few together, and you can see a path of smoke running between them.
 
-**Marking a trail.** Name a compass in an anvil, and use it on a cairn at least three stones tall. That cairn is now on the trail with the compass's name. Do the same at the next cairn, and the next. Each one links to the nearest two on the trail, up to 64 blocks away. Now hold the compass, and a path of pale smoke runs over the ground from cairn to cairn.
+**Building a cairn**
 
-- To link two cairns yourself, use the compass on one that's already on the trail to select it, then on another. Do it again to unlink them.
-- To take a cairn off the trail, crouch and use the compass on it.
-- To follow a trail that's already there, use a plain compass on any of its cairns. The compass takes the trail's name, so friends don't need an anvil, and neither do you if you lose yours. If the cairn is on several trails, you get the one with the most cairns.
-- A cairn counts as one however tall it is, so use the compass on any part of it.
-- A compass that already points at something, like a lodestone or a fortress, can't mark a trail.
+1. Craft any stone, cobblestone or blackstone together with a pickaxe to get nine **Small Stones** of the same color. You keep the pickaxe, but it loses one durability.
+2. Place a stone on the ground, then keep stacking, as high as you like. Each stone sits at the exact angle you were facing, so turn a little as you go for a natural look.
 
-Modpacks can add more finders that point at other structures (see [Compass attunements](#compass-attunements)).
+To shape a cairn, right click a stone with a pickaxe to make it smaller. Right click it with a block of stone to make it bigger again, which doesn't use up the block. Breaking a cairn takes one stone at a time from the top.
 
-## Making camp
+**Marking a trail**
+
+1. Name a compass in an anvil. The name you pick is the name of the trail.
+2. Build a cairn at least three stones tall, and right click it with the compass.
+3. Do the same at your next cairn, up to 64 blocks away, and keep going.
+4. Hold the compass to see pale smoke run along the ground from cairn to cairn.
+
+**Following a trail**
+
+Right click any cairn on the trail with a plain compass. The compass takes the trail's name and shows you the way, so your friends don't need an anvil. This also works if you lose your own compass.
+
+**Changing a trail**
+
+- **Link two cairns yourself.** Each new cairn links to the nearest two on the trail. To add a link, right click one cairn with the trail's compass, then the other. Do it again to unlink them.
+- **Take a cairn off the trail.** Crouch and right click it with the compass.
+- **Lost a cairn?** Once its last stone is gone, the cairns on either side link up so the trail stays whole. Rebuild it and mark it, and it goes right back in between them.
+
+A compass that already points at something, like a lodestone or a fortress, can't mark or follow a trail.
+
+## Staying alive
 
 ### Campfire respawn
 
-Use a lit campfire with an empty hand to set your respawn point there, just like a bed. When you die, you'll wake up beside the fire (never in it!). With an item in your hand, the campfire works as usual. A shovel still puts it out, food still goes on to cook, and blocks still get placed.
+Right click a lit campfire with an empty hand to set your spawn point there, just like a bed. When you die, you'll wake up beside the fire (never in it!). Soul campfires work too.
 
-Keep it burning! If the campfire has been put out or broken by the time you respawn, the spawn point is gone, like a broken bed, and a message lets you know. Placing your first campfire unlocks an advancement as a reminder of how all this works.
+Keep it burning! If the fire has been put out, broken or boxed in when you respawn, the spawn point is gone.
 
-Campfire spawns work in the Overworld and the Aether by default. Modded campfires count too, as long as they're in the `#minecraft:campfires` tag.
-
-**On an airship?** With Sable installed (and so with Create Aeronautics), a campfire on a ship works the same way. You'll wake beside the fire wherever the ship has flown off to, even when it's parked far out of view.
+Campfires work this way in the Overworld, and in the Aether if you have that mod.
 
 ### Void rescue
 
-Glitched through the floor of the world? Once you're 6 blocks below the bottom, you're brought back to your spawn point, alive and with everything you were carrying. If you were riding an animal, it comes too, and arrives at the nearest spot where it fits. If your spawn point is somewhere too cramped for it, it's put on the surface above, or failing that at the world spawn, and a chat message gives you its coordinates.
+If you glitch through the floor of the Overworld, you're brought back to your spawn point, alive and with everything you were carrying. The animal you were riding comes too. If there's no room for it where you wake up, a chat message tells you where to find it.
 
-It follows the same rules as respawning. If your bed or campfire is gone or blocked, you go to the world spawn and need to set a new spawn point. A respawn anchor doesn't lose a charge. Boats and minecarts stay behind.
+Boats and minecarts stay behind. The End gets no such mercy, so falling into the void there is as deadly as ever.
 
-This only works in the Overworld by default, so falling into the void in the End is as deadly as ever.
-
-## Animals and villagers
+## Animals
 
 ### Saddlebag chests
 
-When a donkey, mule, llama or any other horse-family animal dies with something in its saddlebags, or while wearing horse armor or a carpet, it leaves a chest where it fell instead of scattering its things everywhere. The chest holds everything, saddle and armor included. The saddlebag chest itself becomes that chest, so no extra chest drops.
+When a donkey, mule or llama dies with something in its saddlebags, it leaves a chest where it fell with everything inside. No more chasing your loot down a hillside! A horse wearing armor or a llama wearing a carpet leaves a chest too.
 
-An animal carrying only a saddle, with empty saddlebags or none at all, drops its things the vanilla way. The same goes for one that dies with no free block within 2 blocks.
+If all it had was a saddle, or there's no room nearby for a chest, its things drop on the ground as usual.
 
-### Wandering traders that settle down
+### Saddle landing
 
-Offer a wandering trader an emerald block and it might decide to settle down, turning into a villager of the local biome's type. The odds are 5% on the first try, and 40% once it has turned you down before. Every offer costs one emerald block, whether the trader stays or not.
+Jump off a roof or a ledge onto a saddled horse, and you land in the saddle, ready to ride. The fall doesn't hurt you or the horse, and it doesn't even have to be your horse! Donkeys, mules and camels work too, as long as nobody is riding them. Gliding with an elytra, you fly right past.
+
+Crouch as you fall if you'd rather not get on. If the camera bounce bothers you, turn off View Bobbing in the video settings.
+
+### Trampling
+
+Put armor on your horse and ride it at full speed, and it tramples the hostile mobs it runs over. Each hit does up to half a heart and nudges the mob aside, so think of it as clearing the road rather than winning the fight.
+
+Animals, villagers and other players are safe. Endermen and zombified piglins are too, unless they're already after you.
+
+## Wandering traders
+
+Offer a wandering trader an emerald block, and they might settle down as a villager. The odds are 5% on the first try and 40% on every try after that, so stick with the same trader. Every offer costs an emerald block, whether they stay or not.
 
 ## Fights
 
-### Evoker glow
+**Evokers** glow for 10 seconds whenever they summon vexes, so you can find the caster in all the chaos.
 
-Evokers glow for 10 seconds whenever they summon vexes, so you can find the caster in all the chaos.
-
-### Wither Skull Fragments
-
-Wither skeletons killed by a player drop a **Wither Skull Fragment** half the time, and more often with Looting (60% at Looting I, plus 10% for each level after that). Nine fragments craft into a wither skeleton skull. Mob farms with no player involved don't get any.
+**Wither skeletons** drop a **Wither Skull Fragment** half the time when a player kills them, and more often with Looting. Nine fragments craft into a wither skeleton skull.
 
 ## Going AFK
 
-Run `/afk` and, after a 3-second countdown, you're parked. Moving, attacking or taking damage during the countdown cancels it. Once you're AFK, you're frozen in place and safe from everything, including hunger, drowning, fire and mobs. You can still chat, but you can't use items, break or place blocks, attack, drop items or open inventories. Other players see an `[afk]` tag on your name. Run `/afk` again to come back.
+Type `/afk` and hold still for 3 seconds. You're now frozen in place and safe from everything, including mobs, hunger, fire and drowning. Type `/afk` again to come back.
 
-By default, AFK players don't count toward sleeping through the night, and mobs don't spawn naturally around them. Servers can also put idle players AFK automatically (off by default), and those players come back on any activity. Operators can toggle anyone with `/afk <player>`.
+While you're away, you can still chat, and other players see an `[afk]` tag on your name. You don't hold anyone up from sleeping through the night, either. Mobs don't spawn naturally around you unless an active player is nearby, so a mob farm that relies on natural spawns won't run while you're parked at it.
 
-## Optional mods
+Some servers put idle players AFK automatically. If that happens to you, just move the camera or click to come back.
 
-None of these are required. Each one switches on a little extra with nothing to set up.
+## Playing with other mods
 
-| Mod | What you get |
-|---|---|
-| **Ars Nouveau** (5.13+) | [Structure spell protection](#structure-spell-protection). |
-| **JEI** | Pages for Mossy Amethyst infusion, Portal Rod binding and every compass attunement, including datapack ones. Items from switched-off features are hidden. |
-| **Sable** (2.0.6+), and so **Create Aeronautics** | [Campfire spawn points on ships](#campfire-respawn). |
-| **YUNG's Better Nether Fortresses** | The Fortress Finder points at YUNG's fortresses. When vanilla fortresses are switched off (YUNG's default), finders skip them. |
-| **YUNG's Better Ocean Monuments** | YUNG's monuments are spell-protected. Finders skip vanilla monuments when they're switched off. |
-| **YUNG's Better Desert Temples** | YUNG's desert temples are spell-protected. Finders skip vanilla desert pyramids when they're switched off. |
-| **YUNG's Better Jungle Temples** | Finders skip vanilla jungle pyramids when they're switched off. |
-| **YUNG's Better Mineshafts** | Finders skip vanilla mineshafts (both kinds) when they're switched off. |
-| **YUNG's Better Witch Huts** | Finders skip vanilla swamp huts when they're switched off. |
-| **Integrated Dungeons and Structures (IDAS)** | Finders skip vanilla desert pyramids when IDAS switches them off. |
-| **Integrated Villages** | Finders skip vanilla villages when Integrated Villages switches them off (off by default in that mod). |
+All of these are optional.
 
-Each "skip" reads the other mod's own config, so it follows whatever that mod is set to. Mods like these replace a vanilla structure but leave its placement registered. Without the skip, a search for the vanilla structure would generate chunk after chunk looking for one that never appears.
+- **JEI** shows how to infuse a Mossy Amethyst, bind a Portal Rod and point a compass, along with the usual recipes.
+- **Create Aeronautics** (or anything else that uses Sable 2.0.6 or later) lets you set your spawn point at a campfire on an airship. You'll wake up on board, wherever the ship has flown off to.
+- **RoadWeaver** (2.3.1 or later) roads get a cairn on each shore where they stop at water and carry on across it. Right click one with a plain compass, then hold the compass to see smoke lead over the water to the other side. The same compass shows every crossing you come to. This only happens in land generated after you add both mods.
+- **Via Romana** (3.0 or later) works with cairns in two ways.
+  - If two linked cairns both stand beside the same charted road, the smoke follows the road instead of cutting straight across. It still runs straight if the road is a big detour.
+  - A cairn beside a charted road can be a travel point, just like a sign. Right click it with the Charting Map to set it up, and it takes the name of its trail to start with. After that, left click the cairn to travel, or crouch to take stones off it.
+- **Ars Nouveau** (5.13 or later) spells can't break or move blocks inside ocean monuments, or in the desert temples from YUNG's Better Desert Temples. Your spells still work on mobs in there.
+- **YUNG's structure mods** work with the finders. With Better Nether Fortresses, for example, your Fortress Finder points at the new fortresses.
 
-### Structure spell protection
+## Something not working the way this says?
 
-With Ars Nouveau installed, the Break, Animate Block, Intangible, Pull and Explosion glyphs can't remove or move blocks inside protected structures. Ocean monuments and YUNG's desert temples are protected by default. Only blocks within the structure's own pieces are guarded, so blocks just outside are fair game, even in the same cast. Pull still works on mobs, explosions still hurt, and every other spell works everywhere.
+Servers and modpacks can switch off any feature or change its numbers, so check with whoever runs yours. If that's you, the next section covers every setting and everything you can change with a datapack.
 
 ## For pack makers
 
+Every feature can be switched off on its own, and most of the numbers can be changed.
+
+- [Configuration](#configuration) covers the [feature switches](#feature-switches), the [tunables](#tunables) and [player preferences](#player-preferences).
+- [Datapacks](#datapacks) covers [new compass finders](#compass-attunements), [Surface Warper uses](#surface-warper-uses), [tags](#tags), [recipes](#recipes-and-the-feature_enabled-condition) and [loot](#loot-modifiers-explorerstoolsadd_item).
+- [Structure mods and finders](#structure-mods-and-finders) lists how the finders get along with mods that replace vanilla structures.
+
 ### Configuration
 
-Explorer's Tools has two config files.
+Explorer's Tools has three config files.
 
 #### Feature switches
 
@@ -169,6 +215,8 @@ Explorer's Tools has two config files.
 | `[traderConversion]` | Wandering traders settling down as villagers |
 | `[evokerGlow]` | Evoker glow |
 | `[horseDeathChest]` | Saddlebag chests |
+| `[horseTrample]` | Trampling |
+| `[saddleLanding]` | Saddle landing |
 | `[campfireRespawn]` | Campfire respawn and its advancement |
 | `[voidRescue]` | Void rescue |
 | `[returnAltar]` | Return Altar |
@@ -191,17 +239,29 @@ Explorer's Tools has two config files.
 | `traderConversion` | `traderRefusedBonus` | `0.35` | Added to the chance once the trader has refused an offer. |
 | `evokerGlow` | `evokerGlowTicks` | `200` | How long an evoker glows after summoning vexes. |
 | `evokerGlow` | `evokerGlowRadius` | `15` | When a vex has no owner, evokers within this many blocks glow. |
+| `horseTrample` | `damage` | `1.0` | Damage a trampled mob takes. 1 is half a heart. |
+| `horseTrample` | `knockback` | `0.15` | How hard it is pushed away. An ordinary hit is 0.4. |
 | `campfireRespawn` | `dimensions` | `["minecraft:overworld", "aether:the_aether"]` | Dimensions where a lit campfire sets your respawn point. A spawn point set at a campfire stops working if its dimension is taken off the list. |
 | `voidRescue` | `blocksBelowWorld` | `6` (1 to 64) | How far below the bottom of the world a player has to be. The void starts to hurt at 64. |
 | `voidRescue` | `dimensionListMode` | `WHITELIST` | `WHITELIST` rescues only in the listed dimensions, `BLACKLIST` everywhere except in them. |
 | `voidRescue` | `dimensions` | `["minecraft:overworld"]` | The dimensions that mode applies to. |
 | `returnAltar` | `blocksPerOffering` | `64` | A return costs one offering for every this many blocks. |
 | `returnAltar` | `maxPrice` | `32` | The most a return can cost, and the price from another dimension. |
-| `cairns` | `maxSpacing` | `64` (4 to 160) | How far apart linked cairns can be, in blocks. |
-| `cairns` | `minStones` | `3` (1 to 64) | How many stones tall a cairn must be to mark a trail. |
+| `cairns` | `maxSpacing` | `64` (4 to 160) | How far apart linked cairns can be, in blocks. Links that close the gap left by a removed cairn can be longer. |
+| `cairns` | `minStones` | `3` (1 to 64) | How many stones tall a cairn must be to join a trail. Once on it, it stays until its last stone is gone. |
 | `cairns` | `gameModes` | `["creative", "survival"]` | Game modes whose players can shape cairns and change trails. `adventure` can be added. Anyone else can still follow a trail, except spectators. |
+| `cairns` | `roadCrossings` | `true` | With RoadWeaver, build linked cairns where a road stops at water, on a trail named Crossings. New chunks only. |
+| `cairns` | `roadCrossingMinWidth` | `24` (16 to 1000) | Crossings narrower than this many blocks get no cairns. |
 | `structureSpellProtection` | `protectedEffects` | Break, Animate Block, Intangible, Pull, Explosion | Ars Nouveau glyph ids that can't touch blocks in protected structures. |
 | `structureSpellProtection` | `blockUnderMiningFatigue` | `false` | Also stop those glyphs touching blocks anywhere while the caster has Mining Fatigue. |
+
+#### Player preferences
+
+`config/explorerstools-client.toml` is each player's own, and changes apply as soon as the file is saved.
+
+| Section | Key | Default | Meaning |
+|---|---|---|---|
+| `saddleLanding` | `cameraBounce` | `true` | The camera dips and bounces when you fall into a saddle. Turning off View Bobbing also stops it. |
 
 ### Datapacks
 
@@ -302,7 +362,7 @@ Tags add to the defaults. Put `"replace": true` at the top to start from an empt
 
 #### Recipes and the `feature_enabled` condition
 
-Every bundled recipe is an ordinary JSON recipe that can be overridden at the same path (`data/explorerstools/recipe/<name>.json`). The recipes are `mossy_amethyst`, `fortress_finder`, `portal_rod`, `portal_rod_unbind`, `return_altar`, `small_stone` and `wither_skeleton_skull`. Each one carries the `explorerstools:feature_enabled` condition, which your own recipes, loot modifiers and advancements can use as well. The condition's `feature` is a section name from the common config (`surfaceWarper`, `compassAttunement`, `portalRods`, `witherSkullFragment`, `afk`, `traderConversion`, `evokerGlow`, `horseDeathChest`, `campfireRespawn`, `voidRescue`, `returnAltar`, `cairns` or `structureSpellProtection`).
+Every bundled recipe is an ordinary JSON recipe that can be overridden at the same path (`data/explorerstools/recipe/<name>.json`). The recipes are `mossy_amethyst`, `fortress_finder`, `portal_rod`, `portal_rod_unbind`, `return_altar`, `small_stone` and `wither_skeleton_skull`. Each one carries the `explorerstools:feature_enabled` condition, which your own recipes, loot modifiers and advancements can use as well. The condition's `feature` is a section name from the common config (`surfaceWarper`, `compassAttunement`, `portalRods`, `witherSkullFragment`, `afk`, `traderConversion`, `evokerGlow`, `horseDeathChest`, `horseTrample`, `saddleLanding`, `campfireRespawn`, `voidRescue`, `returnAltar`, `cairns` or `structureSpellProtection`).
 
 For a cheaper Fortress Finder that goes away along with the feature, override `data/explorerstools/recipe/fortress_finder.json`:
 
@@ -351,6 +411,21 @@ Then list it in `data/neoforge/loot_modifiers/global_loot_modifiers.json`:
 }
 ```
 
-## License
+### Structure mods and finders
 
-GPL-3.0-only
+| Mod | What changes |
+|---|---|
+| **YUNG's Better Nether Fortresses** | The Fortress Finder points at YUNG's fortresses. When vanilla fortresses are switched off (YUNG's default), finders skip them. |
+| **YUNG's Better Ocean Monuments** | YUNG's monuments are spell-protected. Finders skip vanilla monuments when they're switched off. |
+| **YUNG's Better Desert Temples** | YUNG's desert temples are spell-protected. Finders skip vanilla desert pyramids when they're switched off. |
+| **YUNG's Better Jungle Temples** | Finders skip vanilla jungle pyramids when they're switched off. |
+| **YUNG's Better Mineshafts** | Finders skip vanilla mineshafts (both kinds) when they're switched off. |
+| **YUNG's Better Witch Huts** | Finders skip vanilla swamp huts when they're switched off. |
+| **Integrated Dungeons and Structures (IDAS)** | Finders skip vanilla desert pyramids when IDAS switches them off. |
+| **Integrated Villages** | Finders skip vanilla villages when Integrated Villages switches them off (off by default in that mod). |
+
+Each "skip" reads the other mod's own config, so it follows whatever that mod is set to. Mods like these replace a vanilla structure but leave its placement registered. Without the skip, a search for the vanilla structure would generate chunk after chunk looking for one that never appears.
+
+## Credits and license
+
+Explorer's Tools started out in the World Traveler 2 modpack, and is licensed under GPL-3.0-only.

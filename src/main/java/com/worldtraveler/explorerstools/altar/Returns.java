@@ -67,6 +67,7 @@ public final class Returns {
         final DeathRecord death;
         final Item offering;
         final int price;
+        /** Where they stood. With the altar on a ship, in the ship's own space, so that it moves along. */
         final Vec3 from;
         final ServerLevel level;
         int ticks;
@@ -172,7 +173,8 @@ public final class Returns {
         }
         AfkManager.cancelCountdown(player);
         player.stopRiding();
-        RISING.put(player.getUUID(), new Rising(player.getData(ModAttachments.LAST_DEATH), offering, price, player.position(), player.serverLevel()));
+        Vec3 from = CampfireRespawn.SABLE_LOADED ? ShipPositions.onShipOf(player.level(), altar, player.position()) : player.position();
+        RISING.put(player.getUUID(), new Rising(player.getData(ModAttachments.LAST_DEATH), offering, price, from, player.serverLevel()));
         AttributeInstance gravity = player.getAttribute(Attributes.GRAVITY);
         if (gravity != null) {
             gravity.addOrUpdateTransientModifier(WEIGHTLESS);
@@ -189,7 +191,7 @@ public final class Returns {
     private static void tick(ServerPlayer player, Rising rising) {
         // Someone who goes AFK on the way up is held where they are, and would be pulled back here after paying.
         if (AfkManager.isAfk(player) || !player.isAlive() || player.serverLevel() != rising.level
-                || player.position().distanceToSqr(rising.from) > LEASH * LEASH) {
+                || player.position().distanceToSqr(leashedTo(rising)) > LEASH * LEASH) {
             stop(player);
             return;
         }
@@ -205,6 +207,10 @@ public final class Returns {
         }
         stop(player);
         complete(player, rising);
+    }
+
+    private static Vec3 leashedTo(Rising rising) {
+        return CampfireRespawn.SABLE_LOADED ? ShipPositions.inWorld(rising.level, rising.from) : rising.from;
     }
 
     /** Ends the rise, however it ended. */

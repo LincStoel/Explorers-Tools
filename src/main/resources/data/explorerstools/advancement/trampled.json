@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "horseTrample"
+    }
+  ],
+  "parent": "explorerstools:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_horse_armor"
+    },
+    "title": {
+      "translate": "advancement.explorerstools.trampled.title"
+    },
+    "description": {
+      "translate": "advancement.explorerstools.trampled.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "explorerstools:milestone",
+      "conditions": {
+        "milestone": "trampled"
+      }
+    }
+  }
+}

@@ -77,6 +77,20 @@ public final class ClientProbe {
         }
     }
 
+    /** How far the camera has been from the riding player's eyes since the last "trace": lowest, highest, latest. */
+    private static final double[] CAMERA = new double[3];
+
+    @SubscribeEvent
+    public static void onFrame(net.neoforged.neoforge.client.event.RenderFrameEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        var camera = mc.gameRenderer.getMainCamera();
+        if (mc.player != null && mc.player.isPassenger() && camera.isInitialized()) {
+            CAMERA[2] = camera.getPosition().y - mc.player.getEyePosition(camera.getPartialTickTime()).y;
+            CAMERA[0] = Math.min(CAMERA[0], CAMERA[2]);
+            CAMERA[1] = Math.max(CAMERA[1], CAMERA[2]);
+        }
+    }
+
     @SubscribeEvent
     public static void onSystemChat(ClientChatReceivedEvent.System event) {
         append("test-chat.txt", (event.isOverlay() ? "[overlay] " : "[chat] ") + event.getMessage().getString()
@@ -140,6 +154,12 @@ public final class ClientProbe {
                 }
             }
             case "closescreen" -> mc.setScreen(null);
+            // As Escape does, for screens that save as they close.
+            case "escape" -> {
+                if (mc.screen != null) {
+                    mc.screen.onClose();
+                }
+            }
             case "quit" -> mc.stop();
             // Look around by some degrees: activity, as far as the server can tell.
             case "turn" -> {
@@ -147,6 +167,8 @@ public final class ClientProbe {
                     mc.player.setYRot(mc.player.getYRot() + Float.parseFloat(arg));
                 }
             }
+            case "trace" -> java.util.Arrays.fill(CAMERA, 0);
+            case "bobbing" -> mc.options.bobView().set(Boolean.parseBoolean(arg));
             case "jei" -> JeiProbe.handle(mc, arg);
             default -> append("test-chat.txt", "[probe] unknown action " + payload.action() + System.lineSeparator());
         }
@@ -225,6 +247,9 @@ public final class ClientProbe {
             line.addProperty("z", mc.player.getZ());
             line.addProperty("yaw", mc.player.getYRot());
             line.addProperty("pitch", mc.player.getXRot());
+            line.addProperty("cameraLowest", CAMERA[0]);
+            line.addProperty("cameraHighest", CAMERA[1]);
+            line.addProperty("cameraNow", CAMERA[2]);
             if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
                     && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
                 line.addProperty("hit", hit.getBlockPos().toShortString() + " "
@@ -238,6 +263,7 @@ public final class ClientProbe {
             }
             line.add("names", names);
             line.addProperty("trail", com.worldtraveler.explorerstools.client.TrailRenderer.describe());
+            line.addProperty("byRoad", String.join("; ", com.worldtraveler.explorerstools.client.TrailRenderer.describeRoads()));
         }
         append("test-client.jsonl", line + System.lineSeparator());
     }

@@ -9,7 +9,12 @@
     "CampfireRespawnMixins$Use",
     "LivingEntityDeathChestMixin",
     "MobAccessor",
-    "SleepStatusMixin"
+    "SaddleLandingMixin",
+    "SleepStatusMixin",
+    "StructureManagerMixin"
+  ],
+  "client": [
+    "SaddleBounceMixin"
   ],
   "injectors": {
     "defaultRequire": 1

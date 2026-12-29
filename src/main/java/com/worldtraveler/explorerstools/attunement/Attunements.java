@@ -40,6 +40,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * Using an attunement item: with a compass in the off hand, one compass is pointed, lodestone-style,
@@ -171,10 +172,11 @@ public final class Attunements {
         if (targets.size() == 0) {
             return null;
         }
-        // Normally false: include structures already located, so this really is the nearest. When true, vanilla marks
-        // each structure it finds, as an explorer map does, and passes over it from then on.
-        Pair<BlockPos, Holder<Structure>> found = level.getChunkSource().getGenerator()
+        // Normally false: include structures already located, so this really is the nearest. When true, those are passed
+        // over, and the one found is marked as located, as by an explorer map.
+        Supplier<Pair<BlockPos, Holder<Structure>>> search = () -> level.getChunkSource().getGenerator()
                 .findNearestMapStructure(level, targets, from, ServerConfig.ATTUNEMENT_SEARCH_RADIUS.get(), attunement.skipLocated());
+        Pair<BlockPos, Holder<Structure>> found = attunement.skipLocated() ? LocatedMarks.markingOnlyTheResult(level, search) : search.get();
         return found == null ? null : found.getFirst();
     }
 

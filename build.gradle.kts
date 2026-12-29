@@ -35,6 +35,26 @@ val sableJar = providers.gradleProperty("sableJar")
 val sableCompanionJar = providers.gradleProperty("sableCompanionJar")
     .orElse("libs/sable-companion-common-1.21.1-1.6.0.jar")
 
+// RoadWeaver (roads between structures) is optional: only compat.roadweaver touches it, and only when
+// it is loaded. Override with -ProadweaverJar=<path>.
+val roadweaverJar = providers.gradleProperty("roadweaverJar")
+    .orElse("libs/roadweaver-neoforge-2.3.1-1.21.1.jar")
+
+// Via Romana (roads with fast travel) is optional: only compat.viaromana touches it, and only when it is
+// loaded. Nexus and the Rosetta jars are nested inside its jar (META-INF/jarjar). Override with
+// -PviaRomanaJar=<path> / -PnexusJar=<path> / -ProsettaJar=<path> / -ProsettaNetworkingJar=<path> /
+// -ProsettaResourcesJar=<path>.
+val viaRomanaJar = providers.gradleProperty("viaRomanaJar")
+    .orElse("libs/via_romana-3.0.3+1.21.1-neoforge.jar")
+val nexusJar = providers.gradleProperty("nexusJar")
+    .orElse("libs/nexus-1.21.1-neoforge-0.1.0.jar")
+val rosettaJar = providers.gradleProperty("rosettaJar")
+    .orElse("libs/rosetta-1.21.1-neoforge-0.2.4.2.jar")
+val rosettaNetworkingJar = providers.gradleProperty("rosettaNetworkingJar")
+    .orElse("libs/rosetta-networking-1.21.1-neoforge-0.2.4.2.jar")
+val rosettaResourcesJar = providers.gradleProperty("rosettaResourcesJar")
+    .orElse("libs/rosetta-resources-1.21.1-neoforge-0.2.4.2.jar")
+
 // Dev-only test harness (see tools/testkit/README.md): a second mod that the
 // test runs load alongside explorerstools. It is never part of the jar.
 val testkit: SourceSet = sourceSets.create("testkit")
@@ -89,10 +109,17 @@ dependencies {
     compileOnly(files(arsJar.get()))
     compileOnly(files(jeiJar.get()))
     compileOnly(files(sableJar.get(), sableCompanionJar.get()))
+    compileOnly(files(roadweaverJar.get()))
+    compileOnly(files(viaRomanaJar.get(), nexusJar.get(), rosettaJar.get(), rosettaNetworkingJar.get(),
+            rosettaResourcesJar.get()))
 
     "testkitImplementation"(sourceSets.main.get().output)
     "testkitCompileOnly"(files(arsJar.get()))
     "testkitCompileOnly"(files(jeiJar.get()))
+    "testkitCompileOnly"(files(viaRomanaJar.get(), nexusJar.get()))
+
+    // RoadWeaver ships an org.lwjgl.opencl module that needs org.lwjgl, which a dedicated server lacks.
+    "testServerAdditionalRuntimeClasspath"("org.lwjgl:lwjgl:3.3.3")
 
     testImplementation(platform("org.junit:junit-bom:6.0.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")

@@ -4,10 +4,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.worldtraveler.explorerstools.ExplorersTools;
 import com.worldtraveler.explorerstools.ModTags;
+import com.worldtraveler.explorerstools.compat.viaromana.RoadRoutes;
+import com.worldtraveler.explorerstools.compat.viaromana.ViaRomanaCompat;
 import com.worldtraveler.explorerstools.trail.TrailCompass;
 import com.worldtraveler.explorerstools.trail.TrailGraph;
 import com.worldtraveler.explorerstools.trail.TrailPayload;
 import com.worldtraveler.explorerstools.trail.TrailProfile;
+import com.worldtraveler.explorerstools.trail.TrailRoute;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LightTexture;
@@ -33,7 +36,8 @@ import java.util.List;
 
 /**
  * Draws the trail of the compass in the player's hand: a ribbon of smoke lying on the ground between linked cairns. It
- * is depth-tested, so hills hide it, and it runs under trees rather than over them.
+ * is depth-tested, so hills hide it, and it runs under trees rather than over them. With Via Romana, it takes the charted
+ * road between two cairns where there is one.
  */
 @EventBusSubscriber(modid = ExplorersTools.MOD_ID, value = Dist.CLIENT)
 public final class TrailRenderer {
@@ -42,7 +46,6 @@ public final class TrailRenderer {
     private static final float FADE_PER_TICK = 0.05F;
     /** Terrain changes and chunks load, so each path is laid again this often. */
     private static final int REBUILD_TICKS = 40;
-    private static final int SAMPLES_PER_BLOCK = 2;
     private static final int SMOOTHING = 2;
     private static final float HOVER = 0.12F;
     private static final float FULL_DISTANCE = 64;
@@ -56,23 +59,26 @@ public final class TrailRenderer {
     /** One link laid over the terrain. A height is NaN where the ground isn't loaded. */
     private static final class Path {
         final TrailGraph.Link link;
-        final int samples;
+        TrailRoute route;
+        boolean byRoad;
+        /** The state of the roads that the route was found in. */
+        long roads = -1;
         float[] heights;
         int builtAt;
 
         Path(TrailGraph.Link link) {
             this.link = link;
-            double dx = link.to().getX() - link.from().getX();
-            double dz = link.to().getZ() - link.from().getZ();
-            samples = Math.max(2, (int) Math.ceil(Math.sqrt(dx * dx + dz * dz) * SAMPLES_PER_BLOCK) + 1);
+            route = TrailRoute.through(List.of(link.from(), link.to()));
         }
 
-        double x(int i) {
-            return Mth.lerp(i / (samples - 1.0), link.from().getX(), link.to().getX()) + 0.5;
-        }
-
-        double z(int i) {
-            return Mth.lerp(i / (samples - 1.0), link.from().getZ(), link.to().getZ()) + 0.5;
+        void findRoute(ClientLevel level) {
+            long now = ViaRomanaCompat.LOADED ? RoadRoutes.revision(level) : -1;
+            if (now != roads) {
+                roads = now;
+                List<BlockPos> points = RoadRoutes.between(level, link.from(), link.to());
+                byRoad = points.size() > 2;
+                route = TrailRoute.through(points);
+            }
         }
     }
 
@@ -89,6 +95,14 @@ public final class TrailRenderer {
     public static String describe() {
         long laid = paths.stream().filter(path -> path.heights != null).count();
         return laid + " " + fade;
+    }
+
+    /** For the test harness: each link that goes by road, as the middle of its smoke. */
+    public static List<String> describeRoads() {
+        return paths.stream().filter(path -> path.byRoad && path.heights != null).map(path -> {
+            int middle = path.route.samples() / 2;
+            return "%.1f %.1f %.1f".formatted(path.route.x[middle], path.heights[middle], path.route.z[middle]);
+        }).toList();
     }
 
     @SubscribeEvent
@@ -125,6 +139,7 @@ public final class TrailRenderer {
                 Path path = paths.get(i);
                 // Spread out, so that they aren't all laid on the same tick.
                 if (path.heights == null || ticks - path.builtAt >= REBUILD_TICKS + i % 10) {
+                    path.findRoute(level);
                     path.heights = lay(level, path);
                     path.builtAt = ticks;
                 }
@@ -144,17 +159,19 @@ public final class TrailRenderer {
     // --- Laying the path
 
     private static float[] lay(ClientLevel level, Path path) {
-        boolean surface = isOnSurface(level, path.link.from()) && isOnSurface(level, path.link.to());
-        float[] ground = new float[path.samples];
-        for (int i = 0; i < path.samples; i++) {
-            int x = Mth.floor(path.x(i));
-            int z = Mth.floor(path.z(i));
+        TrailRoute route = path.route;
+        // A road says how high it runs, and may go through a hill.
+        boolean surface = !path.byRoad && isOnSurface(level, path.link.from()) && isOnSurface(level, path.link.to());
+        float[] ground = new float[route.samples()];
+        for (int i = 0; i < ground.length; i++) {
+            int x = Mth.floor(route.x[i]);
+            int z = Mth.floor(route.z[i]);
             if (!level.hasChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z))) {
                 ground[i] = Float.NaN;
             } else if (surface) {
                 ground[i] = surfaceY(level, x, z);
             } else {
-                ground[i] = floorY(level, x, z, Mth.lerp(i / (path.samples - 1.0F), path.link.from().getY(), path.link.to().getY()));
+                ground[i] = floorY(level, x, z, (float) route.y[i]);
             }
         }
         return TrailProfile.smooth(ground, SMOOTHING);
@@ -221,8 +238,6 @@ public final class TrailRenderer {
         Vec3 camera = event.getCamera().getPosition();
         float time = ticks + partialTick;
         PoseStack pose = event.getPoseStack();
-        pose.pushPose();
-        pose.translate(-camera.x, -camera.y, -camera.z);
         MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
         RenderType type = SmokeType.of(SMOKE);
         VertexConsumer smoke = buffers.getBuffer(type);
@@ -233,27 +248,26 @@ public final class TrailRenderer {
             }
         }
         buffers.endBatch(type);
-        pose.popPose();
     }
 
     private static void draw(Path path, VertexConsumer smoke, PoseStack.Pose pose, Vec3 camera, float time, float halfWidth,
                              float hover, float strength, float drift) {
-        double dx = path.x(path.samples - 1) - path.x(0);
-        double dz = path.z(path.samples - 1) - path.z(0);
-        double length = Math.max(0.001, Math.sqrt(dx * dx + dz * dz));
-        float sideX = (float) (-dz / length);
-        float sideZ = (float) (dx / length);
-        for (int i = 0; i < path.samples - 1; i++) {
+        TrailRoute route = path.route;
+        for (int i = 0; i < route.samples() - 1; i++) {
             float y1 = path.heights[i];
             float y2 = path.heights[i + 1];
             if (Float.isNaN(y1) || Float.isNaN(y2)) {
                 continue;
             }
-            float alpha1 = strength * nearness(path, i, camera);
-            float alpha2 = strength * nearness(path, i + 1, camera);
+            float alpha1 = strength * nearness(route, i, camera);
+            float alpha2 = strength * nearness(route, i + 1, camera);
             if (alpha1 <= 0 && alpha2 <= 0) {
                 continue;
             }
+            float sideX1 = sideX(route, i);
+            float sideZ1 = sideZ(route, i);
+            float sideX2 = sideX(route, i + 1);
+            float sideZ2 = sideZ(route, i + 1);
             float sway1 = sway(i, time);
             float sway2 = sway(i + 1, time);
             float u1 = i * 0.125F + time * drift;
@@ -262,12 +276,19 @@ public final class TrailRenderer {
             float left2 = sway2 - halfWidth;
             float right1 = sway1 + halfWidth;
             float right2 = sway2 + halfWidth;
+            // From the camera, and only then as floats: those are too coarse for positions far out in the world.
+            float x1 = (float) (route.x[i] - camera.x);
+            float x2 = (float) (route.x[i + 1] - camera.x);
+            float z1 = (float) (route.z[i] - camera.z);
+            float z2 = (float) (route.z[i + 1] - camera.z);
+            float top1 = (float) (y1 + hover - camera.y);
+            float top2 = (float) (y2 + hover - camera.y);
             // The texture fades to its edges. Shader packs may give a whole quad the colour of one corner, so that can't.
             float[][] corners = {
-                    {(float) path.x(i) + sideX * left1, y1 + hover, (float) path.z(i) + sideZ * left1, u1, 0, alpha1},
-                    {(float) path.x(i) + sideX * right1, y1 + hover, (float) path.z(i) + sideZ * right1, u1, 1, alpha1},
-                    {(float) path.x(i + 1) + sideX * right2, y2 + hover, (float) path.z(i + 1) + sideZ * right2, u2, 1, alpha2},
-                    {(float) path.x(i + 1) + sideX * left2, y2 + hover, (float) path.z(i + 1) + sideZ * left2, u2, 0, alpha2}};
+                    {x1 + sideX1 * left1, top1, z1 + sideZ1 * left1, u1, 0, alpha1},
+                    {x1 + sideX1 * right1, top1, z1 + sideZ1 * right1, u1, 1, alpha1},
+                    {x2 + sideX2 * right2, top2, z2 + sideZ2 * right2, u2, 1, alpha2},
+                    {x2 + sideX2 * left2, top2, z2 + sideZ2 * left2, u2, 0, alpha2}};
             // Both windings: the render type culls back faces, and the path can be seen from below.
             for (int c = 0; c < 4; c++) {
                 vertex(smoke, pose, corners[c]);
@@ -284,13 +305,30 @@ public final class TrailRenderer {
                 .setNormal(pose, 0, 1, 0);
     }
 
+    /** To the side of the way the route goes here, so that the ribbon keeps its width round a bend and its pieces meet. */
+    private static float sideX(TrailRoute route, int i) {
+        return (float) (-along(route.z, i) / span(route, i));
+    }
+
+    private static float sideZ(TrailRoute route, int i) {
+        return (float) (along(route.x, i) / span(route, i));
+    }
+
+    private static double span(TrailRoute route, int i) {
+        return Math.max(0.001, Math.hypot(along(route.x, i), along(route.z, i)));
+    }
+
+    private static double along(double[] line, int i) {
+        return line[Math.min(line.length - 1, i + 1)] - line[Math.max(0, i - 1)];
+    }
+
     private static float sway(int sample, float time) {
         return Mth.sin(sample * 0.22F + time * 0.035F) * 0.14F;
     }
 
-    private static float nearness(Path path, int i, Vec3 camera) {
-        double dx = path.x(i) - camera.x;
-        double dz = path.z(i) - camera.z;
+    private static float nearness(TrailRoute route, int i, Vec3 camera) {
+        double dx = route.x[i] - camera.x;
+        double dz = route.z[i] - camera.z;
         float distance = (float) Math.sqrt(dx * dx + dz * dz);
         return Mth.clamp((DRAW_DISTANCE - distance) / (DRAW_DISTANCE - FULL_DISTANCE), 0, 1);
     }

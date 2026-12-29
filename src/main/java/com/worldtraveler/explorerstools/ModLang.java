@@ -94,6 +94,11 @@ public final class ModLang {
     public static final String TRAIL_NOT_ON = MSG + "trail.not_on";
     public static final String TRAIL_NOT_ALLOWED = MSG + "trail.not_allowed";
 
+    // Cairns as travel points, with Via Romana
+    public static final String ROAD_NONE_NEAR = MSG + "road.none_near";
+    public static final String ROAD_NOT_READY = MSG + "road.not_ready";
+    public static final String ROAD_NOT_ALLOWED = MSG + "road.not_allowed";
+
     // Advancements (named in data/explorerstools/advancement, listed here so LangKeysTest checks them)
     public static final String ADVANCEMENT_CAMPFIRE_TITLE = "advancement." + ExplorersTools.MOD_ID + ".campfire_respawn.title";
     public static final String ADVANCEMENT_CAMPFIRE_DESCRIPTION = "advancement." + ExplorersTools.MOD_ID + ".campfire_respawn.description";

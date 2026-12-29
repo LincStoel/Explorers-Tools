@@ -9,15 +9,22 @@ import com.worldtraveler.explorerstools.altar.AltarQuotePayload;
 import com.worldtraveler.explorerstools.altar.Returns;
 import com.worldtraveler.explorerstools.compat.ars.ArsCompat;
 import com.worldtraveler.explorerstools.compat.ars.ProtectionConfig;
+import com.worldtraveler.explorerstools.compat.roadweaver.CrossingCairns;
 import com.worldtraveler.explorerstools.compat.sable.ShipCampfireRecords;
+import com.worldtraveler.explorerstools.compat.viaromana.CairnDestinations;
+import com.worldtraveler.explorerstools.compat.viaromana.CairnLinkPayload;
+import com.worldtraveler.explorerstools.compat.viaromana.ViaRomanaCompat;
 import com.worldtraveler.explorerstools.attunement.Attunement;
 import com.worldtraveler.explorerstools.attunement.Attunements;
+import com.worldtraveler.explorerstools.config.ClientConfig;
 import com.worldtraveler.explorerstools.config.CommonConfig;
 import com.worldtraveler.explorerstools.config.FeatureSync;
 import com.worldtraveler.explorerstools.config.Feature;
 import com.worldtraveler.explorerstools.config.ServerConfig;
 import com.worldtraveler.explorerstools.event.CampfireRespawn;
 import com.worldtraveler.explorerstools.event.EvokerGlow;
+import com.worldtraveler.explorerstools.event.HorseTrample;
+import com.worldtraveler.explorerstools.event.SaddleLandingPayload;
 import com.worldtraveler.explorerstools.event.TraderConversion;
 import com.worldtraveler.explorerstools.event.VoidRescue;
 import com.worldtraveler.explorerstools.item.SurfaceWarperItem;
@@ -67,6 +74,7 @@ public final class ExplorersTools {
 
     public ExplorersTools(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, CommonConfig.SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         container.registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC);
         modBus.addListener(ModConfigEvent.Loading.class, this::onConfigChanged);
         modBus.addListener(ModConfigEvent.Reloading.class, this::onConfigChanged);
@@ -91,6 +99,7 @@ public final class ExplorersTools {
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.EntityInteract.class, TraderConversion::onEntityInteract);
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickItem.class, Attunements::onRightClickItem);
         NeoForge.EVENT_BUS.addListener(EntityJoinLevelEvent.class, EvokerGlow::onEntityJoin);
+        NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, HorseTrample::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerRespawnEvent.class, CampfireRespawn::onRespawn);
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Pre.class, VoidRescue::onServerTick);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, VoidRescue::onLoggedOut);
@@ -113,6 +122,13 @@ public final class ExplorersTools {
         if (ARS_LOADED) {
             ArsCompat.init();
         }
+        // The same goes for RoadWeaver's.
+        if (ModList.get().isLoaded("roadweaver")) {
+            CrossingCairns.init();
+        }
+        if (ViaRomanaCompat.LOADED) {
+            CairnDestinations.init();
+        }
     }
 
     private static final boolean ARS_LOADED = ModList.get().isLoaded("ars_nouveau");
@@ -128,7 +144,9 @@ public final class ExplorersTools {
         var registrar = event.registrar(MOD_ID).versioned("3");
         registrar.playToClient(AfkPayload.TYPE, AfkPayload.STREAM_CODEC, AfkClientState::handle);
         registrar.playToClient(AltarQuotePayload.TYPE, AltarQuotePayload.STREAM_CODEC, AltarQuotePayload::handle);
+        registrar.playToClient(SaddleLandingPayload.TYPE, SaddleLandingPayload.STREAM_CODEC, SaddleLandingPayload::handle);
         registrar.playToClient(TrailPayload.TYPE, TrailPayload.STREAM_CODEC, TrailPayload::handle);
+        registrar.playToClient(CairnLinkPayload.TYPE, CairnLinkPayload.STREAM_CODEC, CairnLinkPayload::handle);
         registrar.configurationToClient(FeatureSync.Payload.TYPE, FeatureSync.Payload.STREAM_CODEC, FeatureSync::handle);
     }
 

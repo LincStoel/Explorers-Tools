@@ -58,7 +58,7 @@ public class ReturnAltarRenderer implements BlockEntityRenderer<ReturnAltarBlock
         float half = (ITEM_SIZE + 0.05F + textWidth) / 2 + 0.07F;
 
         pose.pushPose();
-        pose.translate(0.5, 2.3 + Mth.sin(time * 0.06F) * 0.03 + (fade - 1) * 0.15, 0.5);
+        pose.translate(0.5, 2.36 + Mth.sin(time * 0.06F) * 0.03 + (fade - 1) * 0.15, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(180 - Minecraft.getInstance().gameRenderer.getMainCamera().getYRot()));
         // From here +x is the viewer's right, and +z is toward them.
         Matrix4f matrix = pose.last().pose();

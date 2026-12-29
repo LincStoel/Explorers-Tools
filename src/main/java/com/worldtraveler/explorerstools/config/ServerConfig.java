@@ -32,6 +32,9 @@ public final class ServerConfig {
     public static final ModConfigSpec.IntValue EVOKER_GLOW_TICKS;
     public static final ModConfigSpec.IntValue EVOKER_GLOW_RADIUS;
 
+    public static final ModConfigSpec.DoubleValue HORSE_TRAMPLE_DAMAGE;
+    public static final ModConfigSpec.DoubleValue HORSE_TRAMPLE_KNOCKBACK;
+
     public static final ModConfigSpec.ConfigValue<List<? extends String>> CAMPFIRE_RESPAWN_DIMENSIONS;
 
     public static final ModConfigSpec.IntValue VOID_RESCUE_BLOCKS_BELOW;
@@ -44,6 +47,8 @@ public final class ServerConfig {
     public static final ModConfigSpec.IntValue CAIRN_MAX_SPACING;
     public static final ModConfigSpec.IntValue CAIRN_MIN_STONES;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> CAIRN_GAME_MODES;
+    public static final ModConfigSpec.BooleanValue CAIRN_ROAD_CROSSINGS;
+    public static final ModConfigSpec.IntValue CAIRN_ROAD_CROSSING_MIN_WIDTH;
 
     public static final ModConfigSpec.ConfigValue<List<? extends String>> PROTECTED_EFFECTS;
     public static final ModConfigSpec.BooleanValue BLOCK_UNDER_MINING_FATIGUE;
@@ -100,6 +105,15 @@ public final class ServerConfig {
                 .defineInRange("evokerGlowRadius", 15, 0, 64);
         builder.pop();
 
+        builder.push(Feature.HORSE_TRAMPLE.id());
+        HORSE_TRAMPLE_DAMAGE = builder
+                .comment("Damage an armored horse at full speed deals to a hostile mob it runs over. 1 is half a heart.")
+                .defineInRange("damage", 1.0, 0.0, 100.0);
+        HORSE_TRAMPLE_KNOCKBACK = builder
+                .comment("How hard the mob is pushed away from the horse. An ordinary hit is 0.4.")
+                .defineInRange("knockback", 0.15, 0.0, 5.0);
+        builder.pop();
+
         builder.push(Feature.CAMPFIRE_RESPAWN.id());
         CAMPFIRE_RESPAWN_DIMENSIONS = builder
                 .comment("Dimensions where using a lit campfire (any block in #minecraft:campfires) with an empty hand sets your respawn point.",
@@ -135,16 +149,24 @@ public final class ServerConfig {
 
         builder.push(Feature.CAIRNS.id());
         CAIRN_MAX_SPACING = builder
-                .comment("The furthest apart two linked cairns can be, in blocks. Links already made stay if this is lowered.")
+                .comment("The furthest apart two linked cairns can be, in blocks. Links already made stay if this is lowered,",
+                        "and a link that closes the gap left by a removed cairn can be longer.")
                 .defineInRange("maxSpacing", 64, 4, 160);
         CAIRN_MIN_STONES = builder
-                .comment("How many stones tall a cairn has to be to mark a trail.")
+                .comment("How many stones tall a cairn has to be to join a trail. Once on it, it stays until its last stone is gone.")
                 .defineInRange("minStones", 3, 1, 64);
         CAIRN_GAME_MODES = builder
                 .comment("The game modes whose players can shape cairns and change trails: survival, creative, adventure.",
                         "Anyone else can still follow a trail. Spectators can never change one.",
                         "Laying and mining stones is up to the game's own rules, as for any block.")
                 .defineListAllowEmpty("gameModes", List.of("creative", "survival"), () -> "adventure", ServerConfig::isPlayingMode);
+        CAIRN_ROAD_CROSSINGS = builder
+                .comment("With RoadWeaver: where a road stops at water and goes on across it, build a cairn on each bank, linked on a",
+                        "trail named Crossings. Only in chunks generated from then on.")
+                .define("roadCrossings", true);
+        CAIRN_ROAD_CROSSING_MIN_WIDTH = builder
+                .comment("Leave out crossings narrower than this many blocks, where the road is easy to see across the water.")
+                .defineInRange("roadCrossingMinWidth", 24, 16, 1000);
         builder.pop();
 
         builder.push(Feature.STRUCTURE_SPELL_PROTECTION.id());

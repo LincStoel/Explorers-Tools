@@ -8,6 +8,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -18,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** The one to four stones in a cairn block, bottom first. */
-public class CairnBlockEntity extends BlockEntity {
+public class CairnBlockEntity extends BlockEntity implements Clearable {
 
     private static final String STONES = "stones";
 
@@ -64,6 +65,13 @@ public class CairnBlockEntity extends BlockEntity {
         List<CairnStone> taken = stones;
         stones = List.of();
         return taken;
+    }
+
+    /** Before something else takes the block's place: /setblock, /clone, or a Sable ship that has copied it. The stones don't drop. */
+    @Override
+    public void clearContent() {
+        set(List.of());
+        setChanged();
     }
 
     private void change(List<CairnStone> changed) {

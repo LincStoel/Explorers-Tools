@@ -226,6 +226,51 @@ public final class TestCommands {
                             StructureStart start = chunk.getStartForStructure(structure);
                             return reply(ctx, String.valueOf(start != null && start.isValid()));
                         })))));
+        // How often the structure starting in the chunk holding (x, z) has been located, or -1 without one.
+        root.then(Commands.literal("located").then(Commands.argument("structure", ResourceLocationArgument.id())
+                .then(Commands.argument("x", IntegerArgumentType.integer()).then(Commands.argument("z", IntegerArgumentType.integer())
+                        .executes(ctx -> {
+                            ServerLevel level = ctx.getSource().getLevel();
+                            Structure structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE)
+                                    .get(ResourceLocationArgument.getId(ctx, "structure"));
+                            StructureStart start = structure == null ? null : level.getChunk(IntegerArgumentType.getInteger(ctx, "x") >> 4,
+                                    IntegerArgumentType.getInteger(ctx, "z") >> 4, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS)
+                                    .getStartForStructure(structure);
+                            return reply(ctx, start == null ? -1 : start.getReferences());
+                        })))));
+        // An attunement's search with skip_located, for any of these structures (ids with spaces between).
+        root.then(Commands.literal("findnew").then(Commands.argument("pos", BlockPosArgument.blockPos())
+                .then(Commands.argument("structures", StringArgumentType.greedyString()).executes(ctx -> {
+                    var targets = java.util.Arrays.stream(StringArgumentType.getString(ctx, "structures").split(" "))
+                            .map(id -> new com.worldtraveler.explorerstools.attunement.Attunement.Target(ResourceLocation.parse(id), false)).toList();
+                    var attunement = new com.worldtraveler.explorerstools.attunement.Attunement(Items.STICK.builtInRegistryHolder(), targets,
+                            java.util.Optional.empty(), Component.literal("Test"), java.util.Optional.empty(), false, true, List.of(),
+                            java.util.Optional.empty(), java.util.Optional.empty(), java.util.Optional.empty());
+                    BlockPos found = com.worldtraveler.explorerstools.attunement.Attunements.findNearest(ctx.getSource().getLevel(), attunement,
+                            BlockPosArgument.getBlockPos(ctx, "pos"));
+                    JsonObject json = new JsonObject();
+                    json.addProperty("found", found != null);
+                    if (found != null) {
+                        json.addProperty("x", found.getX());
+                        json.addProperty("z", found.getZ());
+                    }
+                    return reply(ctx, json);
+                }))));
+        // Loads just the chunk holding (x, z), as at the edge of what a player loads. /forceload loads those around it too.
+        root.then(Commands.literal("loadonly").then(Commands.argument("x", IntegerArgumentType.integer())
+                .then(Commands.argument("z", IntegerArgumentType.integer()).executes(ctx -> {
+                    var chunk = new net.minecraft.world.level.ChunkPos(IntegerArgumentType.getInteger(ctx, "x") >> 4, IntegerArgumentType.getInteger(ctx, "z") >> 4);
+                    ctx.getSource().getLevel().getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.FORCED, chunk, 0, chunk);
+                    return reply(ctx, "ok");
+                }))));
+        // The road banks whose cairn is still to come.
+        root.then(Commands.literal("banks").executes(ctx -> {
+            JsonArray banks = new JsonArray();
+            com.worldtraveler.explorerstools.trail.CairnTrails.of(ctx.getSource().getLevel()).unfinishedBanks().forEach(bank -> banks.add(bank.toShortString()));
+            JsonObject json = new JsonObject();
+            json.add("banks", banks);
+            return reply(ctx, json);
+        }));
         // Every link of a trail in this level, as [x, y, z, x, y, z].
         root.then(Commands.literal("trail").then(Commands.argument("name", StringArgumentType.greedyString()).executes(ctx -> {
             var trail = com.worldtraveler.explorerstools.trail.CairnTrails.of(ctx.getSource().getLevel()).get(StringArgumentType.getString(ctx, "name"));
@@ -265,6 +310,9 @@ public final class TestCommands {
 
         if (ModList.get().isLoaded("ars_nouveau")) {
             com.worldtraveler.explorerstools.testkit.ars.ArsTestCommands.register(root);
+        }
+        if (com.worldtraveler.explorerstools.compat.viaromana.ViaRomanaCompat.LOADED) {
+            com.worldtraveler.explorerstools.testkit.viaromana.RoadTestCommands.register(root);
         }
         dispatcher.register(root);
     }

@@ -2,6 +2,7 @@
 
     python tools/testkit/check_end_city.py
 """
+import random
 import time
 
 from harness import BOT, Chat, Checks, Session, ensure_client
@@ -69,6 +70,35 @@ def main(s=None):
         off = s.inv()["offHand"]
         c.check(f"a fortress compass called {before} is then called {expected}", before and off.get("name") == expected
                 and off.get("attuned") == "explorerstools:end_city", off)
+
+    # The city found is marked, and stays marked once its chunk, saved before the search, has unloaded.
+    x, z = (random.randrange(10000, 90000) for _ in "xz")
+    city = s.json(f"execute in {END} run ettest nearest minecraft:end_city {x} 60 {z} 100")
+    at = f"{city['x']} {city['z']}"
+    s.c(f"execute in {END} run forceload add {at}")
+    loaded = lambda: "passed" in s.c(f"execute in {END} if loaded {city['x']} 60 {city['z']}").lower()
+    s.wait(loaded, timeout=60)
+    time.sleep(3)
+    s.c("save-all flush")
+    located = f"execute in {END} run ettest located minecraft:end_city {at}"
+    before = s.c(located).strip()
+    new = s.json(f"execute in {END} run ettest findnew {x} 60 {z} minecraft:end_city")
+    c.check("a search for a new city finds the nearest and marks it", (new.get("x"), new.get("z")) == (city["x"], city["z"])
+            and (before, s.c(located).strip()) == ("0", "1"), (city, new, before))
+    s.c(f"execute in {END} run forceload remove {at}")
+    s.wait(lambda: not loaded(), timeout=60)
+    time.sleep(20)
+    c.check("and it is still marked after its chunk unloads", s.c(located).strip() == "1", s.c(located))
+
+    # Several kinds at once: only the one it returns is marked.
+    kinds = ["minecraft:mineshaft", "minecraft:shipwreck", "minecraft:trial_chambers", "minecraft:ruined_portal", "minecraft:village_plains"]
+    x, z = (random.randrange(10000, 90000) for _ in "xz")
+    nearest = {kind: s.json(f"ettest nearest {kind} {x} 60 {z} 100") for kind in kinds}
+    new = s.json(f"ettest findnew {x} 60 {z} {' '.join(kinds)}")
+    marks = {kind: s.c(f"ettest located {kind} {at['x']} {at['z']}").strip() for kind, at in nearest.items() if at.get("found")}
+    marked = [kind for kind, times in marks.items() if times == "1"]
+    c.check("a search for several kinds marks only the one it returns", len(marks) > 2 and len(marked) == 1
+            and (nearest[marked[0]]["x"], nearest[marked[0]]["z"]) == (new.get("x"), new.get("z")), (marks, nearest, new))
 
     # Dragon's breath doesn't get in the way of what is in the other hand.
     s.c(f"clear {BOT}")

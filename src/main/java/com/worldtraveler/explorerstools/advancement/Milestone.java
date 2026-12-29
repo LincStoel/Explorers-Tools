@@ -10,6 +10,8 @@ public enum Milestone implements StringRepresentable {
     TRADER_SETTLED("trader_settled"),
     EVOKER_GLOW("evoker_glow"),
     SADDLEBAG_CHEST("saddlebag_chest"),
+    TRAMPLED("trampled"),
+    SADDLE_LANDING("saddle_landing"),
     VOID_RESCUE("void_rescue"),
     SPELL_RESISTED("spell_resisted"),
     RETURNED("returned"),

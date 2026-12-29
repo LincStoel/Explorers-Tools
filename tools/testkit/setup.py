@@ -12,6 +12,11 @@ first-launch screens, and copies runtime mods from libs/ into both mods/ folders
     python tools/testkit/setup.py --no-yung  # back to the vanilla-fortress world
     python tools/testkit/setup.py --sable    # Sable (physics ships), for check_campfire_ship
     python tools/testkit/setup.py --no-sable # remove it again
+    python tools/testkit/setup.py --roads    # RoadWeaver + Better RoadWeaver Slopes with bridges off, on a new world
+    python tools/testkit/setup.py --roads-plain # RoadWeaver alone, on a new world
+    python tools/testkit/setup.py --no-roads # remove them again
+    python tools/testkit/setup.py --via-romana # Via Romana, for check_via_romana
+    python tools/testkit/setup.py --no-via-romana # remove it again
     python tools/testkit/setup.py --reset    # new RCON password and server.properties
 """
 import json
@@ -28,13 +33,19 @@ ALWAYS = ("jei-",)
 ARS = ("ars_nouveau-", "curios-", "geckolib-")
 YUNG = ("YungsApi-", "YungsBetterNetherFortresses-")
 SABLE = ("sable-",)
+ROADS = ("roadweaver-",)
+ROADS_SLOPES = ("better_roadweaver_slopes-",)
+VIA_ROMANA = ("via_romana-",)
+ROADS_WORLDS = {"plain": "world_roads_plain", "slopes": "world_roads"}
 # JEI is client-side in practice, but harmless on the server; keep both folders alike.
 
 
-def sync_mods(dest, with_ars, with_yung, with_sable=False):
+def sync_mods(dest, with_ars, with_yung, with_sable=False, roads=None, with_via_romana=False):
     mods = dest / "mods"
     mods.mkdir(parents=True, exist_ok=True)
     wanted = ALWAYS + (ARS if with_ars else ()) + (YUNG if with_yung else ()) + (SABLE if with_sable else ())
+    wanted += (VIA_ROMANA if with_via_romana else ())
+    wanted += (ROADS if roads else ()) + (ROADS_SLOPES if roads == "slopes" else ())
     for jar in LIBS.glob("*.jar"):
         target = mods / jar.name
         if jar.name.startswith(wanted):
@@ -50,6 +61,28 @@ def ars_installed():
 
 def sable_installed():
     return any((SERVER / "mods").glob("sable-*.jar"))
+
+
+def roads_installed():
+    if not any((SERVER / "mods").glob("roadweaver-*.jar")):
+        return None
+    return "slopes" if any((SERVER / "mods").glob("better_roadweaver_slopes-*.jar")) else "plain"
+
+
+def via_romana_installed():
+    return any((SERVER / "mods").glob("via_romana-*.jar"))
+
+
+def prepare_roads(roads):
+    """Cairns are only built in new chunks, so each install starts from a new world."""
+    shutil.rmtree(SERVER / ROADS_WORLDS[roads], ignore_errors=True)
+    config = SERVER / "config"
+    (config / "roadweaver").mkdir(parents=True, exist_ok=True)
+    # The rest take their defaults. check_road_crossings.py has the same bridge limits.
+    (config / "roadweaver" / "roadweaver.json").write_text(json.dumps({"bridge": {
+        "enabled": True, "maxLengthBlocks": 24, "minLength": 5, "mergeGap": 8}}), encoding="utf-8")
+    if roads == "slopes":
+        (config / "better_roadweaver_slopes-common.toml").write_text("disableBridges = true\n", encoding="utf-8")
 
 
 def yung_installed():
@@ -109,8 +142,24 @@ def main():
         with_sable = False
     else:
         with_sable = sable_installed()
-    sync_mods(SERVER, with_ars, with_yung, with_sable)
-    sync_mods(CLIENT, with_ars, with_yung, with_sable)
+    if "--via-romana" in sys.argv:
+        with_via_romana = True
+    elif "--no-via-romana" in sys.argv:
+        with_via_romana = False
+    else:
+        with_via_romana = via_romana_installed()
+    if "--roads" in sys.argv:
+        roads = "slopes"
+    elif "--roads-plain" in sys.argv:
+        roads = "plain"
+    elif "--no-roads" in sys.argv:
+        roads = None
+    else:
+        roads = roads_installed()
+    for side in (SERVER, CLIENT):
+        sync_mods(side, with_ars, with_yung, with_sable, roads, with_via_romana)
+    if "--roads" in sys.argv or "--roads-plain" in sys.argv:
+        prepare_roads(roads)
     (SERVER / "eula.txt").write_text("eula=true\n", encoding="utf-8")
     props = SERVER / "server.properties"
     if not props.exists() or "--reset" in sys.argv:
@@ -158,11 +207,12 @@ def main():
         "fullscreen:false",
         "",
     ]), encoding="utf-8")
-    set_level_name("world_yung" if with_yung else "world")
+    set_level_name(ROADS_WORLDS[roads] if roads else "world_yung" if with_yung else "world")
     for world in ("world", "world_yung"):
         write_test_datapack(SERVER / world)
     print("ready:", SERVER, CLIENT, "(with Ars)" if with_ars else "(no Ars)", "(with YUNG's)" if with_yung else "(no YUNG's)",
-          "(with Sable)" if with_sable else "(no Sable)")
+          "(with Sable)" if with_sable else "(no Sable)", f"(RoadWeaver: {roads})",
+          "(with Via Romana)" if with_via_romana else "(no Via Romana)")
 
 
 if __name__ == "__main__":

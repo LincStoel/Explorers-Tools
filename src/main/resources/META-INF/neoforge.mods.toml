@@ -50,3 +50,18 @@ type = "optional"
 versionRange = "[2.0.6,)"
 ordering = "NONE"
 side = "BOTH"
+
+[[dependencies.explorerstools]]
+modId = "roadweaver"
+type = "optional"
+versionRange = "[2.3.1-1.21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.explorerstools]]
+modId = "via_romana"
+type = "optional"
+# Any version is fine to have: before 3.0, compat.viaromana does nothing.
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"

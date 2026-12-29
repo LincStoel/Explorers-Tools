@@ -3,6 +3,8 @@
     python tools/testkit/run_all.py            # everything
     python tools/testkit/run_all.py --no-ars   # skip the Ars phase
     python tools/testkit/run_all.py --no-yung  # skip the YUNG's Better Nether Fortresses phase
+    python tools/testkit/run_all.py --no-roads # skip the RoadWeaver (road crossings) phase
+    python tools/testkit/run_all.py --no-via-romana # skip the Via Romana (cairns on charted roads) phase
     python tools/testkit/run_all.py --no-sable # skip the Sable (campfire spawns on ships) phase
 
 1-8 run without Ars or YUNG's; then the feature toggles (two restarts); then a dedicated-server
@@ -14,21 +16,26 @@ import subprocess
 import sys
 
 import check_afk
+import check_altar_ship
 import check_cairns
 import check_campfire_respawn
 import check_campfire_ship
 import check_end_city
 import check_evoker_glow
 import check_horse_chest
+import check_horse_trample
+import check_saddle_landing
 import check_fortress_finder
 import check_items
 import check_loot
 import check_portal_rods
 import check_return_altar
+import check_road_crossings
 import check_spell_protection
 import check_surface_warper
 import check_toggles
 import check_trader
+import check_via_romana
 import check_void_rescue
 import collect
 from harness import (CLIENT, ROOT, SERVER, Checks, Session, ensure_client, log, quit_client, restart_server, server_up,
@@ -58,18 +65,20 @@ def main():
     with_ars = "--no-ars" not in sys.argv
     with_yung = "--no-yung" not in sys.argv
     with_sable = "--no-sable" not in sys.argv
+    with_via_romana = "--no-via-romana" not in sys.argv
+    with_roads = "--no-roads" not in sys.argv
     if server_up():  # start from a known state: no Ars, no YUNG's, fresh server config
         quit_client(Session())
         stop_server()
     for config in (SERVER / "config" / "explorerstools-server.toml", SERVER / "config" / "explorerstools-common.toml",
                    CLIENT / "config" / "explorerstools-common.toml"):
         config.unlink(missing_ok=True)
-    subprocess.run(SETUP + ["--no-ars", "--no-yung", "--no-sable"], check=True)
+    subprocess.run(SETUP + ["--no-ars", "--no-yung", "--no-sable", "--no-roads", "--no-via-romana"], check=True)
     start_server()
     s = Session()
     ensure_client(s)
     for check in (check_items, check_loot, check_portal_rods, check_surface_warper, check_fortress_finder,
-                  check_trader, check_evoker_glow, check_horse_chest, check_campfire_respawn, check_void_rescue,
+                  check_trader, check_evoker_glow, check_horse_chest, check_horse_trample, check_saddle_landing, check_campfire_respawn, check_void_rescue,
                   check_end_city, check_return_altar, check_cairns, check_afk):
         log(f"=== {check.__name__}")
         check.main(Session())
@@ -93,12 +102,35 @@ def main():
         ensure_client(s)
         log("=== check_campfire_ship (Sable)")
         check_campfire_ship.main(Session())
+        log("=== check_altar_ship (Sable)")
+        check_altar_ship.main(Session())
         log("=== check_campfire_respawn (Sable)")
         check_campfire_respawn.main(Session(), phase="campfire-respawn-sable")
         log("=== check_void_rescue (Sable)")
         check_void_rescue.main(Session(), phase="void-rescue-sable")
         subprocess.run(SETUP + ["--no-sable"], check=True)
         boot_check("boot-sable-removed", expect_ars=False)
+    if with_via_romana:
+        subprocess.run(SETUP + ["--via-romana"], check=True)
+        boot_check("boot-with-via-romana", expect_ars=False)
+        log("=== check_via_romana")
+        check_via_romana.main(Session())
+        log("=== check_cairns (Via Romana)")
+        check_cairns.main(Session())
+        subprocess.run(SETUP + ["--no-via-romana"], check=True)
+        boot_check("boot-via-romana-removed", expect_ars=False)
+    if with_roads:
+        for flag, phase in (("--roads", "road-crossings"), ("--roads-plain", "road-crossings-plain")):
+            quit_client(Session())
+            stop_server()
+            subprocess.run(SETUP + [flag], check=True)
+            start_server()
+            log(f"=== check_road_crossings ({flag})")
+            check_road_crossings.main(Session(), phase=phase)
+        quit_client(Session())
+        stop_server()
+        subprocess.run(SETUP + ["--no-roads"], check=True)
+        boot_check("boot-roads-removed", expect_ars=False)
     if with_yung:
         subprocess.run(SETUP + ["--yung"], check=True)
         boot_check("boot-with-yung", expect_ars=False)

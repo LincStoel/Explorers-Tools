@@ -115,14 +115,15 @@ public final class TrailCompass {
             }
             return;
         }
+        TrailGraph trail = trails.get(name);
         int minStones = ServerConfig.CAIRN_MIN_STONES.get();
-        if (CairnBlock.height(level, cairn) < minStones) {
+        // Only to join: one that has lost stones since is still on the trail.
+        if ((trail == null || !trail.contains(cairn)) && CairnBlock.height(level, cairn) < minStones) {
             Feedback.actionBar(player, ModLang.TRAIL_TOO_SHORT, minStones);
             return;
         }
 
         int range = ServerConfig.CAIRN_MAX_SPACING.get();
-        TrailGraph trail = trails.get(name);
         Selection selection = SELECTED.get(player.getUUID());
         BlockPos selected = selection != null && selection.trail.equals(name) && selection.dimension == level.dimension()
                 && trail != null && trail.contains(selection.cairn) ? selection.cairn : null;
@@ -226,12 +227,18 @@ public final class TrailCompass {
         TrailGraph trail = trails.get(name);
         BlockPos at = player.blockPosition();
         List<TrailGraph.Link> near = trail == null ? List.of() : trail.links().stream()
-                .filter(link -> isNear(at, link.from()) || isNear(at, link.to())).limit(MAX_LINKS_SENT).toList();
+                .filter(link -> isNear(at, link)).limit(MAX_LINKS_SENT).toList();
         PacketDistributor.sendToPlayer(player, new TrailPayload(name, player.level().dimension(), near));
     }
 
-    private static boolean isNear(BlockPos at, BlockPos cairn) {
-        return Math.max(Math.abs(at.getX() - cairn.getX()), Math.abs(at.getZ() - cairn.getZ())) <= SYNC_RANGE;
+    /** By the nearest point of the link, not its ends: where cairns were taken away, it can be longer than the range. */
+    private static boolean isNear(BlockPos at, TrailGraph.Link link) {
+        double x = at.getX() - link.from().getX();
+        double z = at.getZ() - link.from().getZ();
+        double dx = link.to().getX() - link.from().getX();
+        double dz = link.to().getZ() - link.from().getZ();
+        double along = Math.clamp((x * dx + z * dz) / Math.max(1, dx * dx + dz * dz), 0.0, 1.0);
+        return Math.max(Math.abs(x - along * dx), Math.abs(z - along * dz)) <= SYNC_RANGE;
     }
 
     public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {

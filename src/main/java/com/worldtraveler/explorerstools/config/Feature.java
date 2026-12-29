@@ -17,6 +17,8 @@ public enum Feature {
     TRADER_CONVERSION("traderConversion", "Wandering trader to villager conversion"),
     EVOKER_GLOW("evokerGlow", "Evokers glow when they summon vexes"),
     HORSE_DEATH_CHEST("horseDeathChest", "Horses, donkeys, llamas and other saddlebag animals leave a chest of their belongings when they die"),
+    HORSE_TRAMPLE("horseTrample", "Armored horses at full speed trample hostile mobs"),
+    SADDLE_LANDING("saddleLanding", "Falling onto the back of a saddled horse puts you in the saddle"),
     CAMPFIRE_RESPAWN("campfireRespawn", "Lit campfires set your respawn point, in the dimensions the server config lists"),
     VOID_RESCUE("voidRescue", "Players who end up below the world are brought back to their spawn point, with the animal they are riding"),
     RETURN_ALTAR("returnAltar", "Return Altar: an offering takes you back to where you last died"),

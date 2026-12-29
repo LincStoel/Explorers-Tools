@@ -2,6 +2,7 @@ package com.worldtraveler.explorerstools.cairn;
 
 import com.mojang.serialization.MapCodec;
 import com.worldtraveler.explorerstools.ModTags;
+import com.worldtraveler.explorerstools.registry.ModBlocks;
 import com.worldtraveler.explorerstools.trail.CairnTrails;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -38,6 +39,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
+import java.util.List;
 
 /**
  * Up to four stones piled in one block. A cairn is a column of these blocks, as tall as you like: stones only ever go on
@@ -89,6 +91,17 @@ public class CairnBlock extends BaseEntityBlock implements SimpleWaterloggedBloc
             stones += cairn.stones().size();
         }
         return stones;
+    }
+
+    /** Stands a finished cairn on the ground at {@code pos}, in place of whatever is there. */
+    public static void build(Level level, BlockPos pos, List<CairnStone> stones) {
+        for (int i = 0; i < stones.size(); i += CairnStone.PER_BLOCK) {
+            BlockPos at = pos.above(i / CairnStone.PER_BLOCK);
+            level.setBlock(at, ModBlocks.CAIRN.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+            if (level.getBlockEntity(at) instanceof CairnBlockEntity cairn) {
+                stones.subList(i, Math.min(i + CairnStone.PER_BLOCK, stones.size())).forEach(cairn::add);
+            }
+        }
     }
 
     // --- Shape and support
@@ -201,7 +214,6 @@ public class CairnBlock extends BaseEntityBlock implements SimpleWaterloggedBloc
         if (cairn.stones().isEmpty()) {
             level.setBlock(top, level.getFluidState(top).createLegacyBlock(), Block.UPDATE_ALL);
         }
-        CairnTrails.recheck(level, pos);
         return false;
     }
 
