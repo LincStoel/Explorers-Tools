@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "glider"
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "accessories"
+      }
+    }
+  ],
+  "replace": false,
+  "icon": "explorerstools:slot/glider",
+  "order": 100,
+  "size": 1
+}

@@ -99,6 +99,18 @@ public final class ModLang {
     public static final String ROAD_NOT_READY = MSG + "road.not_ready";
     public static final String ROAD_NOT_ALLOWED = MSG + "road.not_allowed";
 
+    // Glider (each upgrade's tooltip line is GliderUpgrade.translationKey)
+    public static final String GLIDER_WORN_OUT = MSG + "glider.worn_out";
+    public static final String GLIDER_STORM = MSG + "glider.storm";
+    public static final String TIP_GLIDER = TIP + "glider";
+    public static final String TIP_GLIDER_CRAFTING = TIP + "glider.crafting";
+    public static final String TIP_GLIDER_COPPER = TIP + "glider.copper_lined";
+    public static final String TIP_GLIDER_WAXED = TIP + "glider.waxed";
+    public static final String TIP_GLIDER_FIREPROOF = TIP + "glider.fireproof";
+    public static final String TIP_GLIDER_COPPER_HOW = TIP + "glider.copper_lined.how";
+    public static final String TIP_GLIDER_WAXED_HOW = TIP + "glider.waxed.how";
+    public static final String TIP_GLIDER_FIREPROOF_HOW = TIP + "glider.fireproof.how";
+
     // Advancements (named in data/explorerstools/advancement, listed here so LangKeysTest checks them)
     public static final String ADVANCEMENT_CAMPFIRE_TITLE = "advancement." + ExplorersTools.MOD_ID + ".campfire_respawn.title";
     public static final String ADVANCEMENT_CAMPFIRE_DESCRIPTION = "advancement." + ExplorersTools.MOD_ID + ".campfire_respawn.description";

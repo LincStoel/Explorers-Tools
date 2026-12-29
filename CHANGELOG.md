@@ -5,6 +5,11 @@
 ### Added
 - **Return Altar.** After you die, make an offering at the altar to go back to where it happened, with 10 seconds of Resistance III and Regeneration. The price rises with distance, up to a limit that another dimension always costs. It is only taken as you go.
   - Set `blocksPerOffering` and `maxPrice` under `[returnAltar]` in the server config, and what it accepts with the `explorerstools:return_offering` item tag.
+- **Glider.** A paper wing with a slot of its own in Accessories or Curios. Press jump in mid-air to open it. Smoke from campfires, fires and magma lifts it, including from a campfire on a Sable ship.
+  - Rain wears it 3 times as fast and draws lightning, and the Nether wears it 5 times as fast. Wax, a copper lining and fireproofing, added in an anvil, each stop one of those.
+  - Dye it, and craft it with a banner to put the banner on both wing tips.
+  - It folds when you catch a cable from Ziplines Rezipped or throw a hook from Grappling Hook Mod: Skybound. All of these mods are optional.
+  - Set the wear, the lightning and the height of the smoke under `[glider]` in the server config. Set `thirdPerson` in the client config to stay in first person.
 - **Cairns.** Chip any stone or cobblestone into Small Stones with a pickaxe, pile them up at any angle, and shape them: a pickaxe makes a stone smaller, and any stone or cobblestone block makes it larger without being used up.
 - **Cairn trails.** Use a named compass on cairns to link them, then hold it to see a path of smoke between them. A plain compass used on a cairn picks up the trail it's on. If a cairn is removed, its neighbours link up so the trail stays whole. Set the spacing, height and which game modes can change trails under `[cairns]` in the server config.
 - **RoadWeaver support.** Where a road stops at water and carries on across it, a cairn stands on each shore. Use a plain compass on one to see smoke lead to the other side. Switch it off or set the narrowest crossing with `roadCrossings` and `roadCrossingMinWidth` under `[cairns]` in the server config. RoadWeaver is optional (2.3.1 or later).

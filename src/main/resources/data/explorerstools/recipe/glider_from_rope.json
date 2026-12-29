@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "glider"
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "explorerstools:ropes"
+      }
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "glider",
+  "pattern": [
+    "PPP",
+    "PSP",
+    "CSC"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "S": {
+      "tag": "c:rods/wooden"
+    },
+    "C": {
+      "tag": "explorerstools:ropes"
+    }
+  },
+  "result": {
+    "id": "explorerstools:glider",
+    "count": 1
+  }
+}

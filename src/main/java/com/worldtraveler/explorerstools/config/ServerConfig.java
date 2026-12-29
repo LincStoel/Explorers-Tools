@@ -50,6 +50,12 @@ public final class ServerConfig {
     public static final ModConfigSpec.BooleanValue CAIRN_ROAD_CROSSINGS;
     public static final ModConfigSpec.IntValue CAIRN_ROAD_CROSSING_MIN_WIDTH;
 
+    public static final ModConfigSpec.IntValue GLIDER_TICKS_PER_DURABILITY;
+    public static final ModConfigSpec.DoubleValue GLIDER_RAIN_WEAR;
+    public static final ModConfigSpec.DoubleValue GLIDER_HEAT_WEAR;
+    public static final ModConfigSpec.BooleanValue GLIDER_LIGHTNING;
+    public static final ModConfigSpec.IntValue GLIDER_UPDRAFT_HEIGHT;
+
     public static final ModConfigSpec.ConfigValue<List<? extends String>> PROTECTED_EFFECTS;
     public static final ModConfigSpec.BooleanValue BLOCK_UNDER_MINING_FATIGUE;
 
@@ -167,6 +173,25 @@ public final class ServerConfig {
         CAIRN_ROAD_CROSSING_MIN_WIDTH = builder
                 .comment("Leave out crossings narrower than this many blocks, where the road is easy to see across the water.")
                 .defineInRange("roadCrossingMinWidth", 24, 16, 1000);
+        builder.pop();
+
+        builder.push(Feature.GLIDER.id());
+        GLIDER_TICKS_PER_DURABILITY = builder
+                .comment("How long a glider flies for each point of its durability, in ticks. It has 200.")
+                .defineInRange("ticksPerDurability", 100, 1, 72000);
+        GLIDER_RAIN_WEAR = builder
+                .comment("How many times faster a glider wears in the rain, unless it is waxed.")
+                .defineInRange("rainWear", 3.0, 1.0, 100.0);
+        GLIDER_HEAT_WEAR = builder
+                .comment("How many times faster a glider wears in the Nether and other dimensions as hot, unless it is fireproof.")
+                .defineInRange("netherWear", 5.0, 1.0, 100.0);
+        GLIDER_LIGHTNING = builder
+                .comment("Lightning strikes players who glide in the rain for more than 10 seconds, unless their glider is lined with copper.")
+                .define("lightning", true);
+        GLIDER_UPDRAFT_HEIGHT = builder
+                .comment("How far up the smoke of a lit campfire, a fire or magma (the explorerstools:updrafts block tag) lifts a glider,",
+                        "in blocks. 0 = never.")
+                .defineInRange("updraftHeight", 20, 0, 64);
         builder.pop();
 
         builder.push(Feature.STRUCTURE_SPELL_PROTECTION.id());

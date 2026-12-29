@@ -17,6 +17,9 @@ first-launch screens, and copies runtime mods from libs/ into both mods/ folders
     python tools/testkit/setup.py --no-roads # remove them again
     python tools/testkit/setup.py --via-romana # Via Romana, for check_via_romana
     python tools/testkit/setup.py --no-via-romana # remove it again
+    python tools/testkit/setup.py --accessories / --no-accessories # Accessories, for check_glider
+    python tools/testkit/setup.py --curios / --no-curios           # Curios on its own, for check_glider
+    python tools/testkit/setup.py --rides / --no-rides             # Grappling Hook Mod: Skybound + Ziplines Rezipped, for check_glider
     python tools/testkit/setup.py --reset    # new RCON password and server.properties
 """
 import json
@@ -36,15 +39,18 @@ SABLE = ("sable-",)
 ROADS = ("roadweaver-",)
 ROADS_SLOPES = ("better_roadweaver_slopes-",)
 VIA_ROMANA = ("via_romana-",)
+ACCESSORIES = ("accessories-", "owo-lib-")
+CURIOS = ("curios-",)
+RIDES = ("grapplemod-", "zipline-", "yet_another_config_lib_v3-")
 ROADS_WORLDS = {"plain": "world_roads_plain", "slopes": "world_roads"}
 # JEI is client-side in practice, but harmless on the server; keep both folders alike.
 
 
-def sync_mods(dest, with_ars, with_yung, with_sable=False, roads=None, with_via_romana=False):
+def sync_mods(dest, with_ars, with_yung, with_sable=False, roads=None, with_via_romana=False, extra=()):
     mods = dest / "mods"
     mods.mkdir(parents=True, exist_ok=True)
     wanted = ALWAYS + (ARS if with_ars else ()) + (YUNG if with_yung else ()) + (SABLE if with_sable else ())
-    wanted += (VIA_ROMANA if with_via_romana else ())
+    wanted += (VIA_ROMANA if with_via_romana else ()) + tuple(extra)
     wanted += (ROADS if roads else ()) + (ROADS_SLOPES if roads == "slopes" else ())
     for jar in LIBS.glob("*.jar"):
         target = mods / jar.name
@@ -71,6 +77,13 @@ def roads_installed():
 
 def via_romana_installed():
     return any((SERVER / "mods").glob("via_romana-*.jar"))
+
+
+def flag(name, prefix):
+    """--name, --no-name, or else as it is now."""
+    if f"--{name}" in sys.argv:
+        return True
+    return f"--no-{name}" not in sys.argv and any((SERVER / "mods").glob(f"{prefix}*.jar"))
 
 
 def prepare_roads(roads):
@@ -156,8 +169,14 @@ def main():
         roads = None
     else:
         roads = roads_installed()
+    extra = ACCESSORIES if flag("accessories", "accessories-") else ()
+    if "--curios" in sys.argv or "--no-curios" not in sys.argv and not with_ars and not ars_installed() and flag("curios", "curios-"):
+        extra += CURIOS
+    if len(extra) > len(ACCESSORIES):
+        extra += ("accessories_compat_layer-",)  # what runs Curios items on Accessories
+    extra += RIDES if flag("rides", "grapplemod-") else ()
     for side in (SERVER, CLIENT):
-        sync_mods(side, with_ars, with_yung, with_sable, roads, with_via_romana)
+        sync_mods(side, with_ars, with_yung, with_sable, roads, with_via_romana, extra)
     if "--roads" in sys.argv or "--roads-plain" in sys.argv:
         prepare_roads(roads)
     (SERVER / "eula.txt").write_text("eula=true\n", encoding="utf-8")
@@ -212,7 +231,7 @@ def main():
         write_test_datapack(SERVER / world)
     print("ready:", SERVER, CLIENT, "(with Ars)" if with_ars else "(no Ars)", "(with YUNG's)" if with_yung else "(no YUNG's)",
           "(with Sable)" if with_sable else "(no Sable)", f"(RoadWeaver: {roads})",
-          "(with Via Romana)" if with_via_romana else "(no Via Romana)")
+          "(with Via Romana)" if with_via_romana else "(no Via Romana)", f"(extra: {extra})")
 
 
 if __name__ == "__main__":

@@ -4,6 +4,7 @@ import com.worldtraveler.explorerstools.ExplorersTools;
 import com.worldtraveler.explorerstools.ModLang;
 import com.worldtraveler.explorerstools.cairn.SmallStoneItem;
 import com.worldtraveler.explorerstools.config.Feature;
+import com.worldtraveler.explorerstools.glider.GliderItem;
 import com.worldtraveler.explorerstools.item.CryingPortalRodItem;
 import com.worldtraveler.explorerstools.item.FortressFinderItem;
 import com.worldtraveler.explorerstools.item.MossyAmethystItem;
@@ -47,6 +48,10 @@ public final class ModItems {
     public static final DeferredItem<SmallStoneItem> SMALL_STONE = ITEMS.registerItem("small_stone",
             properties -> new SmallStoneItem(ModBlocks.CAIRN.get(), properties));
 
+    // setNoRepair() only stops two gliders combining in a crafting grid, which would lose their upgrades. Anvils still mend it.
+    public static final DeferredItem<GliderItem> GLIDER = ITEMS.registerItem("glider",
+            GliderItem::new, new Item.Properties().durability(GliderItem.DURABILITY).setNoRepair());
+
     /** Every item with the feature that owns it, in creative-tab order. A disabled feature's items leave the tab (and so JEI). */
     private static final List<Entry> TAB_ENTRIES = List.of(
             new Entry(MOSSY_AMETHYST, Feature.SURFACE_WARPER),
@@ -56,7 +61,8 @@ public final class ModItems {
             new Entry(FORTRESS_FINDER, Feature.COMPASS_ATTUNEMENT),
             new Entry(WITHER_SKULL_FRAGMENT, Feature.WITHER_SKULL_FRAGMENT),
             new Entry(RETURN_ALTAR, Feature.RETURN_ALTAR),
-            new Entry(SMALL_STONE, Feature.CAIRNS));
+            new Entry(SMALL_STONE, Feature.CAIRNS),
+            new Entry(GLIDER, Feature.GLIDER));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CREATIVE_TAB =
             CREATIVE_TABS.register(ExplorersTools.MOD_ID, () -> CreativeModeTab.builder()

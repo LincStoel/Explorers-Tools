@@ -7,6 +7,7 @@ import com.worldtraveler.explorerstools.attunement.Attunements;
 import com.worldtraveler.explorerstools.config.Feature;
 import com.worldtraveler.explorerstools.item.MossyAmethystItem;
 import com.worldtraveler.explorerstools.registry.ModDataComponents;
+import com.worldtraveler.explorerstools.glider.GliderUpgrade;
 import com.worldtraveler.explorerstools.registry.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -53,6 +54,16 @@ public final class Tooltips {
         } else if (stack.is(ModItems.CRYING_PORTAL_ROD.get())) {
             tooltip.add(Component.translatable(ModLang.TIP_CRYING_PORTAL_ROD));
             tooltip.add(shift ? gray(ModLang.TIP_CRYING_PORTAL_ROD_CRAFTING) : holdShift(ModLang.HOLD_SHIFT_CRAFTING));
+        } else if (stack.is(ModItems.GLIDER.get())) {
+            tooltip.add(Component.translatable(ModLang.TIP_GLIDER));
+            if (shift) {
+                for (GliderUpgrade upgrade : GliderUpgrade.values()) {
+                    tooltip.add(gray(upgrade.translationKey() + ".how", GliderUpgrade.MATERIAL_COUNT));
+                }
+                tooltip.add(gray(ModLang.TIP_GLIDER_CRAFTING));
+            } else {
+                tooltip.add(holdShift(ModLang.HOLD_SHIFT_CRAFTING));
+            }
         }
 
         Minecraft minecraft = Minecraft.getInstance();

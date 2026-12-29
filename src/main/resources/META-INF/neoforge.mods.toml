@@ -9,7 +9,8 @@ displayName = "Explorer's Tools"
 authors = "Linc Stoel"
 description = '''
 Small tools and tweaks for explorers, from World Traveler 2. The Surface Warper
-lifts you out of deep caves to the surface overhead. The Fortress Finder points a
+lifts you out of deep caves to the surface overhead. A paper glider rides the smoke
+of campfires. The Fortress Finder points a
 compass at the nearest Nether fortress, and Portal Rods take you back to your
 portal from anywhere in the Nether. A lit campfire sets your respawn point, even
 on a Sable airship. Glitch out below the world and you are brought back to your
@@ -64,4 +65,32 @@ type = "optional"
 # Any version is fine to have: before 3.0, compat.viaromana does nothing.
 versionRange = "*"
 ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.explorerstools]]
+modId = "accessories"
+type = "optional"
+versionRange = "[1.1.0-beta,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.explorerstools]]
+modId = "curios"
+type = "optional"
+versionRange = "[9.5,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.explorerstools]]
+modId = "grapplemod"
+type = "optional"
+versionRange = "[1.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.explorerstools]]
+modId = "zipline"
+type = "optional"
+versionRange = "[1.5,)"
+ordering = "NONE"
 side = "BOTH"

@@ -9,8 +9,12 @@ import com.worldtraveler.explorerstools.altar.AltarQuotePayload;
 import com.worldtraveler.explorerstools.altar.Returns;
 import com.worldtraveler.explorerstools.compat.ars.ArsCompat;
 import com.worldtraveler.explorerstools.compat.ars.ProtectionConfig;
+import com.worldtraveler.explorerstools.compat.LoadedMods;
+import com.worldtraveler.explorerstools.compat.grapple.GrappleHooks;
 import com.worldtraveler.explorerstools.compat.roadweaver.CrossingCairns;
 import com.worldtraveler.explorerstools.compat.sable.ShipCampfireRecords;
+import com.worldtraveler.explorerstools.compat.slots.AccessoriesSlot;
+import com.worldtraveler.explorerstools.compat.slots.CuriosSlot;
 import com.worldtraveler.explorerstools.compat.viaromana.CairnDestinations;
 import com.worldtraveler.explorerstools.compat.viaromana.CairnLinkPayload;
 import com.worldtraveler.explorerstools.compat.viaromana.ViaRomanaCompat;
@@ -27,6 +31,9 @@ import com.worldtraveler.explorerstools.event.HorseTrample;
 import com.worldtraveler.explorerstools.event.SaddleLandingPayload;
 import com.worldtraveler.explorerstools.event.TraderConversion;
 import com.worldtraveler.explorerstools.event.VoidRescue;
+import com.worldtraveler.explorerstools.glider.GliderAnvil;
+import com.worldtraveler.explorerstools.glider.GliderPayload;
+import com.worldtraveler.explorerstools.glider.Gliders;
 import com.worldtraveler.explorerstools.item.SurfaceWarperItem;
 import com.worldtraveler.explorerstools.registry.ModAttachments;
 import com.worldtraveler.explorerstools.registry.ModBlocks;
@@ -37,6 +44,7 @@ import com.worldtraveler.explorerstools.registry.ModSerializers;
 import com.worldtraveler.explorerstools.registry.ModTriggers;
 import com.worldtraveler.explorerstools.trail.TrailCompass;
 import com.worldtraveler.explorerstools.trail.TrailPayload;
+import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -45,12 +53,16 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityStruckByLightningEvent;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
@@ -85,6 +97,7 @@ public final class ExplorersTools {
         ModAttachments.register(modBus);
         ModSerializers.register(modBus);
         ModTriggers.register(modBus);
+        modBus.addListener(FMLCommonSetupEvent.class, this::commonSetup);
         modBus.addListener(RegisterDataMapTypesEvent.class, ModDataMaps::register);
         modBus.addListener(RegisterPayloadHandlersEvent.class, this::registerPayloads);
         modBus.addListener(RegisterConfigurationTasksEvent.class, event -> {
@@ -111,6 +124,11 @@ public final class ExplorersTools {
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickBlock.class, TrailCompass::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, TrailCompass::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedOutEvent.class, TrailCompass::onLoggedOut);
+        NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Pre.class, Gliders::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(EntityStruckByLightningEvent.class, Gliders::onStruck);
+        NeoForge.EVENT_BUS.addListener(AttackEntityEvent.class, Gliders::onAttack);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, PlayerInteractEvent.RightClickItem.class, Gliders::onUseItem);
+        NeoForge.EVENT_BUS.addListener(AnvilUpdateEvent.class, GliderAnvil::onAnvilUpdate);
         // Sable's classes stay behind this check, so the mod loads cleanly without Sable.
         if (CampfireRespawn.SABLE_LOADED) {
             NeoForge.EVENT_BUS.addListener(LevelEvent.Load.class, ShipCampfireRecords::onLevelLoad);
@@ -129,6 +147,21 @@ public final class ExplorersTools {
         if (ViaRomanaCompat.LOADED) {
             CairnDestinations.init();
         }
+        if (LoadedMods.GRAPPLE) {
+            GrappleHooks.init();
+        }
+    }
+
+    private void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> {
+            CauldronInteraction.WATER.map().put(ModItems.GLIDER.get(), CauldronInteraction.DYED_ITEM);
+            // With both, Accessories' slot is the one there is.
+            if (LoadedMods.ACCESSORIES) {
+                AccessoriesSlot.register();
+            } else if (LoadedMods.CURIOS) {
+                CuriosSlot.register();
+            }
+        });
     }
 
     private static final boolean ARS_LOADED = ModList.get().isLoaded("ars_nouveau");
@@ -146,6 +179,7 @@ public final class ExplorersTools {
         registrar.playToClient(AltarQuotePayload.TYPE, AltarQuotePayload.STREAM_CODEC, AltarQuotePayload::handle);
         registrar.playToClient(SaddleLandingPayload.TYPE, SaddleLandingPayload.STREAM_CODEC, SaddleLandingPayload::handle);
         registrar.playToClient(TrailPayload.TYPE, TrailPayload.STREAM_CODEC, TrailPayload::handle);
+        registrar.playToServer(GliderPayload.TYPE, GliderPayload.STREAM_CODEC, GliderPayload::handle);
         registrar.playToClient(CairnLinkPayload.TYPE, CairnLinkPayload.STREAM_CODEC, CairnLinkPayload::handle);
         registrar.configurationToClient(FeatureSync.Payload.TYPE, FeatureSync.Payload.STREAM_CODEC, FeatureSync::handle);
     }

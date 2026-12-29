@@ -1,0 +1,35 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "glider"
+    }
+  ],
+  "parent": "explorerstools:root",
+  "display": {
+    "icon": {
+      "id": "explorerstools:glider"
+    },
+    "title": {
+      "translate": "advancement.explorerstools.glider.title"
+    },
+    "description": {
+      "translate": "advancement.explorerstools.glider.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "explorerstools:glider"
+          }
+        ]
+      }
+    }
+  }
+}

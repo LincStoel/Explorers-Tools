@@ -169,6 +169,11 @@ public final class ClientProbe {
             }
             case "trace" -> java.util.Arrays.fill(CAMERA, 0);
             case "bobbing" -> mc.options.bobView().set(Boolean.parseBoolean(arg));
+            // Any key by part of its name, such as another mod's inventory screen.
+            case "anykey" -> java.util.Arrays.stream(mc.options.keyMappings).filter(key -> key.getName().contains(arg))
+                    .forEach(key -> KeyMapping.click(key.getKey()));
+            case "view" -> mc.options.setCameraType(net.minecraft.client.CameraType.valueOf(arg));
+            case "cable" -> com.worldtraveler.explorerstools.testkit.glider.TestCable.set(arg);
             case "jei" -> JeiProbe.handle(mc, arg);
             default -> append("test-chat.txt", "[probe] unknown action " + payload.action() + System.lineSeparator());
         }
@@ -185,6 +190,7 @@ public final class ClientProbe {
             case "playerlist" -> mc.options.keyPlayerList;
             case "jump" -> mc.options.keyJump;
             case "forward" -> mc.options.keyUp;
+            case "back" -> mc.options.keyDown;
             default -> throw new IllegalArgumentException("unknown key " + name);
         };
     }
@@ -247,6 +253,11 @@ public final class ClientProbe {
             line.addProperty("z", mc.player.getZ());
             line.addProperty("yaw", mc.player.getYRot());
             line.addProperty("pitch", mc.player.getXRot());
+            line.addProperty("gliding", com.worldtraveler.explorerstools.glider.Gliders.isGliding(mc.player));
+            line.addProperty("view", mc.options.getCameraType().name());
+            line.addProperty("motionY", mc.player.getDeltaMovement().y);
+            line.addProperty("onZipline", com.worldtraveler.explorerstools.compat.LoadedMods.ZIPLINE
+                    && com.worldtraveler.explorerstools.compat.zipline.Ziplines.isRiding(mc.player));
             line.addProperty("cameraLowest", CAMERA[0]);
             line.addProperty("cameraHighest", CAMERA[1]);
             line.addProperty("cameraNow", CAMERA[2]);

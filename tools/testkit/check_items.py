@@ -10,10 +10,10 @@ from harness import BOT, CLIENT, Checks, Session, client_reports, ensure_client,
 
 ITEMS = ["explorerstools:mossy_amethyst", "explorerstools:surface_warper", "explorerstools:portal_rod",
          "explorerstools:crying_portal_rod", "explorerstools:fortress_finder", "explorerstools:wither_skull_fragment",
-         "explorerstools:return_altar", "explorerstools:small_stone"]
+         "explorerstools:return_altar", "explorerstools:small_stone", "explorerstools:glider"]
 RECIPES = ["explorerstools:mossy_amethyst", "explorerstools:fortress_finder", "explorerstools:portal_rod",
            "explorerstools:portal_rod_unbind", "explorerstools:wither_skeleton_skull", "explorerstools:return_altar",
-           "explorerstools:small_stone"]
+           "explorerstools:small_stone", "explorerstools:glider", "explorerstools:glider_banner"]  # and glider_from_rope, with rope about
 TOOLTIPS = CLIENT / "test-tooltips.txt"
 
 # (item, plain-mode fragments, shift-mode fragments)
@@ -32,6 +32,9 @@ EXPECTED_TIPS = [
     ("explorerstools:wither_skull_fragment", ["Wither Skull Fragment"], []),
     ("explorerstools:return_altar", ["Return Altar"], []),
     ("explorerstools:small_stone", ["Small Stone", "Cobblestone"], []),
+    ("explorerstools:glider", ["Glider", "Jump in mid-air to open it, and again to fold it.", "Hold Shift for crafting info."],
+     ["Anvil, 4 copper ingots: safe from lightning", "Anvil, 4 honeycomb: safe from rain", "Anvil, 4 blaze powder: safe from the Nether's heat",
+      "Craft it with dye to color it, or with a banner for the wing tips."]),
 ]
 
 

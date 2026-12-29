@@ -4,11 +4,15 @@ import com.worldtraveler.explorerstools.ExplorersTools;
 import com.worldtraveler.explorerstools.attunement.Attunement;
 import com.worldtraveler.explorerstools.attunement.Attunements;
 import com.worldtraveler.explorerstools.config.Feature;
+import com.worldtraveler.explorerstools.glider.GliderUpgrade;
 import com.worldtraveler.explorerstools.item.MossyAmethystItem;
 import com.worldtraveler.explorerstools.registry.ModItems;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.recipe.vanilla.IJeiAnvilRecipe;
+import mezz.jei.api.recipe.vanilla.IVanillaRecipeFactory;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
@@ -17,8 +21,10 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
@@ -56,6 +62,24 @@ public final class ExplorersJeiPlugin implements IModPlugin {
         if (Feature.COMPASS_ATTUNEMENT.isEnabled()) {
             registration.addRecipes(JeiRecipes.ATTUNEMENT, attunements());
         }
+        if (Feature.GLIDER.isEnabled()) {
+            registration.addRecipes(RecipeTypes.ANVIL, gliderUpgrades(registration.getVanillaRecipeFactory()));
+        }
+    }
+
+    private static List<IJeiAnvilRecipe> gliderUpgrades(IVanillaRecipeFactory factory) {
+        List<IJeiAnvilRecipe> recipes = new ArrayList<>();
+        ItemStack glider = new ItemStack(ModItems.GLIDER.get());
+        for (GliderUpgrade upgrade : GliderUpgrade.values()) {
+            List<ItemStack> materials = Arrays.stream(Ingredient.of(upgrade.material()).getItems())
+                    .map(stack -> stack.copyWithCount(GliderUpgrade.MATERIAL_COUNT)).toList();
+            if (!materials.isEmpty()) {
+                ItemStack result = glider.copy();
+                upgrade.addTo(result);
+                recipes.add(factory.createAnvilRecipe(List.of(glider), materials, List.of(result), ExplorersTools.id("glider/" + upgrade.id())));
+            }
+        }
+        return recipes;
     }
 
     /** Every attunement the server sent (the registry is synced to clients), in id order. */

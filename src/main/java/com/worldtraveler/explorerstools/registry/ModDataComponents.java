@@ -1,13 +1,19 @@
 package com.worldtraveler.explorerstools.registry;
 
 import com.worldtraveler.explorerstools.ExplorersTools;
+import com.worldtraveler.explorerstools.glider.GliderUpgrade;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Unit;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.EnumMap;
+import java.util.Map;
 
 public final class ModDataComponents {
 
@@ -27,6 +33,16 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> STONE_SOURCE =
             COMPONENTS.registerComponentType("stone_source",
                     builder -> builder.persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC));
+
+    /** On a glider that has them: explorerstools:copper_lined, waxed and fireproof. */
+    public static final Map<GliderUpgrade, DeferredHolder<DataComponentType<?>, DataComponentType<Unit>>> GLIDER_UPGRADES = new EnumMap<>(GliderUpgrade.class);
+
+    static {
+        for (GliderUpgrade upgrade : GliderUpgrade.values()) {
+            GLIDER_UPGRADES.put(upgrade, COMPONENTS.registerComponentType(upgrade.id(),
+                    builder -> builder.persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE))));
+        }
+    }
 
     private ModDataComponents() {
     }

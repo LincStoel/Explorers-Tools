@@ -145,5 +145,22 @@
   "advancement.explorerstools.small_stone.title": "Leave No Stone Unstacked",
   "advancement.explorerstools.small_stone.description": "Craft stone or cobblestone with a pickaxe into Small Stones, and pile three or more into a cairn",
   "advancement.explorerstools.trail_linked.title": "Happy Trails",
-  "advancement.explorerstools.trail_linked.description": "Use a named compass on two cairns to link them, then hold it to see the way"
+  "advancement.explorerstools.trail_linked.description": "Use a named compass on two cairns to link them, then hold it to see the way",
+  "item.explorerstools.glider": "Glider",
+  "accessories.slot.glider": "Glider",
+  "curios.identifier.glider": "Glider",
+  "message.explorerstools.glider.worn_out": "Your glider is too worn to fly. Mend it with paper in an anvil.",
+  "message.explorerstools.glider.storm": "Your hair stands on end. Get down, before lightning finds you!",
+  "tooltip.explorerstools.glider": "Jump in mid-air to open it, and again to fold it. Smoke from campfires and fires lifts you.",
+  "tooltip.explorerstools.glider.crafting": "Craft it with dye to color it, or with a banner for the wing tips.",
+  "tooltip.explorerstools.glider.copper_lined.how": "Anvil, %s copper ingots: safe from lightning",
+  "tooltip.explorerstools.glider.waxed.how": "Anvil, %s honeycomb: safe from rain",
+  "tooltip.explorerstools.glider.fireproof.how": "Anvil, %s blaze powder: safe from the Nether's heat",
+  "tooltip.explorerstools.glider.copper_lined": "Copper-lined: safe from lightning",
+  "tooltip.explorerstools.glider.waxed": "Waxed: safe from rain",
+  "tooltip.explorerstools.glider.fireproof": "Fireproof: safe from the Nether's heat",
+  "advancement.explorerstools.glider.title": "Paper Plane",
+  "advancement.explorerstools.glider.description": "Make a Glider from paper, sticks and string or rope. Wear it, and jump in mid-air to open it",
+  "advancement.explorerstools.updraft.title": "Smoke Signals",
+  "advancement.explorerstools.updraft.description": "Glide over a campfire and let the smoke carry you up"
 }

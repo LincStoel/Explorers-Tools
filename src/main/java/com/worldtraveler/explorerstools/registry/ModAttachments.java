@@ -4,8 +4,11 @@ import com.mojang.serialization.Codec;
 import com.worldtraveler.explorerstools.ExplorersTools;
 import com.worldtraveler.explorerstools.afk.AfkState;
 import com.worldtraveler.explorerstools.altar.DeathRecord;
+import com.worldtraveler.explorerstools.glider.Glide;
+import com.worldtraveler.explorerstools.glider.Gliders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -45,6 +48,14 @@ public final class ModAttachments {
     /** The last safe ground the player stood on. Not saved: it only matters if they die soon after. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<GlobalPos>> LAST_FOOTING =
             ATTACHMENTS.register("last_footing", () -> AttachmentType.builder(() -> GlobalPos.of(Level.OVERWORLD, BlockPos.ZERO)).build());
+
+    /** On a player for as long as their glider is open, for everyone who sees them. Not saved. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Glide>> GLIDE =
+            ATTACHMENTS.register("glide", () -> AttachmentType.builder(() -> new Glide(ItemStack.EMPTY, 0)).sync(Glide.STREAM_CODEC).build());
+
+    /** The server's running count of a player's gliding. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Gliders.Log>> GLIDER_LOG =
+            ATTACHMENTS.register("glider_log", () -> AttachmentType.builder(Gliders.Log::new).build());
 
     private ModAttachments() {
     }

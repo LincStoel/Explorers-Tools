@@ -7,6 +7,7 @@
     "AbstractHorseAccessor",
     "CampfireRespawnMixins$Respawn",
     "CampfireRespawnMixins$Use",
+    "FloatingTicksAccessor",
     "LivingEntityDeathChestMixin",
     "MobAccessor",
     "SaddleLandingMixin",
@@ -14,6 +15,8 @@
     "StructureManagerMixin"
   ],
   "client": [
+    "GliderHandsMixin",
+    "GliderPoseMixin",
     "SaddleBounceMixin"
   ],
   "injectors": {

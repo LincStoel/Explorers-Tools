@@ -1,6 +1,6 @@
 # Explorer's Tools
 
-Howdy! Explorer's Tools is a Minecraft mod for people who like to wander. Warp out of a deep cave, mark a trail with piles of stones, leap off a roof into the saddle, and make camp wherever you end up.
+Howdy! Explorer's Tools is a Minecraft mod for people who like to wander. Warp out of a deep cave, mark a trail with piles of stones, leap off a roof into the saddle, ride campfire smoke on a paper glider, and make camp wherever you end up.
 
 There's nothing to set up. In game, the Explorer's Tools tab on the advancements screen has a hint for each feature, so you can always check there if you forget how something works.
 
@@ -11,6 +11,7 @@ Putting together a modpack or running a server? Skip ahead to [For pack makers](
 | When you... | Try |
 |---|---|
 | are lost deep in a cave | [Surface Warper](#surface-warper) |
+| want to get down from a mountain in style | [Glider](#glider) |
 | are far from your portal in the Nether | [Portal Rod](#portal-rod) |
 | died a long way from home | [Return Altar](#return-altar) |
 | need a Nether fortress | [Fortress Finder](#fortress-finder) |
@@ -42,6 +43,32 @@ Your way out when you're lost deep underground.
 Each warper is good for three trips. Letting go early or taking damage cancels the warp, so deal with that skeleton first.
 
 The warper only works where no daylight reaches. If it refuses, head a little deeper, or just walk out toward the light!
+
+### Glider
+
+A paper wing for getting down from high places, and back up again if you can find a fire.
+
+1. Craft a **Glider** from 5 paper, 2 sticks and 2 string, with the paper across the top and sides, the sticks down the middle and the string in the bottom corners. If one of your mods adds rope, it takes rope instead of string.
+2. Right click to put it on. It goes on your chest, or in a slot of its own if you have [Accessories or Curios](#playing-with-other-mods).
+3. Jump off something tall, then press jump again in mid-air to open it. Press jump once more to fold it.
+
+You sink one block a second, and steer by walking. Your hands are full, so you can't fight or use most items on the way.
+
+**Smoke lifts you.** Glide over a lit campfire, a fire or magma and it carries you up to about 20 blocks above it. A row of campfires makes a fine road!
+
+**Weather wears it out.** A new glider flies for about 16 minutes. Rain wears it 3 times as fast, and the Nether 5 times as fast. Stay up in the rain for more than 10 seconds and lightning comes looking for you: you'll hear thunder first, so get down! A bolt ruins the glider in mid-air. A worn-out glider isn't lost, though. Mend it with paper in an anvil.
+
+An anvil can also protect it. Each of these takes 4 of the material and 2 levels, and one glider can have all three.
+
+| Add | To keep it safe from | You'll see |
+|---|---|---|
+| Copper ingots | Lightning | A copper frame along the front |
+| Honeycomb | Rain | A waxy amber hem along the back |
+| Blaze powder | The Nether's heat | Glowing ribs |
+
+Craft a glider with dye to color it, or wash it in a cauldron. Craft it with a banner to put the banner on both wing tips.
+
+If you'd rather stay in first person while you glide, turn off `thirdPerson` in [your own settings](#player-preferences).
 
 ### Portal Rod
 
@@ -144,7 +171,7 @@ If all it had was a saddle, or there's no room nearby for a chest, its things dr
 
 ### Saddle landing
 
-Jump off a roof or a ledge onto a saddled horse, and you land in the saddle, ready to ride. The fall doesn't hurt you or the horse, and it doesn't even have to be your horse! Donkeys, mules and camels work too, as long as nobody is riding them. Gliding with an elytra, you fly right past.
+Jump off a roof or a ledge onto a saddled horse, and you land in the saddle, ready to ride. The fall doesn't hurt you or the horse, and it doesn't even have to be your horse! Donkeys, mules and camels work too, as long as nobody is riding them. Gliding with an elytra, you fly right past, but a [glider](#glider) sets you down in the saddle.
 
 Crouch as you fall if you'd rather not get on. If the camera bounce bothers you, turn off View Bobbing in the video settings.
 
@@ -178,6 +205,10 @@ All of these are optional.
 
 - **JEI** shows how to infuse a Mossy Amethyst, bind a Portal Rod and point a compass, along with the usual recipes.
 - **Create Aeronautics** (or anything else that uses Sable 2.0.6 or later) lets you set your spawn point at a campfire on an airship. You'll wake up on board, wherever the ship has flown off to.
+  Gliders know about ships too: a campfire on deck lifts you, a hull overhead keeps the rain off, and you can land on board.
+- **Accessories** or **Curios** gives the glider a slot of its own, so you can wear it with a chestplate. With both, the slot is in Accessories.
+- **Ziplines Rezipped** and **Grappling Hook Mod: Skybound** take over from the glider. It folds as soon as you catch a cable or throw a hook, and you can open it again once you've let go.
+- **Farmer's Delight**, **Supplementaries**, **Quark** and **Beautify** have rope, which gliders are then made with.
 - **RoadWeaver** (2.3.1 or later) roads get a cairn on each shore where they stop at water and carry on across it. Right click one with a plain compass, then hold the compass to see smoke lead over the water to the other side. The same compass shows every crossing you come to. This only happens in land generated after you add both mods.
 - **Via Romana** (3.0 or later) works with cairns in two ways.
   - If two linked cairns both stand beside the same charted road, the smoke follows the road instead of cutting straight across. It still runs straight if the road is a big detour.
@@ -209,6 +240,7 @@ Explorer's Tools has three config files.
 |---|---|
 | `[surfaceWarper]` | Surface Warper and Mossy Amethyst |
 | `[compassAttunement]` | The Fortress Finder and every datapack attunement |
+| `[glider]` | The glider and its slot |
 | `[portalRods]` | Portal Rod and Crying Portal Rod |
 | `[witherSkullFragment]` | The fragment, its drop and the skull recipe |
 | `[afk]` | The `/afk` command |
@@ -231,6 +263,11 @@ Explorer's Tools has three config files.
 |---|---|---|---|
 | `surfaceWarper` | `landingRing` | `2` (0 to 4) | When the column overhead has no safe landing spot, also try columns up to this many blocks out. |
 | `compassAttunement` | `searchRadius` | `100` (1 to 100) | How far finders search, in structure-placement grid cells (not blocks). 100 matches `/locate`. |
+| `glider` | `ticksPerDurability` | `100` (1 to 72000) | How long a glider flies for each of its 200 points of durability. |
+| `glider` | `rainWear` | `3.0` (1 to 100) | How many times faster it wears in the rain, unless it is waxed. |
+| `glider` | `netherWear` | `5.0` (1 to 100) | How many times faster it wears in the Nether, and other dimensions as hot, unless it is fireproof. |
+| `glider` | `lightning` | `true` | Lightning strikes players who glide in the rain for more than 10 seconds, unless their glider is copper-lined. |
+| `glider` | `updraftHeight` | `20` (0 to 64) | How far up smoke lifts a glider, in blocks. 0 means never. |
 | `afk` | `countdownTicks` | `60` (0 to 600) | Countdown before `/afk` takes effect. Damage, moving or attacking cancels it. |
 | `afk` | `autoAfkMinutes` | `0.0` | Put idle players AFK after this many minutes. 0 means off. |
 | `afk` | `suppressMobSpawning` | `true` | No natural mob spawns around an AFK player, unless an active player is also nearby. |
@@ -262,6 +299,7 @@ Explorer's Tools has three config files.
 | Section | Key | Default | Meaning |
 |---|---|---|---|
 | `saddleLanding` | `cameraBounce` | `true` | The camera dips and bounces when you fall into a saddle. Turning off View Bobbing also stops it. |
+| `glider` | `thirdPerson` | `true` | Opening a glider in first person moves the camera behind you until you fold it. |
 
 ### Datapacks
 
@@ -324,6 +362,10 @@ How many warps a Surface Warper holds (its durability) is a NeoForge data map. T
 | `explorerstools:fortress_finder_targets` | Structure | `minecraft:fortress`, `#betterfortresses:better_fortresses` (if present) | What the Fortress Finder points at |
 | `explorerstools:end_city_targets` | Structure | `minecraft:end_city` | What dragon's breath points a compass at |
 | `explorerstools:return_offering` | Item | Emerald | What the Return Altar accepts. With several, the frame cycles through them, and a payment has to be all one kind. |
+| `explorerstools:updrafts` | Block | `#minecraft:campfires`, `#minecraft:fire`, magma block | What lifts a glider. Only while lit, if it can be put out. |
+| `explorerstools:ropes` | Item | `#c:ropes`, plus rope from Quark and Beautify (if present) | What gliders are made with. While it's empty, they take `#c:strings`. |
+| `explorerstools:glider_upgrade/copper_lined`, `waxed`, `fireproof` | Item | `#c:ingots/copper`, honeycomb, blaze powder | What the anvil takes for each upgrade |
+| `explorerstools:usable_while_gliding` | Item | `#zipline:attachment` (if present) | Items that still work with both hands on a glider |
 | `explorerstools:cairn_stones` | Item | `#c:stones`, `#c:cobblestones`, `#minecraft:stone_crafting_materials` | Blocks that chip into Small Stones, and build up a cairn's stones |
 | `explorerstools:trail_ignores` | Block | Leaves, logs, huge mushrooms, bamboo | What a trail's smoke passes through to find the ground |
 | `explorerstools:spell_protected` | Structure | `minecraft:monument`, `betteroceanmonuments:ocean_monument`, `betterdeserttemples:desert_temple` (if present) | Structures Ars spells can't damage |
@@ -362,7 +404,7 @@ Tags add to the defaults. Put `"replace": true` at the top to start from an empt
 
 #### Recipes and the `feature_enabled` condition
 
-Every bundled recipe is an ordinary JSON recipe that can be overridden at the same path (`data/explorerstools/recipe/<name>.json`). The recipes are `mossy_amethyst`, `fortress_finder`, `portal_rod`, `portal_rod_unbind`, `return_altar`, `small_stone` and `wither_skeleton_skull`. Each one carries the `explorerstools:feature_enabled` condition, which your own recipes, loot modifiers and advancements can use as well. The condition's `feature` is a section name from the common config (`surfaceWarper`, `compassAttunement`, `portalRods`, `witherSkullFragment`, `afk`, `traderConversion`, `evokerGlow`, `horseDeathChest`, `horseTrample`, `saddleLanding`, `campfireRespawn`, `voidRescue`, `returnAltar`, `cairns` or `structureSpellProtection`).
+Every bundled recipe is an ordinary JSON recipe that can be overridden at the same path (`data/explorerstools/recipe/<name>.json`). The recipes are `mossy_amethyst`, `fortress_finder`, `glider`, `glider_from_rope`, `glider_banner`, `portal_rod`, `portal_rod_unbind`, `return_altar`, `small_stone` and `wither_skeleton_skull`. Each one carries the `explorerstools:feature_enabled` condition, which your own recipes, loot modifiers and advancements can use as well. The condition's `feature` is a section name from the common config (`surfaceWarper`, `glider`, `compassAttunement`, `portalRods`, `witherSkullFragment`, `afk`, `traderConversion`, `evokerGlow`, `horseDeathChest`, `horseTrample`, `saddleLanding`, `campfireRespawn`, `voidRescue`, `returnAltar`, `cairns` or `structureSpellProtection`).
 
 For a cheaper Fortress Finder that goes away along with the feature, override `data/explorerstools/recipe/fortress_finder.json`:
 

@@ -26,6 +26,12 @@ public final class ModTags {
     /** What a cairn trail passes over in looking for the ground: trees, mostly. */
     public static final TagKey<Block> TRAIL_IGNORES = TagKey.create(Registries.BLOCK, ExplorersTools.id("trail_ignores"));
 
+    /** What sends up smoke that lifts a glider. Only while lit, if it can be put out. */
+    public static final TagKey<Block> UPDRAFTS = TagKey.create(Registries.BLOCK, ExplorersTools.id("updrafts"));
+
+    /** Items that still work with both hands on a glider: the ones that take the player off it. */
+    public static final TagKey<Item> USABLE_WHILE_GLIDING = TagKey.create(Registries.ITEM, ExplorersTools.id("usable_while_gliding"));
+
     private ModTags() {
     }
 }

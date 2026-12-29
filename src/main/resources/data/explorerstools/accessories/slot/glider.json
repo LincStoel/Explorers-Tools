@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "glider"
+    }
+  ],
+  "replace": false,
+  "icon": "explorerstools:slot/glider",
+  "order": 100,
+  "amount": 1,
+  "operation": "set",
+  "validators": [
+    "accessories:tag"
+  ]
+}

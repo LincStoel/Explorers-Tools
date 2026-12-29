@@ -11,6 +11,7 @@ public final class ClientConfig {
     public static final ModConfigSpec SPEC;
 
     public static final ModConfigSpec.BooleanValue SADDLE_LANDING_CAMERA_BOUNCE;
+    public static final ModConfigSpec.BooleanValue GLIDER_THIRD_PERSON;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -19,6 +20,12 @@ public final class ClientConfig {
         SADDLE_LANDING_CAMERA_BOUNCE = builder
                 .comment("The camera dips and bounces when you fall into a saddle. Vanilla's View Bobbing setting being off also stops it.")
                 .define("cameraBounce", true);
+        builder.pop();
+
+        builder.push(Feature.GLIDER.id());
+        GLIDER_THIRD_PERSON = builder
+                .comment("Opening a glider in first person moves the camera behind you until you fold it.")
+                .define("thirdPerson", true);
         builder.pop();
 
         SPEC = builder.build();

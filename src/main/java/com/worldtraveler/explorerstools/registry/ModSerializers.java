@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.worldtraveler.explorerstools.ExplorersTools;
 import com.worldtraveler.explorerstools.cairn.StoneChippingRecipe;
 import com.worldtraveler.explorerstools.condition.FeatureEnabledCondition;
+import com.worldtraveler.explorerstools.glider.GliderBannerRecipe;
 import com.worldtraveler.explorerstools.loot.AddItemLootModifier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -15,7 +16,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
-/** The recipe/loot condition, the stone chipping recipe and the global loot modifier codec. */
+/** The recipe/loot condition, the special crafting recipes and the global loot modifier codec. */
 public final class ModSerializers {
 
     private static final DeferredRegister<MapCodec<? extends ICondition>> CONDITIONS =
@@ -34,6 +35,9 @@ public final class ModSerializers {
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<StoneChippingRecipe>> STONE_CHIPPING =
             RECIPES.register("stone_chipping", () -> new SimpleCraftingRecipeSerializer<>(StoneChippingRecipe::new));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<GliderBannerRecipe>> GLIDER_BANNER =
+            RECIPES.register("glider_banner", () -> new SimpleCraftingRecipeSerializer<>(GliderBannerRecipe::new));
 
     private ModSerializers() {
     }

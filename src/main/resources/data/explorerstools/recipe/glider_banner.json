@@ -1,0 +1,10 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "glider"
+    }
+  ],
+  "type": "explorerstools:glider_banner",
+  "category": "equipment"
+}

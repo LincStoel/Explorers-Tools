@@ -23,6 +23,7 @@ public enum Feature {
     VOID_RESCUE("voidRescue", "Players who end up below the world are brought back to their spawn point, with the animal they are riding"),
     RETURN_ALTAR("returnAltar", "Return Altar: an offering takes you back to where you last died"),
     CAIRNS("cairns", "Small Stones, cairns, and the trails a named compass marks between them"),
+    GLIDER("glider", "The glider"),
     STRUCTURE_SPELL_PROTECTION("structureSpellProtection", "Structure spell protection (also needs Ars Nouveau)");
 
     private final String id;

@@ -55,6 +55,18 @@ val rosettaNetworkingJar = providers.gradleProperty("rosettaNetworkingJar")
 val rosettaResourcesJar = providers.gradleProperty("rosettaResourcesJar")
     .orElse("libs/rosetta-resources-1.21.1-neoforge-0.2.4.2.jar")
 
+// The glider works with these when they are loaded, and only then touches them: it has a slot of its own in Accessories or
+// Curios, and folds for a grappling hook (Grappling Hook Mod: Skybound) or a zipline (Ziplines Rezipped). Override with
+// -PaccessoriesJar=<path> / -PcuriosJar=<path> / -PgrappleJar=<path> / -PziplineJar=<path>.
+val accessoriesJar = providers.gradleProperty("accessoriesJar")
+    .orElse("libs/accessories-neoforge-1.1.0-beta.54+1.21.1.jar")
+val curiosJar = providers.gradleProperty("curiosJar")
+    .orElse("libs/curios-neoforge-9.5.1+1.21.1.jar")
+val grappleJar = providers.gradleProperty("grappleJar")
+    .orElse("libs/grapplemod-1.1+1.21.1.neoforge.jar")
+val ziplineJar = providers.gradleProperty("ziplineJar")
+    .orElse("libs/zipline-1.5.3+1.21.1-neoforge.jar")
+
 // Dev-only test harness (see tools/testkit/README.md): a second mod that the
 // test runs load alongside explorerstools. It is never part of the jar.
 val testkit: SourceSet = sourceSets.create("testkit")
@@ -113,9 +125,11 @@ dependencies {
     compileOnly(files(viaRomanaJar.get(), nexusJar.get(), rosettaJar.get(), rosettaNetworkingJar.get(),
             rosettaResourcesJar.get()))
 
+    compileOnly(files(accessoriesJar.get(), curiosJar.get(), grappleJar.get(), ziplineJar.get()))
+
     "testkitImplementation"(sourceSets.main.get().output)
     "testkitCompileOnly"(files(arsJar.get()))
-    "testkitCompileOnly"(files(jeiJar.get()))
+    "testkitCompileOnly"(files(jeiJar.get(), grappleJar.get(), ziplineJar.get()))
     "testkitCompileOnly"(files(viaRomanaJar.get(), nexusJar.get()))
 
     // RoadWeaver ships an org.lwjgl.opencl module that needs org.lwjgl, which a dedicated server lacks.

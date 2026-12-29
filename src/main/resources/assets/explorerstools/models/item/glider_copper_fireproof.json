@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "explorerstools:item/glider",
+    "layer1": "explorerstools:item/glider_tips",
+    "layer2": "explorerstools:item/glider_frame_copper",
+    "layer3": "explorerstools:item/glider_fireproof"
+  }
+}

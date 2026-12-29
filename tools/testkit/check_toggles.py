@@ -10,11 +10,13 @@ import time
 
 from areas import CAVE_Y, SURFACE_Y, X0, Z0, build_overworld
 from check_campfire_respawn import CAMPFIRE, is_marker, place, respawn, set_marker, use_fire
+from check_glider import fly, wear
 from check_horse_chest import full_donkey_case
 from harness import BOT, CLIENT, SERVER, Chat, Checks, Session, client_reports, ensure_client, quit_client, \
     restart_server
 
-OFF = ["surfaceWarper", "compassAttunement", "witherSkullFragment", "afk", "horseDeathChest", "campfireRespawn", "voidRescue", "returnAltar", "cairns"]
+OFF = ["surfaceWarper", "compassAttunement", "witherSkullFragment", "afk", "horseDeathChest", "campfireRespawn", "voidRescue", "returnAltar", "cairns",
+       "glider"]
 CONFIGS = [SERVER / "config" / "explorerstools-common.toml"]
 CLIENT_CONFIG = CLIENT / "config" / "explorerstools-common.toml"
 
@@ -111,6 +113,10 @@ def main():
     out = s.c(f"advancement grant {BOT} only explorerstools:campfire_respawn")
     c.check("disabled: the campfire advancement isn't loaded", "granted" not in out.lower(), out)
 
+    wear(s)
+    c.check("disabled: a glider doesn't open", not fly(s, 12))
+    s.reset_bot()
+
     s.tp(X0 + 0.5, -80, Z0 + 0.5)
     time.sleep(1)
     st = s.state()
@@ -123,8 +129,8 @@ def main():
     before = len(client_reports("tab"))
     s.instruct("tab")
     s.wait(lambda: len(client_reports("tab")) > before, timeout=5)
-    c.check("re-enabled: every item back in the tab", len(client_reports("tab")[-1]["items"]) == 8)
-    c.check("re-enabled: every recipe back", len(s.json("ettest recipes").get("explorerstools", [])) == 7)
+    c.check("re-enabled: every item back in the tab", len(client_reports("tab")[-1]["items"]) == 9)
+    c.check("re-enabled: every recipe back", len(s.json("ettest recipes").get("explorerstools", [])) == 9)
     return c.summary()
 
 

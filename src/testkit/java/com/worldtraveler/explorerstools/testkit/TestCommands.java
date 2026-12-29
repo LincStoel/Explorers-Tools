@@ -314,6 +314,7 @@ public final class TestCommands {
         if (com.worldtraveler.explorerstools.compat.viaromana.ViaRomanaCompat.LOADED) {
             com.worldtraveler.explorerstools.testkit.viaromana.RoadTestCommands.register(root);
         }
+        com.worldtraveler.explorerstools.testkit.glider.GliderTestCommands.register(root);
         dispatcher.register(root);
     }
 

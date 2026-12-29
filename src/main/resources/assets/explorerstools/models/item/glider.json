@@ -1,0 +1,57 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "explorerstools:item/glider",
+    "layer1": "explorerstools:item/glider_tips",
+    "layer2": "explorerstools:item/glider_frame"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "explorerstools:fireproof": 1
+      },
+      "model": "explorerstools:item/glider_fireproof"
+    },
+    {
+      "predicate": {
+        "explorerstools:waxed": 1
+      },
+      "model": "explorerstools:item/glider_waxed"
+    },
+    {
+      "predicate": {
+        "explorerstools:copper_lined": 1
+      },
+      "model": "explorerstools:item/glider_copper"
+    },
+    {
+      "predicate": {
+        "explorerstools:waxed": 1,
+        "explorerstools:fireproof": 1
+      },
+      "model": "explorerstools:item/glider_waxed_fireproof"
+    },
+    {
+      "predicate": {
+        "explorerstools:copper_lined": 1,
+        "explorerstools:fireproof": 1
+      },
+      "model": "explorerstools:item/glider_copper_fireproof"
+    },
+    {
+      "predicate": {
+        "explorerstools:copper_lined": 1,
+        "explorerstools:waxed": 1
+      },
+      "model": "explorerstools:item/glider_copper_waxed"
+    },
+    {
+      "predicate": {
+        "explorerstools:copper_lined": 1,
+        "explorerstools:waxed": 1,
+        "explorerstools:fireproof": 1
+      },
+      "model": "explorerstools:item/glider_copper_waxed_fireproof"
+    }
+  ]
+}

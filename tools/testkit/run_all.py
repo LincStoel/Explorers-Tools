@@ -5,6 +5,7 @@
     python tools/testkit/run_all.py --no-yung  # skip the YUNG's Better Nether Fortresses phase
     python tools/testkit/run_all.py --no-roads # skip the RoadWeaver (road crossings) phase
     python tools/testkit/run_all.py --no-via-romana # skip the Via Romana (cairns on charted roads) phase
+    python tools/testkit/run_all.py --no-glider-mods # skip the glider with Accessories, Curios, a hook and a zipline
     python tools/testkit/run_all.py --no-sable # skip the Sable (campfire spawns on ships) phase
 
 1-8 run without Ars or YUNG's; then the feature toggles (two restarts); then a dedicated-server
@@ -22,6 +23,7 @@ import check_campfire_respawn
 import check_campfire_ship
 import check_end_city
 import check_evoker_glow
+import check_glider
 import check_horse_chest
 import check_horse_trample
 import check_saddle_landing
@@ -46,8 +48,8 @@ SETUP = [sys.executable, str(ROOT / "tools" / "testkit" / "setup.py")]
 
 def boot_check(name, expect_ars):
     """Restarts the server with no client connected and checks its log is clean."""
-    s = Session()
-    quit_client(s)
+    if server_up():
+        quit_client(Session())
     restart_server()
     c = Checks(name)
     log_text = (SERVER / "logs" / "latest.log").read_text(encoding="utf-8", errors="replace")
@@ -66,6 +68,7 @@ def main():
     with_yung = "--no-yung" not in sys.argv
     with_sable = "--no-sable" not in sys.argv
     with_via_romana = "--no-via-romana" not in sys.argv
+    with_glider_mods = "--no-glider-mods" not in sys.argv
     with_roads = "--no-roads" not in sys.argv
     if server_up():  # start from a known state: no Ars, no YUNG's, fresh server config
         quit_client(Session())
@@ -73,7 +76,8 @@ def main():
     for config in (SERVER / "config" / "explorerstools-server.toml", SERVER / "config" / "explorerstools-common.toml",
                    CLIENT / "config" / "explorerstools-common.toml"):
         config.unlink(missing_ok=True)
-    subprocess.run(SETUP + ["--no-ars", "--no-yung", "--no-sable", "--no-roads", "--no-via-romana"], check=True)
+    subprocess.run(SETUP + ["--no-ars", "--no-yung", "--no-sable", "--no-roads", "--no-via-romana",
+                            "--no-accessories", "--no-curios", "--no-rides"], check=True)
     start_server()
     s = Session()
     ensure_client(s)
@@ -82,6 +86,8 @@ def main():
                   check_end_city, check_return_altar, check_cairns, check_afk):
         log(f"=== {check.__name__}")
         check.main(Session())
+    log("=== check_glider")
+    check_glider.all_of(*check_glider.CORE)
     log("=== check_toggles")
     check_toggles.main()
     log("=== boot without Ars")
@@ -104,12 +110,29 @@ def main():
         check_campfire_ship.main(Session())
         log("=== check_altar_ship (Sable)")
         check_altar_ship.main(Session())
+        log("=== check_glider (Sable)")
+        check_glider.all_of("ship")
         log("=== check_campfire_respawn (Sable)")
         check_campfire_respawn.main(Session(), phase="campfire-respawn-sable")
         log("=== check_void_rescue (Sable)")
         check_void_rescue.main(Session(), phase="void-rescue-sable")
         subprocess.run(SETUP + ["--no-sable"], check=True)
         boot_check("boot-sable-removed", expect_ars=False)
+    if with_glider_mods:
+        for name, flags in (("accessories", ["--accessories", "--rides"]), ("curios", ["--no-accessories", "--no-rides", "--curios"]),
+                            ("both", ["--accessories", "--curios"])):
+            quit_client(Session())
+            stop_server()
+            subprocess.run(SETUP + flags, check=True)
+            start_server()
+            log(f"=== check_glider ({name})")
+            check_glider.main(phase="slot", name=f"glider-slot-{name}")
+            if "--rides" in flags:
+                check_glider.all_of("rides")
+        quit_client(Session())
+        stop_server()
+        subprocess.run(SETUP + ["--no-accessories", "--no-curios", "--no-rides"], check=True)
+        boot_check("boot-glider-mods-removed", expect_ars=False)
     if with_via_romana:
         subprocess.run(SETUP + ["--via-romana"], check=True)
         boot_check("boot-with-via-romana", expect_ars=False)
