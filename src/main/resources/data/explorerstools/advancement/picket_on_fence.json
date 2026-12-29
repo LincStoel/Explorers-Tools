@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "picketLine"
+    }
+  ],
+  "parent": "explorerstools:picket_pin",
+  "display": {
+    "icon": {
+      "id": "minecraft:oak_fence"
+    },
+    "title": {
+      "translate": "advancement.explorerstools.picket_on_fence.title"
+    },
+    "description": {
+      "translate": "advancement.explorerstools.picket_on_fence.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "explorerstools:milestone",
+      "conditions": {
+        "milestone": "picket_on_fence"
+      }
+    }
+  }
+}

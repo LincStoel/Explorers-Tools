@@ -8,15 +8,21 @@
     "CampfireRespawnMixins$Respawn",
     "CampfireRespawnMixins$Use",
     "FloatingTicksAccessor",
+    "LeadItemMixin",
+    "LeashableMixin",
     "LivingEntityDeathChestMixin",
+    "MenuLockMixin",
     "MobAccessor",
+    "MobPicketMixin",
     "SaddleLandingMixin",
     "SleepStatusMixin",
     "StructureManagerMixin"
   ],
   "client": [
+    "CreativeLockMixin",
     "GliderHandsMixin",
     "GliderPoseMixin",
+    "LocalPlayerDropMixin",
     "SaddleBounceMixin"
   ],
   "injectors": {

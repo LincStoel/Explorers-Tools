@@ -64,6 +64,10 @@ public final class Tooltips {
             } else {
                 tooltip.add(holdShift(ModLang.HOLD_SHIFT_CRAFTING));
             }
+        } else if (stack.is(ModItems.PICKET_PIN.get())) {
+            tooltip.add(Component.translatable(ModLang.TIP_PICKET_PIN));
+        } else if (stack.is(ModItems.PICKET_LINE.get())) {
+            tooltip.add(Component.translatable(stack.has(ModDataComponents.PICKET_TIE.get()) ? ModLang.TIP_PICKET_LINE_TIED : ModLang.TIP_PICKET_LINE));
         }
 
         Minecraft minecraft = Minecraft.getInstance();

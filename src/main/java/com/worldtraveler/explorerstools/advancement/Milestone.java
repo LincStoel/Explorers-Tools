@@ -16,7 +16,9 @@ public enum Milestone implements StringRepresentable {
     SPELL_RESISTED("spell_resisted"),
     RETURNED("returned"),
     TRAIL_LINKED("trail_linked"),
-    UPDRAFT("updraft");
+    UPDRAFT("updraft"),
+    PICKETED("picketed"),
+    PICKET_ON_FENCE("picket_on_fence");
 
     public static final Codec<Milestone> CODEC = StringRepresentable.fromEnum(Milestone::values);
 

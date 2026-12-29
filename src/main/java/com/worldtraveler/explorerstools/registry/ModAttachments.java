@@ -57,6 +57,10 @@ public final class ModAttachments {
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Gliders.Log>> GLIDER_LOG =
             ATTACHMENTS.register("glider_log", () -> AttachmentType.builder(Gliders.Log::new).build());
 
+    /** On an animal tied by a picket line rather than a lead, and saved with it. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Boolean>> PICKETED =
+            ATTACHMENTS.register("picketed", () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).build());
+
     private ModAttachments() {
     }
 

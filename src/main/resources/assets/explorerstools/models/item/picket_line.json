@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "explorerstools:item/picket_line"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "explorerstools:in_use": 1
+      },
+      "model": "explorerstools:item/picket_line_in_use"
+    }
+  ]
+}

@@ -10,6 +10,8 @@ import com.worldtraveler.explorerstools.item.FortressFinderItem;
 import com.worldtraveler.explorerstools.item.MossyAmethystItem;
 import com.worldtraveler.explorerstools.item.PortalRodItem;
 import com.worldtraveler.explorerstools.item.SurfaceWarperItem;
+import com.worldtraveler.explorerstools.picket.PicketLineItem;
+import com.worldtraveler.explorerstools.picket.PicketPinItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
@@ -52,6 +54,10 @@ public final class ModItems {
     public static final DeferredItem<GliderItem> GLIDER = ITEMS.registerItem("glider",
             GliderItem::new, new Item.Properties().durability(GliderItem.DURABILITY).setNoRepair());
 
+    public static final DeferredItem<PicketPinItem> PICKET_PIN = ITEMS.registerItem("picket_pin", PicketPinItem::new, new Item.Properties());
+    // One to a slot, as each one in use belongs to an animal of its own.
+    public static final DeferredItem<PicketLineItem> PICKET_LINE = ITEMS.registerItem("picket_line", PicketLineItem::new, new Item.Properties().stacksTo(1));
+
     /** Every item with the feature that owns it, in creative-tab order. A disabled feature's items leave the tab (and so JEI). */
     private static final List<Entry> TAB_ENTRIES = List.of(
             new Entry(MOSSY_AMETHYST, Feature.SURFACE_WARPER),
@@ -62,7 +68,9 @@ public final class ModItems {
             new Entry(WITHER_SKULL_FRAGMENT, Feature.WITHER_SKULL_FRAGMENT),
             new Entry(RETURN_ALTAR, Feature.RETURN_ALTAR),
             new Entry(SMALL_STONE, Feature.CAIRNS),
-            new Entry(GLIDER, Feature.GLIDER));
+            new Entry(GLIDER, Feature.GLIDER),
+            new Entry(PICKET_PIN, Feature.PICKET_LINE),
+            new Entry(PICKET_LINE, Feature.PICKET_LINE));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CREATIVE_TAB =
             CREATIVE_TABS.register(ExplorersTools.MOD_ID, () -> CreativeModeTab.builder()

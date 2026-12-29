@@ -1,0 +1,35 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "picketLine"
+    }
+  ],
+  "parent": "explorerstools:root",
+  "display": {
+    "icon": {
+      "id": "explorerstools:picket_pin"
+    },
+    "title": {
+      "translate": "advancement.explorerstools.picket_pin.title"
+    },
+    "description": {
+      "translate": "advancement.explorerstools.picket_pin.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "explorerstools:picket_pin"
+          }
+        ]
+      }
+    }
+  }
+}

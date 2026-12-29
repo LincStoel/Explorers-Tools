@@ -46,6 +46,8 @@ public final class Gliders {
     public static final double SINK_SPEED = 0.05;
     /** Blocks risen per tick in smoke. */
     public static final double RISE_SPEED = 0.5;
+    /** Radians: how far each arm leans in, on its way up to the bar. */
+    public static final float ARM_LEAN = 0.12F;
     /** How much air there must be below to open the glider, just more than a jump gives. */
     private static final double ROOM_BELOW = 1.5;
     /** Falling this far is reason enough to open it, however near the ground. */
@@ -71,19 +73,21 @@ public final class Gliders {
         return entity.hasData(ModAttachments.GLIDE);
     }
 
-    /** The glider a player is wearing, usable or not. */
+    /** The glider a player is wearing. A usable one comes before a worn-out one, then the chest before the glider's own slot. */
     public static ItemStack worn(LivingEntity entity) {
         ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
-        if (chest.getItem() instanceof GliderItem) {
+        if (GliderItem.isUsable(chest)) {
             return chest;
         }
-        return LoadedMods.ACCESSORIES ? AccessoriesSlot.find(entity) : LoadedMods.CURIOS ? CuriosSlot.find(entity) : ItemStack.EMPTY;
+        ItemStack slot = LoadedMods.ACCESSORIES ? AccessoriesSlot.find(entity) : LoadedMods.CURIOS ? CuriosSlot.find(entity) : ItemStack.EMPTY;
+        return chest.getItem() instanceof GliderItem && !GliderItem.isUsable(slot) ? chest : slot;
     }
 
     /** Whether something rules gliding out right now, so an open glider folds. */
     public static boolean mustFold(Player player) {
         return !player.isAlive() || player.isSpectator() || player.onGround() || player.isInWater() || player.isInLava()
                 || player.isPassenger() || player.isFallFlying() || player.isSleeping() || player.getAbilities().flying
+                || player.onClimbable()
                 || LoadedMods.GRAPPLE && !player.level().isClientSide && GrappleHooks.isOut(player);
     }
 
@@ -213,17 +217,20 @@ public final class Gliders {
         return level.isRainingAt(player.blockPosition()) && !(LoadedMods.SABLE && ShipAir.isOverhead(level, player.blockPosition()));
     }
 
-    /** Any bolt, not just the glider's own. Copper carries it off; without, the glider is ruined and folds in mid-air. */
+    /**
+     * Any bolt, not just the glider's own. Copper carries it off; without, the glider is ruined and folds in mid-air.
+     * An unbreakable one, or one worn in creative, only folds.
+     */
     public static void onStruck(EntityStruckByLightningEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && isGliding(player)) {
             ItemStack glider = worn(player);
             if (GliderUpgrade.COPPER_LINED.isOn(glider)) {
                 event.setCanceled(true);
-            } else {
-                if (!player.hasInfiniteMaterials() && GliderItem.isUsable(glider)) {
-                    glider.setDamageValue(glider.getMaxDamage() - 1);
-                }
+            } else if (glider.isDamageableItem() && !player.hasInfiniteMaterials()) {
+                glider.setDamageValue(glider.getMaxDamage() - 1);
                 wearOut(player);
+            } else {
+                fold(player);
             }
         }
     }

@@ -25,7 +25,7 @@ class LangKeysTest {
 
     private static final List<String> ITEMS = List.of(
             "mossy_amethyst", "surface_warper", "fortress_finder", "portal_rod", "crying_portal_rod", "wither_skull_fragment",
-            "glider");
+            "glider", "picket_pin", "picket_line");
 
     private static JsonObject english() throws Exception {
         try (InputStream in = LangKeysTest.class.getResourceAsStream("/assets/explorerstools/lang/en_us.json")) {

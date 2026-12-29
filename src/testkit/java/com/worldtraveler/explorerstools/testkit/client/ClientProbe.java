@@ -8,11 +8,15 @@ import com.worldtraveler.explorerstools.testkit.TestkitMod;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -117,6 +121,23 @@ public final class ClientProbe {
                 KeyMapping.click(key.getKey());
                 HELD.put(key, 1);
             }
+            // "key.explorerstools.x ALT G": click a mod's key by its name, once its default is seen to be that. Nothing here can
+            // hold a real Alt, so the modifier is taken off for the click.
+            case "presskey" -> {
+                String[] parts = arg.split(" ");
+                for (KeyMapping key : mc.options.keyMappings) {
+                    if (key.getName().equals(parts[0]) && key.getDefaultKeyModifier().name().equals(parts[1])
+                            && key.getDefaultKey().getName().equals("key.keyboard." + parts[2])) {
+                        var modifier = key.getKeyModifier();
+                        var code = key.getKey();
+                        key.setKeyModifierAndCode(net.neoforged.neoforge.client.settings.KeyModifier.NONE, code);
+                        KeyMapping.resetMapping();
+                        KeyMapping.click(code);
+                        key.setKeyModifierAndCode(modifier, code);
+                        KeyMapping.resetMapping();
+                    }
+                }
+            }
             case "release" -> {
                 KeyMapping key = key(mc, arg);
                 HELD.remove(key);
@@ -153,6 +174,8 @@ public final class ClientProbe {
                     mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
                 }
             }
+            // "36 0 PICKUP": click a slot of the open screen, as the mouse or a hotkey does. The numbers are the player inventory's.
+            case "click" -> clickSlot(mc, arg.split(" "));
             case "closescreen" -> mc.setScreen(null);
             // As Escape does, for screens that save as they close.
             case "escape" -> {
@@ -179,6 +202,31 @@ public final class ClientProbe {
         }
     }
 
+    private static void clickSlot(Minecraft mc, String[] parts) {
+        int id = Integer.parseInt(parts[0]);
+        int button = Integer.parseInt(parts[1]);
+        ClickType type = ClickType.valueOf(parts[2]);
+        if (!(mc.screen instanceof AbstractContainerScreen<?> screen)) {
+            append("test-chat.txt", "[probe] no container screen to click" + System.lineSeparator());
+            return;
+        }
+        try {
+            if (screen instanceof CreativeModeInventoryScreen) {
+                // The tab that shows the player's own slots.
+                CreativeModeTab tab = BuiltInRegistries.CREATIVE_MODE_TAB.get(net.minecraft.world.item.CreativeModeTabs.INVENTORY);
+                var select = CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", CreativeModeTab.class);
+                select.setAccessible(true);
+                select.invoke(screen, tab);
+            }
+            var click = AbstractContainerScreen.class.getDeclaredMethod("slotClicked", Slot.class, int.class, int.class, ClickType.class);
+            click.setAccessible(true);
+            Slot slot = screen.getMenu().getSlot(id);
+            click.invoke(screen, slot, slot.index, button, type);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     private static KeyMapping key(Minecraft mc, String name) {
         return switch (name) {
             case "use" -> mc.options.keyUse;
@@ -186,6 +234,7 @@ public final class ClientProbe {
             case "drop" -> mc.options.keyDrop;
             case "sneak" -> mc.options.keyShift;
             case "swap" -> mc.options.keySwapOffhand;
+            case "slot1" -> mc.options.keyHotbarSlots[0];
             case "inventory" -> mc.options.keyInventory;
             case "playerlist" -> mc.options.keyPlayerList;
             case "jump" -> mc.options.keyJump;
@@ -273,6 +322,13 @@ public final class ClientProbe {
                 names.addProperty(player.getGameProfile().getName(), player.getDisplayName().getString());
             }
             line.add("names", names);
+            JsonArray picketed = new JsonArray();
+            mc.level.entitiesForRendering().forEach(entity -> {
+                if (com.worldtraveler.explorerstools.client.PicketNames.isNamed(entity)) {
+                    picketed.add(entity.getName().getString());
+                }
+            });
+            line.add("picketed", picketed);
             line.addProperty("trail", com.worldtraveler.explorerstools.client.TrailRenderer.describe());
             line.addProperty("byRoad", String.join("; ", com.worldtraveler.explorerstools.client.TrailRenderer.describeRoads()));
         }

@@ -15,6 +15,7 @@ public final class LoadedMods {
     public static final boolean GRAPPLE = ModList.get().isLoaded("grapplemod");
     /** Ziplines Rezipped. */
     public static final boolean ZIPLINE = ModList.get().isLoaded("zipline");
+    public static final boolean PUNCHY = ModList.get().isLoaded("punchy");
 
     private LoadedMods() {
     }

@@ -2,6 +2,7 @@ package com.worldtraveler.explorerstools.registry;
 
 import com.worldtraveler.explorerstools.ExplorersTools;
 import com.worldtraveler.explorerstools.glider.GliderUpgrade;
+import com.worldtraveler.explorerstools.picket.PicketTie;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -33,6 +34,10 @@ public final class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> STONE_SOURCE =
             COMPONENTS.registerComponentType("stone_source",
                     builder -> builder.persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC));
+
+    /** On a picket line that is tied to an animal: which one. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<PicketTie>> PICKET_TIE =
+            COMPONENTS.registerComponentType("picket_tie", builder -> builder.persistent(PicketTie.CODEC).networkSynchronized(PicketTie.STREAM_CODEC));
 
     /** On a glider that has them: explorerstools:copper_lined, waxed and fireproof. */
     public static final Map<GliderUpgrade, DeferredHolder<DataComponentType<?>, DataComponentType<Unit>>> GLIDER_UPGRADES = new EnumMap<>(GliderUpgrade.class);

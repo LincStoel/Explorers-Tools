@@ -19,6 +19,7 @@ Putting together a modpack or running a server? Skip ahead to [For pack makers](
 | want to find your way back somewhere | [Cairns and trails](#cairns-and-trails) |
 | need a spawn point without a bed | [Campfire respawn](#campfire-respawn) |
 | fell out of the world | [Void rescue](#void-rescue) |
+| want to park your horse without a fence post | [Picket Line](#picket-line) |
 | travel with horses, donkeys or llamas | [Animals](#animals) |
 | want a trader to stick around | [Wandering traders](#wandering-traders) |
 | are hunting evokers or wither skeletons | [Fights](#fights) |
@@ -48,7 +49,7 @@ The warper only works where no daylight reaches. If it refuses, head a little de
 
 A paper wing for getting down from high places, and back up again if you can find a fire.
 
-1. Craft a **Glider** from 5 paper, 2 sticks and 2 string, with the paper across the top and sides, the sticks down the middle and the string in the bottom corners. If one of your mods adds rope, it takes rope instead of string.
+1. Craft a **Glider** from 3 paper, 2 bamboo and a stick, with the paper across the top, the bamboo at either side and the stick at the bottom.
 2. Right click to put it on. It goes on your chest, or in a slot of its own if you have [Accessories or Curios](#playing-with-other-mods).
 3. Jump off something tall, then press jump again in mid-air to open it. Press jump once more to fold it.
 
@@ -68,7 +69,7 @@ An anvil can also protect it. Each of these takes 4 of the material and 2 levels
 
 Craft a glider with dye to color it, or wash it in a cauldron. Craft it with a banner to put the banner on both wing tips.
 
-If you'd rather stay in first person while you glide, turn off `thirdPerson` in [your own settings](#player-preferences).
+The camera moves behind you while you glide. If you'd rather it stayed as it was, with your hands on the bar in front of you, press **Alt + G**, on the ground or in the air, and again to change it back. You can pick another key in Controls, or turn off `thirdPerson` in [your own settings](#player-preferences).
 
 ### Portal Rod
 
@@ -163,6 +164,25 @@ Boats and minecarts stay behind. The End gets no such mercy, so falling into the
 
 ## Animals
 
+### Picket Line
+
+A lead with its own hitching post, so you can stop anywhere and your horse stays put.
+
+1. Craft a **Picket Pin** from three iron nuggets in a column.
+2. Craft the pin together with a lead to make a **Picket Line**.
+3. Right click an animal with the line to lead it, just like a lead. The line stays in your inventory, grayed out and locked to its slot, which turns dark, and shows which animal it's tied to.
+4. Right click any solid block with the line, be it the ground, a wall or a ceiling. The pin goes in, and your animal is tied to it.
+
+To move on, punch the pin. The line goes back to your inventory with the animal still on it. Or just get on! That puts the line away for you.
+
+**Getting off is even easier.** Crouch to get off with a spare picket line in your hotbar or off hand, and it ties itself to the animal you were riding. A line in your hotbar is also switched to your hand, ready to pin.
+
+To let an animal go, right click it with its own line. Until then the line can't be moved or dropped, though the swap hands key still works. Like a lead, a line snaps past 10 blocks, but you won't lose it.
+
+**Bringing friends.** Each line is for one animal, but any number of ordinary leads can share its pin. Pin the line and everything you're leading is tied there too. Right click a pin to add more later, or crouch and right click it to take every lead off. The animal on the picket line stays. When you take the pin up, you're leading them all again. While you lead several animals, the one on the picket line shows its name.
+
+A **Picket Pin** also works on its own, as a tiny fence post. Place it, right click it to tie your leads to it, and punch it to take it all back. Each side of a block has room for five: one in each corner and one in the middle. One also fits on the very top of a fence post, if you must.
+
 ### Saddlebag chests
 
 When a donkey, mule or llama dies with something in its saddlebags, it leaves a chest where it fell with everything inside. No more chasing your loot down a hillside! A horse wearing armor or a llama wearing a carpet leaves a chest too.
@@ -208,7 +228,7 @@ All of these are optional.
   Gliders know about ships too: a campfire on deck lifts you, a hull overhead keeps the rain off, and you can land on board.
 - **Accessories** or **Curios** gives the glider a slot of its own, so you can wear it with a chestplate. With both, the slot is in Accessories.
 - **Ziplines Rezipped** and **Grappling Hook Mod: Skybound** take over from the glider. It folds as soon as you catch a cable or throw a hook, and you can open it again once you've let go.
-- **Farmer's Delight**, **Supplementaries**, **Quark** and **Beautify** have rope, which gliders are then made with.
+- **Punchy!** (3.2 or later) puts its own first-person hands away while you glide, so you only see the two on the bar. **Punchy! Moves** works too.
 - **RoadWeaver** (2.3.1 or later) roads get a cairn on each shore where they stop at water and carry on across it. Right click one with a plain compass, then hold the compass to see smoke lead over the water to the other side. The same compass shows every crossing you come to. This only happens in land generated after you add both mods.
 - **Via Romana** (3.0 or later) works with cairns in two ways.
   - If two linked cairns both stand beside the same charted road, the smoke follows the road instead of cutting straight across. It still runs straight if the road is a big detour.
@@ -241,6 +261,7 @@ Explorer's Tools has three config files.
 | `[surfaceWarper]` | Surface Warper and Mossy Amethyst |
 | `[compassAttunement]` | The Fortress Finder and every datapack attunement |
 | `[glider]` | The glider and its slot |
+| `[picketLine]` | Picket Pin and Picket Line |
 | `[portalRods]` | Portal Rod and Crying Portal Rod |
 | `[witherSkullFragment]` | The fragment, its drop and the skull recipe |
 | `[afk]` | The `/afk` command |
@@ -299,7 +320,7 @@ Explorer's Tools has three config files.
 | Section | Key | Default | Meaning |
 |---|---|---|---|
 | `saddleLanding` | `cameraBounce` | `true` | The camera dips and bounces when you fall into a saddle. Turning off View Bobbing also stops it. |
-| `glider` | `thirdPerson` | `true` | Opening a glider in first person moves the camera behind you until you fold it. |
+| `glider` | `thirdPerson` | `true` | Opening a glider in first person moves the camera behind you until you fold it. When `false`, the camera stays as it is. **Alt + G** switches this in game. |
 
 ### Datapacks
 
@@ -363,7 +384,6 @@ How many warps a Surface Warper holds (its durability) is a NeoForge data map. T
 | `explorerstools:end_city_targets` | Structure | `minecraft:end_city` | What dragon's breath points a compass at |
 | `explorerstools:return_offering` | Item | Emerald | What the Return Altar accepts. With several, the frame cycles through them, and a payment has to be all one kind. |
 | `explorerstools:updrafts` | Block | `#minecraft:campfires`, `#minecraft:fire`, magma block | What lifts a glider. Only while lit, if it can be put out. |
-| `explorerstools:ropes` | Item | `#c:ropes`, plus rope from Quark and Beautify (if present) | What gliders are made with. While it's empty, they take `#c:strings`. |
 | `explorerstools:glider_upgrade/copper_lined`, `waxed`, `fireproof` | Item | `#c:ingots/copper`, honeycomb, blaze powder | What the anvil takes for each upgrade |
 | `explorerstools:usable_while_gliding` | Item | `#zipline:attachment` (if present) | Items that still work with both hands on a glider |
 | `explorerstools:cairn_stones` | Item | `#c:stones`, `#c:cobblestones`, `#minecraft:stone_crafting_materials` | Blocks that chip into Small Stones, and build up a cairn's stones |
@@ -404,7 +424,7 @@ Tags add to the defaults. Put `"replace": true` at the top to start from an empt
 
 #### Recipes and the `feature_enabled` condition
 
-Every bundled recipe is an ordinary JSON recipe that can be overridden at the same path (`data/explorerstools/recipe/<name>.json`). The recipes are `mossy_amethyst`, `fortress_finder`, `glider`, `glider_from_rope`, `glider_banner`, `portal_rod`, `portal_rod_unbind`, `return_altar`, `small_stone` and `wither_skeleton_skull`. Each one carries the `explorerstools:feature_enabled` condition, which your own recipes, loot modifiers and advancements can use as well. The condition's `feature` is a section name from the common config (`surfaceWarper`, `glider`, `compassAttunement`, `portalRods`, `witherSkullFragment`, `afk`, `traderConversion`, `evokerGlow`, `horseDeathChest`, `horseTrample`, `saddleLanding`, `campfireRespawn`, `voidRescue`, `returnAltar`, `cairns` or `structureSpellProtection`).
+Every bundled recipe is an ordinary JSON recipe that can be overridden at the same path (`data/explorerstools/recipe/<name>.json`). The recipes are `mossy_amethyst`, `fortress_finder`, `glider`, `glider_banner`, `picket_pin`, `picket_line`, `portal_rod`, `portal_rod_unbind`, `return_altar`, `small_stone` and `wither_skeleton_skull`. Each one carries the `explorerstools:feature_enabled` condition, which your own recipes, loot modifiers and advancements can use as well. The condition's `feature` is a section name from the common config (`surfaceWarper`, `glider`, `picketLine`, `compassAttunement`, `portalRods`, `witherSkullFragment`, `afk`, `traderConversion`, `evokerGlow`, `horseDeathChest`, `horseTrample`, `saddleLanding`, `campfireRespawn`, `voidRescue`, `returnAltar`, `cairns` or `structureSpellProtection`).
 
 For a cheaper Fortress Finder that goes away along with the feature, override `data/explorerstools/recipe/fortress_finder.json`:
 

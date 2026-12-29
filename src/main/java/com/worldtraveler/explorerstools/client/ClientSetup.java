@@ -2,9 +2,13 @@ package com.worldtraveler.explorerstools.client;
 
 import com.worldtraveler.explorerstools.ExplorersTools;
 import com.worldtraveler.explorerstools.cairn.SmallStoneItem;
+import com.worldtraveler.explorerstools.compat.LoadedMods;
+import com.worldtraveler.explorerstools.compat.punchy.PunchyHands;
 import com.worldtraveler.explorerstools.glider.GliderItem;
 import com.worldtraveler.explorerstools.glider.GliderUpgrade;
 import com.worldtraveler.explorerstools.registry.ModBlocks;
+import com.worldtraveler.explorerstools.registry.ModDataComponents;
+import com.worldtraveler.explorerstools.registry.ModEntities;
 import com.worldtraveler.explorerstools.registry.ModItems;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -17,6 +21,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 
 @EventBusSubscriber(modid = ExplorersTools.MOD_ID, value = Dist.CLIENT)
 public final class ClientSetup {
@@ -28,6 +33,12 @@ public final class ClientSetup {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlocks.RETURN_ALTAR_ENTITY.get(), ReturnAltarRenderer::new);
         event.registerBlockEntityRenderer(ModBlocks.CAIRN_ENTITY.get(), CairnRenderer::new);
+        event.registerEntityRenderer(ModEntities.PICKET_PIN.get(), PicketPinRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(PicketPinRenderer.LAYER, PicketPinRenderer::createLayer);
     }
 
     @SubscribeEvent
@@ -46,7 +57,17 @@ public final class ClientSetup {
                 ItemProperties.register(ModItems.GLIDER.get(), ExplorersTools.id(upgrade.id()),
                         (stack, level, entity, seed) -> upgrade.isOn(stack) ? 1 : 0);
             }
+            ItemProperties.register(ModItems.PICKET_LINE.get(), ExplorersTools.id("in_use"),
+                    (stack, level, entity, seed) -> stack.has(ModDataComponents.PICKET_TIE.get()) ? 1 : 0);
+            if (LoadedMods.PUNCHY) {
+                PunchyHands.init();
+            }
         });
+    }
+
+    @SubscribeEvent
+    public static void registerKeys(RegisterKeyMappingsEvent event) {
+        event.register(GliderClient.CAMERA_KEY);
     }
 
     @SubscribeEvent

@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "picketLine"
+    }
+  ],
+  "parent": "explorerstools:picket_pin",
+  "display": {
+    "icon": {
+      "id": "explorerstools:picket_line"
+    },
+    "title": {
+      "translate": "advancement.explorerstools.picketed.title"
+    },
+    "description": {
+      "translate": "advancement.explorerstools.picketed.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "explorerstools:milestone",
+      "conditions": {
+        "milestone": "picketed"
+      }
+    }
+  }
+}

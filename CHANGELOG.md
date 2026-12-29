@@ -9,7 +9,11 @@
   - Rain wears it 3 times as fast and draws lightning, and the Nether wears it 5 times as fast. Wax, a copper lining and fireproofing, added in an anvil, each stop one of those.
   - Dye it, and craft it with a banner to put the banner on both wing tips.
   - It folds when you catch a cable from Ziplines Rezipped or throw a hook from Grappling Hook Mod: Skybound. All of these mods are optional.
-  - Set the wear, the lightning and the height of the smoke under `[glider]` in the server config. Set `thirdPerson` in the client config to stay in first person.
+  - Set the wear, the lightning and the height of the smoke under `[glider]` in the server config. The camera moves behind you as you glide: press Alt + G to switch that off or on, or set `thirdPerson` in the client config. In first person you see your hands on the bar, with Punchy! too.
+- **Picket Line.** Tie up your horse anywhere: use the line on the animal, then on any solid block. Punch the pin to take it up with the animal still tied, or get on to put the line away. Getting off with a spare line in your hotbar ties the animal for you and puts the line in your hand.
+  - Ordinary leads can share its pin, and while you lead several animals, the one on the line shows its name. Crouch and use the pin to take the leads off it.
+  - A line in use is grayed out and locked to its slot, which turns dark in the inventory, except for the swap hands key.
+  - A **Picket Pin** (three iron nuggets) also works on its own as a tiny fence post for leads. Five fit on each side of a block, and one on top of a fence post.
 - **Cairns.** Chip any stone or cobblestone into Small Stones with a pickaxe, pile them up at any angle, and shape them: a pickaxe makes a stone smaller, and any stone or cobblestone block makes it larger without being used up.
 - **Cairn trails.** Use a named compass on cairns to link them, then hold it to see a path of smoke between them. A plain compass used on a cairn picks up the trail it's on. If a cairn is removed, its neighbours link up so the trail stays whole. Set the spacing, height and which game modes can change trails under `[cairns]` in the server config.
 - **RoadWeaver support.** Where a road stops at water and carries on across it, a cairn stands on each shore. Use a plain compass on one to see smoke lead to the other side. Switch it off or set the narrowest crossing with `roadCrossings` and `roadCrossingMinWidth` under `[cairns]` in the server config. RoadWeaver is optional (2.3.1 or later).

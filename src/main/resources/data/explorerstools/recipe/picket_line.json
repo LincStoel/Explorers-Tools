@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "explorerstools:feature_enabled",
+      "feature": "picketLine"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "item": "explorerstools:picket_pin"
+    },
+    {
+      "item": "minecraft:lead"
+    }
+  ],
+  "result": {
+    "id": "explorerstools:picket_line",
+    "count": 1
+  }
+}

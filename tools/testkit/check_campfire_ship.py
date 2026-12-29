@@ -136,8 +136,11 @@ def main(s=None):
     sx, sy, sz = ship_position(s)
     s.look(sx + 4, SURFACE_Y, sz + 4, sx + 2, sy + 1.2, sz + 2, settle=2)
     mark = chat.mark()
+    s.hold("minecraft:emerald", 1)
     s.instruct("press", "use")
-    c.check("a Return Altar on the ship, for a death nearby: costs 1", chat.wait_for("an offering of 1...", mark, 3), chat.since(mark)[-200:])
+    time.sleep(1)
+    s.c(f"clear {BOT}")  # taken away on the way up, so the altar names its price and nobody is moved
+    c.check("a Return Altar on the ship, for a death nearby: costs 1", chat.wait_for("asks for 1 Emerald. You have 0.", mark, 6), chat.since(mark)[-200:])
     for pos in reversed(corner):
         s.c(f"setblock {pos} minecraft:air")
     s.c("kill @e[type=item]")

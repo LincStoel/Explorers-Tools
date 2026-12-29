@@ -12,11 +12,12 @@ from areas import CAVE_Y, SURFACE_Y, X0, Z0, build_overworld
 from check_campfire_respawn import CAMPFIRE, is_marker, place, respawn, set_marker, use_fire
 from check_glider import fly, wear
 from check_horse_chest import full_donkey_case
+from check_items import ITEMS, RECIPES
 from harness import BOT, CLIENT, SERVER, Chat, Checks, Session, client_reports, ensure_client, quit_client, \
     restart_server
 
 OFF = ["surfaceWarper", "compassAttunement", "witherSkullFragment", "afk", "horseDeathChest", "campfireRespawn", "voidRescue", "returnAltar", "cairns",
-       "glider"]
+       "glider", "picketLine"]
 CONFIGS = [SERVER / "config" / "explorerstools-common.toml"]
 CLIENT_CONFIG = CLIENT / "config" / "explorerstools-common.toml"
 
@@ -129,8 +130,8 @@ def main():
     before = len(client_reports("tab"))
     s.instruct("tab")
     s.wait(lambda: len(client_reports("tab")) > before, timeout=5)
-    c.check("re-enabled: every item back in the tab", len(client_reports("tab")[-1]["items"]) == 9)
-    c.check("re-enabled: every recipe back", len(s.json("ettest recipes").get("explorerstools", [])) == 9)
+    c.check("re-enabled: every item back in the tab", client_reports("tab")[-1]["items"] == ITEMS)
+    c.check("re-enabled: every recipe back", sorted(s.json("ettest recipes").get("explorerstools", [])) == sorted(RECIPES))
     return c.summary()
 
 

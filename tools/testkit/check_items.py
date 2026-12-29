@@ -10,10 +10,12 @@ from harness import BOT, CLIENT, Checks, Session, client_reports, ensure_client,
 
 ITEMS = ["explorerstools:mossy_amethyst", "explorerstools:surface_warper", "explorerstools:portal_rod",
          "explorerstools:crying_portal_rod", "explorerstools:fortress_finder", "explorerstools:wither_skull_fragment",
-         "explorerstools:return_altar", "explorerstools:small_stone", "explorerstools:glider"]
+         "explorerstools:return_altar", "explorerstools:small_stone", "explorerstools:glider",
+         "explorerstools:picket_pin", "explorerstools:picket_line"]
 RECIPES = ["explorerstools:mossy_amethyst", "explorerstools:fortress_finder", "explorerstools:portal_rod",
            "explorerstools:portal_rod_unbind", "explorerstools:wither_skeleton_skull", "explorerstools:return_altar",
-           "explorerstools:small_stone", "explorerstools:glider", "explorerstools:glider_banner"]  # and glider_from_rope, with rope about
+           "explorerstools:small_stone", "explorerstools:glider", "explorerstools:glider_banner",
+           "explorerstools:picket_pin", "explorerstools:picket_line"]
 TOOLTIPS = CLIENT / "test-tooltips.txt"
 
 # (item, plain-mode fragments, shift-mode fragments)
@@ -35,6 +37,8 @@ EXPECTED_TIPS = [
     ("explorerstools:glider", ["Glider", "Jump in mid-air to open it, and again to fold it.", "Hold Shift for crafting info."],
      ["Anvil, 4 copper ingots: safe from lightning", "Anvil, 4 honeycomb: safe from rain", "Anvil, 4 blaze powder: safe from the Nether's heat",
       "Craft it with dye to color it, or with a banner for the wing tips."]),
+    ("explorerstools:picket_pin", ["Picket Pin", "Crouch and use it to take the leads off, or punch it to take it all back."], []),
+    ("explorerstools:picket_line", ["Picket Line", "carry it in your hotbar"], []),
 ]
 
 
@@ -99,7 +103,7 @@ def main(s=None):
     # Textures and models: every item rendered in the inventory, for a screenshot review.
     s.c(f"clear {BOT}")
     for i, item in enumerate(ITEMS):
-        s.c(f"item replace entity {BOT} hotbar.{i} with {item}")
+        s.c(f"item replace entity {BOT} container.{i} with {item}")
     s.instruct("openinv")
     time.sleep(2)
     s.instruct("shot", "1-items-inventory")

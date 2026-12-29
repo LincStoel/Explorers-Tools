@@ -315,6 +315,7 @@ public final class TestCommands {
             com.worldtraveler.explorerstools.testkit.viaromana.RoadTestCommands.register(root);
         }
         com.worldtraveler.explorerstools.testkit.glider.GliderTestCommands.register(root);
+        com.worldtraveler.explorerstools.testkit.picket.PicketTestCommands.register(root);
         dispatcher.register(root);
     }
 

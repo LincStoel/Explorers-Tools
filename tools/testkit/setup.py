@@ -20,6 +20,7 @@ first-launch screens, and copies runtime mods from libs/ into both mods/ folders
     python tools/testkit/setup.py --accessories / --no-accessories # Accessories, for check_glider
     python tools/testkit/setup.py --curios / --no-curios           # Curios on its own, for check_glider
     python tools/testkit/setup.py --rides / --no-rides             # Grappling Hook Mod: Skybound + Ziplines Rezipped, for check_glider
+    python tools/testkit/setup.py --punchy / --no-punchy           # Punchy! + Punchy! Moves + Fluid & Foolish on the client, for check_glider hands
     python tools/testkit/setup.py --reset    # new RCON password and server.properties
 """
 import json
@@ -42,6 +43,8 @@ VIA_ROMANA = ("via_romana-",)
 ACCESSORIES = ("accessories-", "owo-lib-")
 CURIOS = ("curios-",)
 RIDES = ("grapplemod-", "zipline-", "yet_another_config_lib_v3-")
+PUNCHY = ("punchy-",)
+PUNCHY_PACK = "Fluid-Foolish-1.0.1.zip"  # Punchy! Moves does nothing without an animation pack
 ROADS_WORLDS = {"plain": "world_roads_plain", "slopes": "world_roads"}
 # JEI is client-side in practice, but harmless on the server; keep both folders alike.
 
@@ -175,8 +178,13 @@ def main():
     if len(extra) > len(ACCESSORIES):
         extra += ("accessories_compat_layer-",)  # what runs Curios items on Accessories
     extra += RIDES if flag("rides", "grapplemod-") else ()
+    punchy = "--punchy" in sys.argv or "--no-punchy" not in sys.argv and any((CLIENT / "mods").glob("punchy-*.jar"))
     for side in (SERVER, CLIENT):
-        sync_mods(side, with_ars, with_yung, with_sable, roads, with_via_romana, extra)
+        # Punchy! is for clients only.
+        sync_mods(side, with_ars, with_yung, with_sable, roads, with_via_romana, extra + PUNCHY if punchy and side == CLIENT else extra)
+    if punchy:
+        (CLIENT / "resourcepacks").mkdir(exist_ok=True)
+        shutil.copy2(LIBS / PUNCHY_PACK, CLIENT / "resourcepacks")
     if "--roads" in sys.argv or "--roads-plain" in sys.argv:
         prepare_roads(roads)
     (SERVER / "eula.txt").write_text("eula=true\n", encoding="utf-8")
@@ -224,6 +232,7 @@ def main():
         "narrator:0",
         "soundCategory_master:0.0",
         "fullscreen:false",
+        *([f'resourcePacks:["mod/punchy:resourcepacks/punchy","vanilla","mod_resources","file/{PUNCHY_PACK}"]'] if punchy else []),
         "",
     ]), encoding="utf-8")
     set_level_name(ROADS_WORLDS[roads] if roads else "world_yung" if with_yung else "world")

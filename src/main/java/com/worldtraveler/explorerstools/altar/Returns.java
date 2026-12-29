@@ -154,7 +154,7 @@ public final class Returns {
         if (price == 0) {
             Feedback.actionBar(player, ModLang.ALTAR_NO_DEATH);
         } else {
-            Feedback.actionBar(player, ModLang.ALTAR_PRICE, price);
+            Feedback.actionBar(player, ModLang.ALTAR_DEMAND);
         }
     }
 

@@ -1,6 +1,7 @@
 package com.worldtraveler.explorerstools.compat.jei;
 
 import com.worldtraveler.explorerstools.ExplorersTools;
+import com.worldtraveler.explorerstools.ModLang;
 import com.worldtraveler.explorerstools.attunement.Attunement;
 import com.worldtraveler.explorerstools.attunement.Attunements;
 import com.worldtraveler.explorerstools.config.Feature;
@@ -18,6 +19,7 @@ import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -61,6 +63,11 @@ public final class ExplorersJeiPlugin implements IModPlugin {
         }
         if (Feature.COMPASS_ATTUNEMENT.isEnabled()) {
             registration.addRecipes(JeiRecipes.ATTUNEMENT, attunements());
+        }
+        if (Feature.PICKET_LINE.isEnabled()) {
+            registration.addIngredientInfo(ModItems.PICKET_PIN.get(), Component.translatable(ModLang.TIP_PICKET_PIN));
+            registration.addIngredientInfo(ModItems.PICKET_LINE.get(), Component.translatable(ModLang.TIP_PICKET_LINE),
+                    Component.translatable(ModLang.TIP_PICKET_LINE_TIED));
         }
         if (Feature.GLIDER.isEnabled()) {
             registration.addRecipes(RecipeTypes.ANVIL, gliderUpgrades(registration.getVanillaRecipeFactory()));

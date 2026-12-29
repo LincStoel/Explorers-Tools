@@ -26,6 +26,7 @@ import check_evoker_glow
 import check_glider
 import check_horse_chest
 import check_horse_trample
+import check_picket
 import check_saddle_landing
 import check_fortress_finder
 import check_items
@@ -82,7 +83,7 @@ def main():
     s = Session()
     ensure_client(s)
     for check in (check_items, check_loot, check_portal_rods, check_surface_warper, check_fortress_finder,
-                  check_trader, check_evoker_glow, check_horse_chest, check_horse_trample, check_saddle_landing, check_campfire_respawn, check_void_rescue,
+                  check_trader, check_evoker_glow, check_horse_chest, check_horse_trample, check_saddle_landing, check_picket, check_campfire_respawn, check_void_rescue,
                   check_end_city, check_return_altar, check_cairns, check_afk):
         log(f"=== {check.__name__}")
         check.main(Session())

@@ -24,7 +24,8 @@ public final class ClientConfig {
 
         builder.push(Feature.GLIDER.id());
         GLIDER_THIRD_PERSON = builder
-                .comment("Opening a glider in first person moves the camera behind you until you fold it.")
+                .comment("Opening a glider in first person moves the camera behind you until you fold it. If false, the camera stays as it is.",
+                        "A key in Controls switches this in game (Alt + G by default).")
                 .define("thirdPerson", true);
         builder.pop();
 

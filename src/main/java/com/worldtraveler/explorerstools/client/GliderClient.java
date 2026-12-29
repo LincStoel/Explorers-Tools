@@ -1,8 +1,10 @@
 package com.worldtraveler.explorerstools.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.worldtraveler.explorerstools.ExplorersTools;
+import com.worldtraveler.explorerstools.ModLang;
 import com.worldtraveler.explorerstools.compat.LoadedMods;
 import com.worldtraveler.explorerstools.compat.grapple.ClientGrapple;
 import com.worldtraveler.explorerstools.compat.sable.ShipAir;
@@ -12,7 +14,9 @@ import com.worldtraveler.explorerstools.glider.GliderPayload;
 import com.worldtraveler.explorerstools.glider.Gliders;
 import com.worldtraveler.explorerstools.glider.Updrafts;
 import com.worldtraveler.explorerstools.registry.ModAttachments;
+import com.worldtraveler.explorerstools.util.Feedback;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -23,6 +27,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -32,12 +37,19 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.settings.KeyConflictContext;
+import net.neoforged.neoforge.client.settings.KeyModifier;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
 
 /** The player's own gliding: the jump key, how the glider moves them, the camera, the wind, and the wing seen from below it. */
 @EventBusSubscriber(modid = ExplorersTools.MOD_ID, value = Dist.CLIENT)
 public final class GliderClient {
+
+    /** Switches {@link ClientConfig#GLIDER_THIRD_PERSON}. */
+    static final KeyMapping CAMERA_KEY = new KeyMapping(ModLang.KEY_GLIDER_CAMERA, KeyConflictContext.IN_GAME, KeyModifier.ALT,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, ModLang.KEY_CATEGORY);
 
     private static boolean jumpWasDown;
     /** On a zipline or a hook last tick, so the jump that lets go of it doesn't open the glider too. */
@@ -111,6 +123,11 @@ public final class GliderClient {
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
+        while (CAMERA_KEY.consumeClick()) {
+            if (player != null) {
+                switchCamera(minecraft, player);
+            }
+        }
         boolean gliding = player != null && Gliders.isGliding(player);
         if (gliding == wasGliding) {
             return;
@@ -118,25 +135,56 @@ public final class GliderClient {
         wasGliding = gliding;
         if (gliding) {
             minecraft.getSoundManager().play(new Wind(player));
-            if (ClientConfig.GLIDER_THIRD_PERSON.get() && minecraft.options.getCameraType() == CameraType.FIRST_PERSON) {
-                minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-                movedCamera = true;
+            if (ClientConfig.GLIDER_THIRD_PERSON.get()) {
+                moveCamera(minecraft);
             }
-        } else if (movedCamera) {
-            movedCamera = false;
-            // Unless the player has changed it since.
-            if (minecraft.options.getCameraType() == CameraType.THIRD_PERSON_BACK) {
-                minecraft.options.setCameraType(CameraType.FIRST_PERSON);
-            }
+        } else {
+            restoreCamera(minecraft);
         }
     }
 
+    /** Saved to the config file. In mid-flight, the camera moves at once. */
+    private static void switchCamera(Minecraft minecraft, LocalPlayer player) {
+        boolean thirdPerson = !ClientConfig.GLIDER_THIRD_PERSON.get();
+        ClientConfig.GLIDER_THIRD_PERSON.set(thirdPerson);
+        ClientConfig.GLIDER_THIRD_PERSON.save();
+        Feedback.actionBar(player, thirdPerson ? ModLang.GLIDER_CAMERA_ON : ModLang.GLIDER_CAMERA_OFF);
+        if (!thirdPerson) {
+            restoreCamera(minecraft);
+        } else if (wasGliding) {
+            moveCamera(minecraft);
+        }
+    }
+
+    private static void moveCamera(Minecraft minecraft) {
+        if (minecraft.options.getCameraType() == CameraType.FIRST_PERSON) {
+            minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            movedCamera = true;
+        }
+    }
+
+    private static void restoreCamera(Minecraft minecraft) {
+        // Unless the player has changed it since.
+        if (movedCamera && minecraft.options.getCameraType() == CameraType.THIRD_PERSON_BACK) {
+            minecraft.options.setCameraType(CameraType.FIRST_PERSON);
+        }
+        movedCamera = false;
+    }
+
+    /** Both hands on the bar, in place of what they held, so that it shows without looking up. */
     @SubscribeEvent
     public static void onRenderHand(RenderHandEvent event) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player != null && Gliders.isGliding(player)) {
-            event.setCanceled(true);
+        if (player == null) {
+            return;
         }
+        player.getExistingData(ModAttachments.GLIDE).ifPresent(glide -> {
+            event.setCanceled(true);
+            // Asked once for each hand, and this draws both.
+            if (event.getHand() == InteractionHand.MAIN_HAND) {
+                GliderRenderer.renderHands(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), glide, player, event.getPartialTick());
+            }
+        });
     }
 
     /** In first person the player isn't drawn, so nor is what they wear: the wing overhead is drawn here instead. */
@@ -161,7 +209,7 @@ public final class GliderClient {
             pose.translate(0, -1.501F, 0);
             MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
             int light = LevelRenderer.getLightColor(player.level(), BlockPos.containing(player.getEyePosition(partialTick)));
-            // Without the bar, which would be right in front of the eyes.
+            // Without the bar, which is drawn with the hands.
             GliderRenderer.render(pose, buffers, light, glide, player, partialTick, false);
             buffers.endBatch();
             pose.popPose();

@@ -37,8 +37,8 @@ public abstract class GliderPoseMixin<T extends LivingEntity> {
     private void explorerstools$hangFromGlider(T entity, float limbSwing, float limbSwingAmount, float age, float headYaw, float headPitch, CallbackInfo ci) {
         if (entity instanceof Player && Gliders.isGliding(entity)) {
             float sway = Mth.sin(age * 0.12F) * 0.06F;
-            rightArm.setRotation(-2.7F, 0, 0.12F);
-            leftArm.setRotation(-2.7F, 0, -0.12F);
+            rightArm.setRotation(-2.7F, 0, Gliders.ARM_LEAN);
+            leftArm.setRotation(-2.7F, 0, -Gliders.ARM_LEAN);
             rightLeg.setRotation(0.45F + sway, 0, 0.04F);
             leftLeg.setRotation(0.3F - sway, 0, -0.04F);
         }

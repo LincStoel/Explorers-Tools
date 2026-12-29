@@ -1,17 +1,17 @@
 """The glider: opening and folding, sinking, smoke, rain, lightning, the Nether, hands, crafting and the anvil.
 
-    python tools/testkit/check_glider.py                # the core checks: flight smoke wear storm making rope
+    python tools/testkit/check_glider.py                # the core checks: flight camera smoke wear storm making
     python tools/testkit/check_glider.py slot           # its own slot: after setup.py --accessories, --curios or both
     python tools/testkit/check_glider.py rides          # after setup.py --rides
     python tools/testkit/check_glider.py ship           # after setup.py --sable
+    python tools/testkit/check_glider.py hands          # first person, to look at; also after setup.py --punchy
     python tools/testkit/check_glider.py shots          # screenshots, to look at
 """
-import shutil
 import sys
 import time
 
 from areas import SURFACE_Y, X0, Z0, build_overworld
-from harness import (BOT, SERVER, Checks, Session, bot_online, client_report, ensure_client, quit_client, server_up, start_server,
+from harness import (BOT, CLIENT, Checks, Session, bot_online, client_report, ensure_client, quit_client, server_up, start_server,
                      stop_server)
 
 X, Y, Z = X0 + 0.5, SURFACE_Y, Z0 + 0.5
@@ -110,9 +110,63 @@ def flight(s, c):
     s.c(f"summon minecraft:horse {X} {Y} {Z} {{Tags:[seat],NoAI:1b,Tame:1b,SaddleItem:{{id:\"minecraft:saddle\",count:1}}}}")
     fly(s, 6)
     riding = s.wait(lambda: "horse" in s.c(f"data get entity {BOT} RootVehicle.Entity.id"), timeout=7)
-    c.check("it sets TestBot down in a saddle, and folds", riding and not glider(s)["open"])
+    c.check("it sets TestBot down in a saddle, and folds", riding and s.wait(lambda: not glider(s)["open"], timeout=1, interval=0.05))
     s.c(f"ride {BOT} dismount")
     s.c("kill @e[tag=seat]")
+
+    # A ladder up the side of a pillar, with TestBot facing it
+    s.c(f"fill {X0} {Y} {Z0 + 1} {X0} {Y + 30} {Z0 + 1} minecraft:stone")
+    s.c(f"fill {X0} {Y} {Z0} {X0} {Y + 30} {Z0} minecraft:ladder[facing=north]")
+    s.tp(X, Y + 8, Z)
+    time.sleep(0.4)
+    s.instruct("hold", "jump 20")
+    opened = s.wait(lambda: glider(s)["open"], timeout=1.2, interval=0.05)
+    c.check("jump on a ladder climbs, and doesn't open it", not opened and glider(s)["y"] > Y + 8.2, glider(s))
+    s.instruct("release", "jump")
+    s.c(f"fill {X0} {Y + 12} {Z0} {X0} {Y + 30} {Z0} minecraft:air")
+    c.check("it opens above the ladder", fly(s, 16))
+    c.check("and folds on reaching it", s.wait(lambda: not glider(s)["open"], timeout=6, interval=0.05) and glider(s)["y"] > Y + 8, glider(s))
+    s.c(f"fill {X0} {Y} {Z0} {X0} {Y + 30} {Z0 + 1} minecraft:air")
+
+
+def third_person():
+    text = (CLIENT / "config" / "explorerstools-client.toml").read_text(encoding="utf-8")
+    return "thirdPerson = true" in text
+
+
+def camera(s, c):
+    """The key that switches thirdPerson, on the ground and in the air."""
+    def switch():
+        s.instruct("presskey", "key.explorerstools.glider_camera ALT g")
+        time.sleep(0.6)
+
+    def view():
+        time.sleep(0.3)
+        return look(s)["view"]
+
+    wear(s)
+    s.instruct("view", "FIRST_PERSON")
+    if not third_person():  # left by a run that stopped halfway
+        switch()
+    c.check("third person is on to begin with", third_person())
+    switch()
+    c.check("the key turns it off in the config file", not third_person())
+    c.check("and leaves the camera alone on the ground", view() == "FIRST_PERSON")
+    c.check("off: gliding stays in first person", fly(s) and view() == "FIRST_PERSON")
+    switch()
+    c.check("on in mid-air: the camera moves behind", third_person() and glider(s)["open"] and view() == "THIRD_PERSON_BACK")
+    switch()
+    c.check("off in mid-air: first person is back", not third_person() and glider(s)["open"] and view() == "FIRST_PERSON")
+    s.instruct("press", "jump")
+    s.wait(lambda: not glider(s)["open"], timeout=2)
+    s.instruct("view", "THIRD_PERSON_FRONT")
+    c.check("off: another view is kept too", fly(s) and view() == "THIRD_PERSON_FRONT")
+    switch()
+    c.check("on: a view that isn't first person is kept", third_person() and view() == "THIRD_PERSON_FRONT")
+    s.instruct("press", "jump")
+    s.wait(lambda: not glider(s)["open"], timeout=2)
+    c.check("and still is after folding", view() == "THIRD_PERSON_FRONT")
+    s.instruct("view", "FIRST_PERSON")
 
 
 def smoke(s, c):
@@ -186,6 +240,12 @@ def storm(s, c):
     s.tp(X, Y, Z)
     time.sleep(1)
     c.check("a ruined one won't open", not fly(s))
+    wear(s, "unbreakable={}")
+    opened = fly(s, 60)
+    s.c(f"execute at {BOT} run summon minecraft:lightning_bolt ~ ~ ~")
+    folded = s.wait(lambda: not glider(s)["open"], timeout=3, interval=0.05)
+    c.check("a bolt folds an unbreakable one without ruining it", opened and folded and glider(s)["damage"] == 0, glider(s))
+    c.check("so it opens again", fly(s, 60))
     wear(s, "explorerstools:copper_lined={}")
     fly(s, 90)
     time.sleep(25)
@@ -197,9 +257,11 @@ def storm(s, c):
 
 
 def making(s, c):
-    p, st, tw = "minecraft:paper", "minecraft:stick", "minecraft:string"
+    p, st, b, tw = "minecraft:paper", "minecraft:stick", "minecraft:bamboo", "minecraft:string"
+    r = s.c(f"ettest craft {p};{p};{p};{b};-;{b};-;{st};-")
+    c.check("paper, bamboo and a stick make one", GLIDER in r, r)
     r = s.c(f"ettest craft {p};{p};{p};{p};{st};{p};{tw};{st};{tw}")
-    c.check("paper, sticks and string make one", GLIDER in r, r)
+    c.check("the old recipe, with string, doesn't", "none" in r, r)
     r = s.c(f"ettest craft {GLIDER}[explorerstools:waxed={{}}];minecraft:red_dye;-;-;-;-;-;-;-")
     c.check("dye, keeping the wax", "dyed_color" in r and "waxed" in r, r)
     banner = 'minecraft:blue_banner[banner_patterns=[{pattern:"minecraft:creeper",color:"yellow"}]]'
@@ -231,6 +293,10 @@ def slot(s, c):
     time.sleep(3)
     c.check("wearing the one in the slot", glider(s)["damage"] >= 4, glider(s))
     s.c("ettest config glider.ticksPerDurability 100")
+    s.tp(X, Y, Z)
+    wear(s, "damage=199")
+    time.sleep(0.5)
+    c.check("a worn-out one on the chest doesn't keep it from opening", fly(s) and not glider(s)["onChest"], glider(s))
 
 
 def rides(s, c):
@@ -364,6 +430,21 @@ def pose(s, name, view, yaw=0, pitch=0):
     time.sleep(0.2)
 
 
+def hands(s, c):
+    """Screenshots of first person, where both hands hold the bar whichever way the player looks."""
+    s.c("time set 3000")
+    s.hold("minecraft:diamond_sword")
+    # Or opening the glider would move the camera just after the first shot had set it.
+    s.instruct("view", "THIRD_PERSON_BACK")
+    wear(s)
+    for name, pitch in (("level", 0), ("down", 50), ("up", -35)):
+        pose(s, f"hands-{name}", "FIRST_PERSON", pitch=pitch)
+    s.instruct("press", "jump")
+    time.sleep(0.6)
+    s.instruct("shot", "glider-hands-folded")
+    time.sleep(0.3)
+
+
 def shots(s, c):
     s.c("time set 3000")
     banner = 'base_color="yellow",banner_patterns=[{pattern:"minecraft:creeper",color:"black"},{pattern:"minecraft:border",color:"blue"}]'
@@ -378,6 +459,19 @@ def shots(s, c):
         pose(s, f"{name}-below", "THIRD_PERSON_BACK", yaw=30, pitch=-20)
         pose(s, f"{name}-front", "THIRD_PERSON_FRONT", pitch=5)
         pose(s, f"{name}-first", "FIRST_PERSON", pitch=-35)
+    # Water shows through cloth that leaves no depth. Banners in the world used to do that to the glider's, on one wing.
+    x, y, z = int(X), int(Y), int(Z)
+    s.c(f"fill {x - 24} {y + 20} {z - 24} {x + 24} {y + 20} {z + 24} glass")
+    s.c(f"fill {x - 24} {y + 21} {z - 24} {x + 24} {y + 21} {z + 24} water")
+    s.c(f"fill {x - 5} {y + 36} {z + 3} {x + 5} {y + 36} {z + 3} barrier")
+    for dx in (-5, 5):
+        s.c(f"setblock {x + dx} {y + 37} {z + 3} magenta_banner[rotation=8]")
+    s.tp(X, Y + 22, Z)
+    time.sleep(1)
+    wear(s, 'base_color="magenta"')
+    time.sleep(0.2)
+    pose(s, "banner-water", "THIRD_PERSON_BACK", pitch=50)
+    s.c(f"fill {x - 24} {y + 20} {z - 24} {x + 24} {y + 38} {z + 24} air")
     for i, components in enumerate(looks.values()):
         s.c(f"item replace entity {BOT} hotbar.{i} with {GLIDER}[{components}]")
     s.instruct("openinv")
@@ -387,30 +481,9 @@ def shots(s, c):
     s.instruct("closescreen")
 
 
-def rope(s, c):
-    """A datapack that puts leads in #c:ropes stands in for a mod with rope."""
-    pack = SERVER / "world" / "datapacks" / "et_test_rope"
-    (pack / "data" / "c" / "tags" / "item").mkdir(parents=True, exist_ok=True)
-    (pack / "pack.mcmeta").write_text('{"pack":{"pack_format":48,"description":"test rope"}}', encoding="utf-8")
-    (pack / "data" / "c" / "tags" / "item" / "ropes.json").write_text('{"values":["minecraft:lead"]}', encoding="utf-8")
-    p, st = "minecraft:paper", "minecraft:stick"
+PHASES = {"flight": flight, "camera": camera, "smoke": smoke, "wear": wearing, "storm": storm, "making": making, "slot": slot, "rides": rides, "ship": ship, "hands": hands, "shots": shots}
 
-    def craft(cord):
-        return GLIDER in s.c(f"ettest craft {p};{p};{p};{p};{st};{p};{cord};{st};{cord}")
-    s.c("reload")
-    time.sleep(4)
-    s.c('datapack enable "file/et_test_rope"')
-    time.sleep(4)
-    c.check("with rope about, it takes rope", craft("minecraft:lead") and not craft("minecraft:string"))
-    s.c('datapack disable "file/et_test_rope"')
-    time.sleep(4)
-    c.check("without, it takes string", craft("minecraft:string") and not craft("minecraft:lead"))
-    shutil.rmtree(pack)
-
-
-PHASES = {"rope": rope, "flight": flight, "smoke": smoke, "wear": wearing, "storm": storm, "making": making, "slot": slot, "rides": rides, "ship": ship, "shots": shots}
-
-CORE = ("flight", "smoke", "wear", "storm", "making", "rope")
+CORE = ("flight", "camera", "smoke", "wear", "storm", "making")
 
 
 def main(s=None, phase="flight", name=None):

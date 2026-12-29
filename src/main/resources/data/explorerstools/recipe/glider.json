@@ -3,10 +3,6 @@
     {
       "type": "explorerstools:feature_enabled",
       "feature": "glider"
-    },
-    {
-      "type": "neoforge:tag_empty",
-      "tag": "explorerstools:ropes"
     }
   ],
   "type": "minecraft:crafting_shaped",
@@ -14,18 +10,18 @@
   "group": "glider",
   "pattern": [
     "PPP",
-    "PSP",
-    "CSC"
+    "B B",
+    " S "
   ],
   "key": {
     "P": {
       "item": "minecraft:paper"
     },
+    "B": {
+      "item": "minecraft:bamboo"
+    },
     "S": {
       "tag": "c:rods/wooden"
-    },
-    "C": {
-      "tag": "c:strings"
     }
   },
   "result": {

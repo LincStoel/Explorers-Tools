@@ -67,6 +67,11 @@ val grappleJar = providers.gradleProperty("grappleJar")
 val ziplineJar = providers.gradleProperty("ziplineJar")
     .orElse("libs/zipline-1.5.3+1.21.1-neoforge.jar")
 
+// Punchy! (first-person animations) draws hands of its own, which its API puts away while gliding. Only compat.punchy touches
+// it, and only when it is loaded. Override with -PpunchyJar=<path>.
+val punchyJar = providers.gradleProperty("punchyJar")
+    .orElse("libs/punchy-3.2c-neoforge-1.21.1.jar")
+
 // Dev-only test harness (see tools/testkit/README.md): a second mod that the
 // test runs load alongside explorerstools. It is never part of the jar.
 val testkit: SourceSet = sourceSets.create("testkit")
@@ -126,6 +131,7 @@ dependencies {
             rosettaResourcesJar.get()))
 
     compileOnly(files(accessoriesJar.get(), curiosJar.get(), grappleJar.get(), ziplineJar.get()))
+    compileOnly(files(punchyJar.get()))
 
     "testkitImplementation"(sourceSets.main.get().output)
     "testkitCompileOnly"(files(arsJar.get()))
