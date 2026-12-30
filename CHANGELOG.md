@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1
+
+### Fixed
+- With Punchy Moves, a gliding player hangs from the glider in third person instead of being animated as falling.
+
 ## 1.4.0
 
 ### Added

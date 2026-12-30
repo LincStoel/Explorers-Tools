@@ -304,6 +304,7 @@ public final class ClientProbe {
             line.addProperty("pitch", mc.player.getXRot());
             line.addProperty("gliding", com.worldtraveler.explorerstools.glider.Gliders.isGliding(mc.player));
             line.addProperty("view", mc.options.getCameraType().name());
+            line.add("limbs", limbs(mc));
             line.addProperty("motionY", mc.player.getDeltaMovement().y);
             line.addProperty("onZipline", com.worldtraveler.explorerstools.compat.LoadedMods.ZIPLINE
                     && com.worldtraveler.explorerstools.compat.zipline.Ziplines.isRiding(mc.player));
@@ -333,6 +334,23 @@ public final class ClientProbe {
             line.addProperty("byRoad", String.join("; ", com.worldtraveler.explorerstools.client.TrailRenderer.describeRoads()));
         }
         append("test-client.jsonl", line + System.lineSeparator());
+    }
+
+    /** The angles TestBot's model was last drawn with, after every mod has had its say. */
+    private static JsonObject limbs(Minecraft mc) {
+        JsonObject limbs = new JsonObject();
+        if (mc.getEntityRenderDispatcher().getRenderer(mc.player) instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer renderer) {
+            var model = renderer.getModel();
+            java.util.Map.of("rightArm", model.rightArm, "leftArm", model.leftArm, "rightLeg", model.rightLeg, "leftLeg", model.leftLeg,
+                    "body", model.body).forEach((name, part) -> {
+                JsonArray angles = new JsonArray();
+                angles.add(part.xRot);
+                angles.add(part.yRot);
+                angles.add(part.zRot);
+                limbs.add(name, angles);
+            });
+        }
+        return limbs;
     }
 
     private static void append(String file, String text) {

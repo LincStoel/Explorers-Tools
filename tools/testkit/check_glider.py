@@ -5,6 +5,7 @@
     python tools/testkit/check_glider.py rides          # after setup.py --rides
     python tools/testkit/check_glider.py ship           # after setup.py --sable
     python tools/testkit/check_glider.py hands          # first person, to look at; also after setup.py --punchy
+    python tools/testkit/check_glider.py hang           # third person, both hands on the bar; also after setup.py --punchy
     python tools/testkit/check_glider.py shots          # screenshots, to look at
 """
 import sys
@@ -445,6 +446,39 @@ def hands(s, c):
     time.sleep(0.3)
 
 
+def hang(s, c):
+    """In third person the glider's own pose is drawn and holds still, whatever Punchy Moves does with a falling player."""
+    s.c("time set 3000")
+    s.instruct("view", "THIRD_PERSON_BACK")
+    wear(s)
+
+    def limbs(count=1):
+        return [look(s).get("limbs", {}) for _ in range(count)]
+
+    def off_bar(found):
+        """How far, in radians, the worst arm angle is from the glider's pose."""
+        want = {"rightArm": (-2.7, 0, 0.12), "leftArm": (-2.7, 0, -0.12)}
+        return max(abs(a - b) for one in found for arm, angles in want.items() for a, b in zip(one.get(arm, (9, 9, 9)), angles))
+
+    s.tp(X, Y + 150, Z)  # high enough not to land before the glider opens
+    time.sleep(0.8)
+    falling = limbs()
+    s.instruct("shot", "glider-hang-falling")
+    c.check("falling without it, the arms are elsewhere", off_bar(falling) > 0.3, falling)
+    for name, view, yaw, pitch in (("back", "THIRD_PERSON_BACK", 0, 15), ("side", "THIRD_PERSON_BACK", 60, -20), ("front", "THIRD_PERSON_FRONT", 0, 5)):
+        pose(s, f"hang-{name}", view, yaw=yaw, pitch=pitch)
+        found = limbs(8)
+        s.instruct("shot", f"glider-hang-{name}-later")
+        still_open = glider(s)["open"]
+        c.check(f"gliding, seen from the {name}, both arms stay on the bar", still_open and off_bar(found) < 0.01, (still_open, off_bar(found), found[-1]))
+        body = [one.get("body", [9, 9, 9]) for one in found]
+        c.check(f"gliding, seen from the {name}, the body holds still", all(max(axis) - min(axis) < 0.01 for axis in zip(*body)), body[-1])
+    s.instruct("press", "jump")
+    time.sleep(0.8)
+    folded = limbs()
+    c.check("folded again, the arms let go", not glider(s)["open"] and off_bar(folded) > 0.3, folded)
+
+
 def shots(s, c):
     s.c("time set 3000")
     banner = 'base_color="yellow",banner_patterns=[{pattern:"minecraft:creeper",color:"black"},{pattern:"minecraft:border",color:"blue"}]'
@@ -481,7 +515,7 @@ def shots(s, c):
     s.instruct("closescreen")
 
 
-PHASES = {"flight": flight, "camera": camera, "smoke": smoke, "wear": wearing, "storm": storm, "making": making, "slot": slot, "rides": rides, "ship": ship, "hands": hands, "shots": shots}
+PHASES = {"flight": flight, "camera": camera, "smoke": smoke, "wear": wearing, "storm": storm, "making": making, "slot": slot, "rides": rides, "ship": ship, "hands": hands, "hang": hang, "shots": shots}
 
 CORE = ("flight", "camera", "smoke", "wear", "storm", "making")
 

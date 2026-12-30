@@ -4,6 +4,7 @@ import com.worldtraveler.explorerstools.ExplorersTools;
 import com.worldtraveler.explorerstools.cairn.SmallStoneItem;
 import com.worldtraveler.explorerstools.compat.LoadedMods;
 import com.worldtraveler.explorerstools.compat.punchy.PunchyHands;
+import com.worldtraveler.explorerstools.compat.punchy.PunchyMovesPose;
 import com.worldtraveler.explorerstools.glider.GliderItem;
 import com.worldtraveler.explorerstools.glider.GliderUpgrade;
 import com.worldtraveler.explorerstools.registry.ModBlocks;
@@ -61,6 +62,9 @@ public final class ClientSetup {
                     (stack, level, entity, seed) -> stack.has(ModDataComponents.PICKET_TIE.get()) ? 1 : 0);
             if (LoadedMods.PUNCHY) {
                 PunchyHands.init();
+            }
+            if (LoadedMods.PUNCHY_MOVES) {
+                PunchyMovesPose.init();
             }
         });
     }

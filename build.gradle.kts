@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "com.worldtraveler.explorerstools"
-version = "1.4.0"
+version = "1.4.1"
 
 base {
     archivesName = "explorerstools"
@@ -72,6 +72,11 @@ val ziplineJar = providers.gradleProperty("ziplineJar")
 val punchyJar = providers.gradleProperty("punchyJar")
     .orElse("libs/punchy-3.2c-neoforge-1.21.1.jar")
 
+// Punchy Moves (third-person animations) is told through its API to leave gliding players alone. Its licence forbids
+// decompiling it: use only punchymoves.api. Override with -PpunchyMovesJar=<path>.
+val punchyMovesJar = providers.gradleProperty("punchyMovesJar")
+    .orElse("libs/punchy-moves-1.1-neoforge-1.21.1.jar")
+
 // Dev-only test harness (see tools/testkit/README.md): a second mod that the
 // test runs load alongside explorerstools. It is never part of the jar.
 val testkit: SourceSet = sourceSets.create("testkit")
@@ -131,7 +136,7 @@ dependencies {
             rosettaResourcesJar.get()))
 
     compileOnly(files(accessoriesJar.get(), curiosJar.get(), grappleJar.get(), ziplineJar.get()))
-    compileOnly(files(punchyJar.get()))
+    compileOnly(files(punchyJar.get(), punchyMovesJar.get()))
 
     "testkitImplementation"(sourceSets.main.get().output)
     "testkitCompileOnly"(files(arsJar.get()))
