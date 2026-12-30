@@ -8,6 +8,7 @@
     python tools/testkit/check_glider.py hang           # third person, both hands on the bar; also after setup.py --punchy
     python tools/testkit/check_glider.py shots          # screenshots, to look at
 """
+import math
 import sys
 import time
 
@@ -446,6 +447,14 @@ def hands(s, c):
     time.sleep(0.3)
 
 
+def lean_along(frame, way):
+    """Degrees that the top of the model leans toward a direction (x, z) of the world, so that its feet trail behind."""
+    side, forward, yaw = frame[1], frame[2], math.radians(frame[7])
+    x = -math.sin(yaw) * forward - math.cos(yaw) * side
+    z = math.cos(yaw) * forward - math.sin(yaw) * side
+    return x * way[0] + z * way[1]
+
+
 def hang(s, c):
     """In third person the glider's own pose is drawn and holds still, whatever Punchy Moves does with a falling player."""
     s.c("time set 3000")
@@ -473,6 +482,50 @@ def hang(s, c):
         c.check(f"gliding, seen from the {name}, both arms stay on the bar", still_open and off_bar(found) < 0.01, (still_open, off_bar(found), found[-1]))
         body = [one.get("body", [9, 9, 9]) for one in found]
         c.check(f"gliding, seen from the {name}, the body holds still", all(max(axis) - min(axis) < 0.01 for axis in zip(*body)), body[-1])
+    # The frames hold how the whole model was turned and moved, which the limbs' own angles don't show. See PoseProbe.
+    for name, key, way in (("hovering", None, (0, 1)), ("flying forward", "forward", (0, 1)), ("flying sideways", "left", (1, 0))):
+        pose(s, f"hang-{name.replace(' ', '-')}", "THIRD_PERSON_BACK", pitch=15)
+        look(s)  # drops the frames so far
+        if key:
+            s.instruct("hold", f"{key} 36")
+        time.sleep(1.7)
+        s.instruct("shot", f"glider-hang-{name.replace(' ', '-')}-later")
+        seen = look(s)
+        frames = seen.get("frames", [])
+        leans = [lean_along(frame, way) for frame in frames] or [99]
+        across = max(abs(lean_along(frame, (way[1], way[0]))) for frame in frames) if frames else 99
+        jump = max((abs(b - a) / max(0.05, g[0] - f[0]) for f, g, a, b in zip(frames, frames[1:], leans, leans[1:])), default=99)
+        if key:
+            c.check(f"{name}, the body trails behind", seen.get("gliding") and 4 < leans[-1] < 18 and max(leans) < 18.5 and across < 2,
+                    (len(frames), min(leans), max(leans), leans[-1], across))
+            c.check(f"{name}, it swings smoothly", jump < 4, jump)
+        else:
+            c.check("hovering, the whole player holds still", seen.get("gliding") and len(frames) > 20 and max(map(abs, leans)) < 0.5 and across < 0.5
+                    and max(abs(v) for frame in frames for v in frame[3:7]) < 0.5, (len(frames), min(leans), max(leans), across))
+        # Every joint where the game has it, and every angle still, but for the legs' own slow sway.
+        joints = {"head": (0, 0, 0), "body": (0, 0, 0), "rightArm": (-5, 2, 0), "leftArm": (5, 2, 0), "rightLeg": (-1.9, 12, 0), "leftLeg": (1.9, 12, 0)}
+        clothes = {"hat": "head", "jacket": "body", "rightSleeve": "rightArm", "leftSleeve": "leftArm", "rightPants": "rightLeg", "leftPants": "leftLeg"}
+        parts = seen.get("parts", {})
+        astray = {}
+        for part, joint in {**joints, **{cloth: joints[on] for cloth, on in clothes.items()}}.items():
+            low, high = (parts.get(part, [99] * 18)[i:i + 9] for i in (0, 9))
+            sway = (0.3 if key else 0.13) if part.endswith(("Leg", "Pants")) else 0.01
+            if part in ("head", "hat"):
+                sway = 99  # it follows the player's look, which a real mouse can move: checked below
+            if (any(abs(v - at) > 0.01 for end in (low, high) for v, at in zip(end, joint)) or any(b - a > sway for a, b in zip(low[3:6], high[3:6]))
+                    or any(abs(v - 1) > 0.01 for v in low[6:] + high[6:])):
+                astray[part] = (low, high)
+        astray.update({part: found for part, found in parts.items() if "/" in part and any(b - a > 0.01 for a, b in zip(found[:9], found[9:]))})
+        c.check(f"{name}, every limb stays on its joint", not astray, astray)
+        look_off = max((max(map(abs, frame[10:13])) for frame in frames), default=99)
+        looked = [max(column) - min(column) for column in list(zip(*frames))[13:15]]
+        c.check(f"{name}, the head faces where the player looks", look_off < 0.01, f"off by {look_off}; the look itself moved by {looked}")
+        if key:
+            time.sleep(2.5)  # until it has let go of the key, swung through and settled
+            frames = look(s).get("frames", [])
+            leans = [lean_along(frame, way) for frame in frames] or [99]
+            c.check(f"{name}, then stopping, it swings through and settles", min(leans) < -0.3 and all(abs(lean) < 1 for lean in leans[-10:]),
+                    (len(leans), min(leans), leans[-1]))
     s.instruct("press", "jump")
     time.sleep(0.8)
     folded = limbs()

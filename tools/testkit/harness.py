@@ -241,9 +241,21 @@ def bot_online(s):
     return BOT in s.c("list")
 
 
+def close_screens(s):
+    """Closes any menu a mod opens on joining, such as Punchy Moves' tutorial: while one is up, no key reaches the game."""
+    def closed():
+        screen = client_report(s, f"screen{time.time()}").get("screen")
+        if screen not in (None, "none"):
+            log(f"closing {screen}")
+            s.instruct("respawn" if screen == "DeathScreen" else "escape")
+        return screen == "none"
+    return s.wait(closed, timeout=10, interval=0.5)
+
+
 def ensure_client(s, timeout=900):
     """Launches the test client (it auto-joins as TestBot) unless TestBot is already online."""
     if bot_online(s):
+        close_screens(s)
         return True
     log("launching TestBot client")
     subprocess.Popen(["cmd", "/c", GRADLEW, "runTestClient", "--console=plain"], cwd=str(ROOT),
@@ -253,6 +265,7 @@ def ensure_client(s, timeout=900):
         if bot_online(s):
             time.sleep(8)  # let the client finish loading the world
             log("TestBot joined")
+            close_screens(s)
             return True
         time.sleep(3)
     log("! TestBot never joined; see run-test/results/client-gradle.log")

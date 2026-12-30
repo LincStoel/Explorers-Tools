@@ -18,7 +18,11 @@ public class GliderLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<A
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, float limbSwing, float limbSwingAmount,
                        float partialTick, float age, float headYaw, float headPitch) {
-        player.getExistingData(ModAttachments.GLIDE)
-                .ifPresent(glide -> GliderRenderer.render(pose, buffers, light, glide, player, partialTick, true));
+        player.getExistingData(ModAttachments.GLIDE).ifPresent(glide -> {
+            pose.pushPose();
+            GliderSway.undo(pose, player, partialTick);
+            GliderRenderer.render(pose, buffers, light, glide, player, partialTick, true);
+            pose.popPose();
+        });
     }
 }

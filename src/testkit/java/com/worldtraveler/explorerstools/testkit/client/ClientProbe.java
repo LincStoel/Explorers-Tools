@@ -239,6 +239,8 @@ public final class ClientProbe {
             case "playerlist" -> mc.options.keyPlayerList;
             case "jump" -> mc.options.keyJump;
             case "forward" -> mc.options.keyUp;
+            case "left" -> mc.options.keyLeft;
+            case "right" -> mc.options.keyRight;
             case "back" -> mc.options.keyDown;
             default -> throw new IllegalArgumentException("unknown key " + name);
         };
@@ -305,6 +307,8 @@ public final class ClientProbe {
             line.addProperty("gliding", com.worldtraveler.explorerstools.glider.Gliders.isGliding(mc.player));
             line.addProperty("view", mc.options.getCameraType().name());
             line.add("limbs", limbs(mc));
+            line.add("frames", PoseProbe.drain());
+            line.add("parts", PoseProbe.drainParts());
             line.addProperty("motionY", mc.player.getDeltaMovement().y);
             line.addProperty("onZipline", com.worldtraveler.explorerstools.compat.LoadedMods.ZIPLINE
                     && com.worldtraveler.explorerstools.compat.zipline.Ziplines.isRiding(mc.player));

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.2
+
+### Changed
+- In third person, a gliding player's body swings from the bar: it trails behind the way they fly, and swings through as they stop.
+
+### Fixed
+- With Punchy Moves, a gliding player and their glider no longer sway from side to side, and their legs no longer pedal.
+
 ## 1.4.1
 
 ### Fixed
